@@ -1,0 +1,25 @@
+{
+    "gmail": [
+        {
+            "mail": "",
+            "password": "",
+            "port": 587,
+            "server": "smtp.gmail.com",
+            "port_php": 465,
+            "name": ""
+        }
+    ],
+    "mail_to": "",
+    "database": [
+        {
+            "host": "",
+            "user": "",
+            "passwd": "",
+            "database": "",
+            "base_url": "/"
+        }
+    ],
+    "file_temperature_eau": "",
+    "file_temperature_air": "",
+    "mailer_dsn": ""
+}
