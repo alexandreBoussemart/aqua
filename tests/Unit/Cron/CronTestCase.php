@@ -9,9 +9,11 @@ use App\Repository\ActivityRepository;
 use App\Repository\ConfigRepository;
 use App\Repository\LogRepository;
 use App\Repository\MailConfigRepository;
+use App\Repository\SensorConfigRepository;
 use App\Repository\StateRepository;
 use App\Repository\StatusRepository;
 use App\Repository\TimerRepository;
+use App\Service\LevelSensors;
 use App\Service\Relay;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
@@ -26,6 +28,7 @@ abstract class CronTestCase extends TestCase
     protected Connection $db;
     protected FakeGpioClient $gpio;
     protected CronTools $tools;
+    protected LevelSensors $sensors;
     protected string $varDir;
 
     protected function setUp(): void
@@ -43,6 +46,7 @@ abstract class CronTestCase extends TestCase
             'CREATE TABLE timer (type TEXT PRIMARY KEY, off_until TEXT)',
             'CREATE TABLE log (id INTEGER PRIMARY KEY, message TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)',
             'CREATE TABLE log_mail (id INTEGER PRIMARY KEY, sujet TEXT, message TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)',
+            'CREATE TABLE core_config_sensor (name TEXT PRIMARY KEY, inverted INT NOT NULL DEFAULT 0, updated_at TEXT)',
         ] as $sql) {
             $this->db->executeStatement($sql);
         }
@@ -50,14 +54,14 @@ abstract class CronTestCase extends TestCase
         $pdo->sqliteCreateFunction('pump_on', fn() => (int)$this->gpio->relays['pompe_osmolateur'], 0);
         $this->db->executeStatement('CREATE TABLE state_writes (path TEXT, value TEXT, pump_on INT)');
         $this->db->executeStatement('CREATE TRIGGER state_written AFTER UPDATE ON core_config_state BEGIN INSERT INTO state_writes VALUES (NEW.path, NEW.value, pump_on()); END');
-        foreach (['osmolateur', 'ecumeur', 'bailling'] as $path) {
+        foreach (['osmolateur', 'ecumeur', 'bailling', 'cuve_osmose'] as $path) {
             $this->db->insert('core_config_state', ['path' => $path, 'value' => 'state_0', 'created_at' => date('Y-m-d H:i:s'), 'label' => $path]);
             $this->db->insert('last_activity', ['value' => 'controle_' . $path, 'created_at' => '2000-01-01 00:00:00']);
         }
 
         $this->varDir = sys_get_temp_dir() . '/aqua-test-' . bin2hex(random_bytes(4));
         mkdir($this->varDir . '/status', 0777, true);
-        $this->enable('osmolateur', 'on_off_osmolateur', 'ecumeur', 'on_off_ecumeur', 'bailling');
+        $this->enable('osmolateur', 'on_off_osmolateur', 'ecumeur', 'on_off_ecumeur', 'bailling', 'cuve_osmose');
 
         $logs = new LogRepository($this->db);
         $status = new StatusRepository($this->db, $this->varDir);
@@ -71,6 +75,7 @@ abstract class CronTestCase extends TestCase
             new Notifier(new AppConfig($this->varDir . '/absent.json'), $status, $logs, new MailConfigRepository($this->db)),
             new Relay($this->gpio),
         );
+        $this->sensors = new LevelSensors($this->gpio, new SensorConfigRepository($this->db));
     }
 
     protected function tearDown(): void

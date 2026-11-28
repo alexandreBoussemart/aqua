@@ -40,8 +40,17 @@ final class GpioWiringTest extends TestCase
     {
         $config = self::gpioConfig();
         self::assertSame(array_keys(Equipment::RELAYS), array_keys($config['relays']));
-        foreach ([...Levels::ECUMEUR_INPUTS, ...Levels::OSMOLATEUR_INPUTS, ...Levels::BAILLING_INPUTS] as $input) {
+        foreach ([...Levels::ECUMEUR_INPUTS, ...Levels::OSMOLATEUR_INPUTS, ...Levels::BAILLING_INPUTS, ...Levels::CUVE_OSMOSE_INPUTS] as $input) {
             self::assertArrayHasKey($input, $config['inputs']);
+        }
+    }
+
+    public function testEverySensorHasSettings(): void
+    {
+        self::assertEqualsCanonicalizing(array_keys(self::gpioConfig()['inputs']), array_keys(Levels::SENSORS), 'page Capteurs : un réglage par entrée de config/gpio.json');
+        $migration = (string)file_get_contents(dirname(__DIR__, 2) . '/migrations/2026_11_28_012_cuve_osmose_et_sens_capteurs.sql');
+        foreach (array_keys(Levels::SENSORS) as $name) {
+            self::assertStringContainsString("('$name')", $migration, "$name : ligne de core_config_sensor");
         }
     }
 

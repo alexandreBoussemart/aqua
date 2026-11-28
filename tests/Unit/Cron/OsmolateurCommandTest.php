@@ -13,12 +13,22 @@ final class OsmolateurCommandTest extends CronTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->command = new OsmolateurCommand($this->tools, $this->gpio);
+        $this->command = new OsmolateurCommand($this->tools, $this->sensors);
     }
 
     private function pump(): bool
     {
         return $this->gpio->relays['pompe_osmolateur'];
+    }
+
+    public function testInvertedSensorIsAppliedBeforeInterpretation(): void
+    {
+        (new \App\Repository\SensorConfigRepository($this->db))->setInverted('osmolateur_niveau_ok', true);
+        $this->gpio->inputs['osmolateur_niveau_ok'] = 1; // contact ouvert = remplissage nécessaire une fois inversé
+        $this->command->tick(25, 0);
+
+        self::assertSame('state_3', $this->state('osmolateur')['value']);
+        self::assertTrue($this->pump());
     }
 
     public function testLowLevelStartsFilling(): void
@@ -85,6 +95,25 @@ final class OsmolateurCommandTest extends CronTestCase
         self::assertFalse($this->pump());
 
         $this->command->tick(25, 0); // reste bloqué en erreur tant que le niveau n'est pas atteint
+        self::assertSame('state_8', $this->state('osmolateur')['value']);
+        self::assertFalse($this->pump());
+    }
+
+    /** La cuve d'eau osmosée vide ne bloque pas l'osmolateur : seule la durée max. de remplissage le met en erreur. */
+    public function testEmptyReservoirDoesNotBlockOsmolateur(): void
+    {
+        $this->gpio->inputs['cuve_osmose'] = 0;
+        foreach (['state_1', 'state_3', 'state_4'] as $reservoirState) { // niveau bas, erreur GPIO, erreur cron
+            $this->setState('cuve_osmose', $reservoirState);
+            $this->gpio->inputs['osmolateur_niveau_ok'] = 0;
+            $this->setState('osmolateur', 'state_3', 20);
+            $this->command->tick(25, 0);
+            self::assertSame('state_3', $this->state('osmolateur')['value'], "cuve $reservoirState : remplissage normal");
+            self::assertTrue($this->pump());
+        }
+
+        $this->setState('osmolateur', 'state_3', 30); // la pompe tourne à vide : durée max. atteinte
+        $this->command->tick(25, 0);
         self::assertSame('state_8', $this->state('osmolateur')['value']);
         self::assertFalse($this->pump());
     }

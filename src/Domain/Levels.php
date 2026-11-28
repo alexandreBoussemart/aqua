@@ -4,13 +4,29 @@ namespace App\Domain;
 
 /**
  * Interprétation des capteurs de niveau (entrées pull-up : 1 = contact ouvert, 0 = contact fermé).
- * Fonctions pures, testées dans tests/Unit/LevelsTest.php. Noms d'entrées : config/gpio.json.
+ * Les valeurs reçues sont déjà remises dans le sens par défaut (App\Service\LevelSensors applique le réglage
+ * « sens » de la page Capteurs). Fonctions pures, testées dans tests/Unit/LevelsTest.php. Noms d'entrées : config/gpio.json.
  */
 final class Levels
 {
     public const ECUMEUR_INPUTS = ['ecumeur_godet'];
     public const OSMOLATEUR_INPUTS = ['osmolateur_trop_haut', 'osmolateur_niveau_ok'];
     public const BAILLING_INPUTS = ['bailling_1', 'bailling_2', 'bailling_3'];
+    public const CUVE_OSMOSE_INPUTS = ['cuve_osmose'];
+
+    /**
+     * Capteurs de niveau (page Capteurs) : libellé, état normal, état d'alerte et valeur brute qui signale l'alerte
+     * dans le sens par défaut (0 = contact fermé, 1 = contact ouvert).
+     */
+    public const SENSORS = [
+        'osmolateur_niveau_ok' => ['label' => 'Osmolateur : niveau OK', 'ok' => 'Niveau atteint', 'alert' => 'Remplissage nécessaire', 'alert_raw' => 0],
+        'osmolateur_trop_haut' => ['label' => 'Osmolateur : niveau trop haut', 'ok' => 'Niveau normal', 'alert' => 'Niveau trop haut', 'alert_raw' => 1],
+        'cuve_osmose' => ['label' => "Cuve d'eau osmosée", 'ok' => 'Niveau OK', 'alert' => 'Niveau bas', 'alert_raw' => 0],
+        'ecumeur_godet' => ['label' => 'Écumeur : godet', 'ok' => 'Godet OK', 'alert' => 'Godet trop plein', 'alert_raw' => 0],
+        'bailling_1' => ['label' => 'Bailling : capteur 1', 'ok' => 'Niveau OK', 'alert' => 'Niveau bas', 'alert_raw' => 0],
+        'bailling_2' => ['label' => 'Bailling : capteur 2', 'ok' => 'Niveau OK', 'alert' => 'Niveau bas', 'alert_raw' => 0],
+        'bailling_3' => ['label' => 'Bailling : capteur 3', 'ok' => 'Niveau OK', 'alert' => 'Niveau bas', 'alert_raw' => 0],
+    ];
 
     public const OSMO_TROP_HAUT = 'trop_haut';
     public const OSMO_OK = 'ok';
@@ -48,6 +64,18 @@ final class Levels
         return (int)$values['ecumeur_godet'] === 0
             ? ['state_1', true, 'Ecumeur - ERREUR - niveau godet trop haut']
             : ['state_2', false, 'Ecumeur - niveau godet OK'];
+    }
+
+    /**
+     * Cuve d'eau osmosée (réserve de l'osmolateur).
+     * @param array<string, int> $values
+     * @return array{0: string, 1: bool, 2: string}
+     */
+    public static function cuveOsmose(array $values): array
+    {
+        return (int)$values['cuve_osmose'] === 0
+            ? ['state_1', true, "Cuve eau osmosée - ERREUR - niveau bas, cuve à remplir"]
+            : ['state_2', false, 'Cuve eau osmosée - niveau OK'];
     }
 
     /** @param array<string, int> $values @return self::OSMO_* */

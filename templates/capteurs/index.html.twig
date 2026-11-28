@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+{% block title %}Capteurs{% endblock %}
+
+{% block body %}
+    <div class="row first-bloc">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <div class="x_panel">
+                <div class="x_title">
+                    <h2>Capteurs de niveau <small>{{ sensors|length }} contacts secs reliés à la masse · valeur lue en direct et sens de chaque capteur</small></h2>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="x_content2">
+                    {% if not gpio_available %}
+                        <div class="alert alert-danger" role="alert">
+                            <i class="fa fa-exclamation-circle"></i> Service GPIO injoignable : les valeurs ne peuvent pas être lues (le sens reste réglable).
+                        </div>
+                    {% endif %}
+                    <form method="post" action="{{ path('capteurs_save') }}">
+                        {{ include('_partials/csrf.html.twig') }}
+                        <table class="table table-striped table-bordered gpio-table sensors-table">
+                            <thead>
+                            <tr><th>Capteur</th><th>GPIO (broche)</th><th>Contact lu</th><th>État</th><th>Sens</th></tr>
+                            </thead>
+                            <tbody>
+                            {% for s in sensors %}
+                                <tr>
+                                    <td><strong>{{ s.label }}</strong><br><code>{{ s.name }}</code></td>
+                                    <td>GPIO {{ s.bcm }} (broche {{ s.pin }})</td>
+                                    <td>
+                                        {% if s.raw is null %}—{% else %}
+                                            <span class="sensor-contact"><i class="fa {{ s.raw == 0 ? 'fa-circle' : 'fa-circle-o' }}"></i> {{ s.raw == 0 ? 'Fermé' : 'Ouvert' }} <small>({{ s.raw }})</small></span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if s.is_alert is null %}<span class="sensor-state is-unknown">Inconnu</span>
+                                        {% elseif s.is_alert %}<span class="sensor-state is-alert"><i class="fa fa-exclamation-triangle"></i> {{ s.alert }}</span>
+                                        {% else %}<span class="sensor-state is-ok"><i class="fa fa-check"></i> {{ s.ok }}</span>{% endif %}
+                                    </td>
+                                    <td>
+                                        <label class="sr-only" for="sens-{{ s.name }}">Sens de {{ s.label }}</label>
+                                        <select id="sens-{{ s.name }}" name="sens[{{ s.name }}]" class="form-control">
+                                            <option value="normal"{{ not s.inverted ? ' selected' }}>{{ s.normal_text }} (par défaut)</option>
+                                            <option value="inverse"{{ s.inverted ? ' selected' }}>{{ s.inverse_text }} (inversé)</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="sensors-actions">
+                            <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
+                            <a href="{{ path('capteurs') }}" class="btn btn-default"><i class="fa fa-refresh"></i> Relire les capteurs</a>
+                        </div>
+                    </form>
+                    <p class="info">
+                        <i class="fa fa-info-circle"></i>
+                        Entrées avec résistance de tirage : contact <strong>ouvert</strong> = 1, contact <strong>fermé</strong> (relié à la masse) = 0.
+                        Pour régler le sens d'un flotteur : le mettre dans la position « alerte » (soulevé ou baissé), cliquer sur « Relire les capteurs » et choisir le sens pour que l'état affiché corresponde.
+                        Le sens s'applique à l'osmolateur, l'écumeur, le bailling et la cuve d'eau osmosée, sous 30 s.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

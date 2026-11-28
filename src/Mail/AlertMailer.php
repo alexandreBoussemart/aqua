@@ -58,7 +58,7 @@ final class AlertMailer
     {
         $content = "<p style='color:green;text-transform:none;'>Cron - contrôle 8h - OK</p>";
         $content .= '<p>Dernière température enregistrée : ' . $this->lastValue(MeasureRepository::WATER_TEMPERATURE, ' °C') . '</p>';
-        $overdue = $this->reminders->allOverdue();
+        $overdue = $this->reminders->todo();
         if ($overdue) {
             $content .= '<p>RAPPEL À FAIRE :</p><ul>';
             foreach ($overdue as $message) {

@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080/aqua"
 USER, PWD = (sys.argv[2], sys.argv[3]) if len(sys.argv) > 3 else ("admin", "admin")
-PAGES = ["/", "/configuration", "/analyse", "/schema", "/cablage", "/logs", "/monitoring", "/relais", "/crons"]
+PAGES = ["/", "/configuration", "/analyse", "/schema", "/cablage", "/logs", "/monitoring", "/relais", "/capteurs", "/crons"]
 ERR = re.compile(r"(Fatal error|Warning:|Deprecated:|Notice:|Uncaught|Exception|Twig\\Error|An exception has been thrown)[^\n<]{0,200}")
 
 
@@ -107,7 +107,7 @@ for page in PAGES:
 hdr = {"X-CSRF-TOKEN": app_token}
 st, body, _ = fetch("/configuration/statuts", {"osmolateur": "on", "ecumeur": "on", "bailling": "on", "temperature": "on",
                                                  "temperature_air": "on", "temperature_rpi": "on", "cron_controle": "on", "mail": "on",
-                                                 "on_off_ecumeur": "on"}, hdr)
+                                                 "on_off_ecumeur": "on", "cuve_osmose": "on"}, hdr)
 check("AJAX statuts", st == 200 and body == "ok", f"{st} {body[:80]}")
 st, body, _ = fetch("/actions-rapides", {"on_off_ecumeur": "on"}, hdr)
 check("AJAX actions rapides", st == 200, f"{st}")

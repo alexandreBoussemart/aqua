@@ -3,6 +3,12 @@
 namespace App\Controller;
 
 use App\Domain\Equipment;
+use App\Domain\GpioWiring;
+use App\Domain\Levels;
+use App\Gpio\GpioClient;
+use App\Repository\LogRepository;
+use App\Repository\SensorConfigRepository;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use App\Gpio\GpioException;
 use App\Service\Relay;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,7 +21,7 @@ use App\Scheduler\Scheduler;
 use Lorisleiva\CronTranslator\CronTranslator;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** Test des relais et planification des crons. */
+/** Relais, capteurs de niveau et planification des crons. */
 final class HardwareController extends AbstractController
 {
     #[Route('/relais', name: 'relais', methods: ['GET'])]
@@ -55,6 +61,61 @@ final class HardwareController extends AbstractController
         $this->addFlash($error === null ? 'success' : 'error', $message);
 
         return $this->redirectToRoute('relais');
+    }
+
+    /** Capteurs de niveau : valeur lue en direct, état interprété et réglage du sens de chaque contact. */
+    #[Route('/capteurs', name: 'capteurs', methods: ['GET'])]
+    public function sensors(GpioClient $gpio, SensorConfigRepository $sensorConfig, #[Autowire('%kernel.project_dir%')] string $projectDir): Response
+    {
+        $pins = json_decode((string)file_get_contents($projectDir . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR)['inputs'];
+        try {
+            $raw = $gpio->read(array_keys(Levels::SENSORS));
+        } catch (GpioException) {
+            $raw = null;
+        }
+        $inversions = $sensorConfig->inversions();
+        $sensors = [];
+        foreach (Levels::SENSORS as $name => $sensor) {
+            $inverted = !empty($inversions[$name]);
+            // valeur brute (0 = contact fermé) qui signale l'alerte avec le réglage actuel
+            $alertRaw = $inverted ? 1 - $sensor['alert_raw'] : $sensor['alert_raw'];
+            $value = $raw[$name] ?? null;
+            $sensors[] = $sensor + [
+                'name' => $name,
+                'bcm' => $pins[$name],
+                'pin' => GpioWiring::physicalPin($pins[$name]),
+                'inverted' => $inverted,
+                'raw' => $value,
+                'is_alert' => $value === null ? null : $value === $alertRaw,
+                'normal_text' => sprintf('Contact %s = %s', $sensor['alert_raw'] === 0 ? 'fermé' : 'ouvert', mb_strtolower($sensor['alert'])),
+                'inverse_text' => sprintf('Contact %s = %s', $sensor['alert_raw'] === 0 ? 'ouvert' : 'fermé', mb_strtolower($sensor['alert'])),
+            ];
+        }
+
+        return $this->render('capteurs/index.html.twig', ['sensors' => $sensors, 'gpio_available' => $raw !== null]);
+    }
+
+    #[Route('/capteurs', name: 'capteurs_save', methods: ['POST'])]
+    public function saveSensors(Request $request, SensorConfigRepository $sensorConfig, LogRepository $logs): Response
+    {
+        $current = $sensorConfig->inversions();
+        $changed = [];
+        foreach ($request->request->all('sens') as $name => $sens) {
+            if (!isset(Levels::SENSORS[$name]) || !in_array($sens, ['normal', 'inverse'], true)) {
+                continue;
+            }
+            $inverted = $sens === 'inverse';
+            if ($inverted !== !empty($current[$name])) {
+                $sensorConfig->setInverted($name, $inverted);
+                $changed[] = Levels::SENSORS[$name]['label'];
+                $logs->log(sprintf('Capteur %s : sens %s', $name, $inverted ? 'inversé' : 'par défaut'));
+            }
+        }
+        $this->addFlash('success', $changed
+            ? sprintf('Sens enregistré pour : %s (pris en compte par les crons sous 30 s).', implode(', ', $changed))
+            : 'Aucun changement.');
+
+        return $this->redirectToRoute('capteurs');
     }
 
     #[Route('/crons', name: 'crons', methods: ['GET'])]

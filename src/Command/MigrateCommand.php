@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\Repository\StatusRepository;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -16,7 +17,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand('app:db:migrate', 'Applique les migrations SQL de migrations/ pas encore exécutées')]
 final class MigrateCommand extends Command
 {
-    public function __construct(private readonly Connection $db, private readonly string $projectDir)
+    public function __construct(private readonly Connection $db, private readonly string $projectDir, private readonly StatusRepository $status)
     {
         parent::__construct();
     }
@@ -52,6 +53,10 @@ final class MigrateCommand extends Command
             $count++;
         }
         $output->writeln($count ? "$count migration(s)." : 'Base à jour.');
+        if ($count && !$input->getOption('dry-run')) {
+            $this->status->syncFiles(); // un interrupteur ajouté par une migration doit avoir son fichier var/status
+            $output->writeln('Fichiers de statut synchronisés.');
+        }
 
         return Command::SUCCESS;
     }

@@ -1083,6 +1083,18 @@ body.login .reef-decor .shrimp { bottom: 18px; }
 // libellé court : uniquement en mode réduit
 .menu-short { display: none; }
 
+// --- Page Capteurs ---------------------------------------------------------------------------------
+.sensors-table td { vertical-align: middle !important; }
+.sensors-table select { min-width: 260px; }
+.sensor-state {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 10px; font-weight: 700; font-size: 12px;
+  &.is-ok { background: rgba($seaweed, 0.14); color: $seaweed; }
+  &.is-alert { background: rgba($coral, 0.15); color: $coral-dark; }
+  &.is-unknown { background: rgba($muted, 0.15); color: $muted; }
+}
+.sensor-contact .fa { color: $ocean; }
+.sensors-actions { display: flex; gap: 10px; margin: 4px 0 12px; .btn { margin: 0; } }
+
 // --- Configuration : notifications mail -------------------------------------------------------
 .mail-source { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 14px; color: $muted; }
 .mail-badge {

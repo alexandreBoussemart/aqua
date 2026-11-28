@@ -49,6 +49,7 @@ final class GpioWiring
         1 => ['type' => self::TYPE_POWER_3V3, 'label' => 'Alimentation sondes DS18B20', 'detail' => 'VDD des sondes + résistance de tirage 4,7 kΩ vers DATA'],
         6 => ['type' => self::TYPE_GROUND, 'label' => 'Masse commune', 'detail' => 'GND sondes et capteurs de niveau'],
         7 => ['type' => self::TYPE_ONEWIRE, 'bcm' => 4, 'label' => 'Sondes DS18B20 (eau + air)', 'detail' => 'Bus 1-Wire (dtoverlay=w1-gpio), les deux sondes en parallèle', 'gpio' => null],
+        8 => ['type' => self::TYPE_SENSOR, 'bcm' => 14, 'label' => "Cuve d'eau osmosée : niveau", 'detail' => 'Entrée pull-up ; 0 = niveau bas (sens réglable, page Capteurs). Port série désactivé (enable_uart=0, pas de console série)', 'gpio' => 'cuve_osmose'],
         11 => ['type' => self::TYPE_RELAY, 'bcm' => 17, 'label' => 'Prise 1 : Pompe de brassage 1', 'detail' => 'Entrée IN du module relais 1 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_1'],
         12 => ['type' => self::TYPE_SENSOR, 'bcm' => 18, 'label' => 'Écumeur : niveau du godet', 'detail' => 'Entrée pull-up ; 0 = godet trop plein', 'gpio' => 'ecumeur_godet'],
         13 => ['type' => self::TYPE_RELAY, 'bcm' => 27, 'label' => 'Prise 2 : Pompe de brassage 2', 'detail' => 'Entrée IN du module relais 2 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_2'],
@@ -92,12 +93,6 @@ final class GpioWiring
      */
     public static function sockets(array $relays): array
     {
-        $physical = [];
-        foreach (self::HEADER as $pin => [, $bcm]) {
-            if ($bcm !== null) {
-                $physical[$bcm] = $pin;
-            }
-        }
         $sockets = [];
         foreach ($relays as $name => $relay) {
             $equipment = Equipment::RELAYS[$name] ?? ['label' => $name, 'icon' => 'fa-plug'];
@@ -108,7 +103,7 @@ final class GpioWiring
                 'icon' => $equipment['icon'],
                 'contact' => $relay['contact'] ?? 'NO',
                 'bcm' => $relay['pin'],
-                'pin' => $physical[$relay['pin']] ?? throw new \LogicException(sprintf('GPIO %d absent du connecteur', $relay['pin'])),
+                'pin' => self::physicalPin($relay['pin']),
                 'auto' => $equipment['auto'] ?? null,
                 'locked' => !empty($equipment['locked']),
                 'free' => str_starts_with($name, 'prise_'),
@@ -117,6 +112,17 @@ final class GpioWiring
         usort($sockets, fn(array $a, array $b) => $a['n'] <=> $b['n']);
 
         return $sockets;
+    }
+
+    /** Broche physique (1 à 40) d'un numéro BCM. */
+    public static function physicalPin(int $bcm): int
+    {
+        foreach (self::HEADER as $pin => [, $number]) {
+            if ($number === $bcm) {
+                return $pin;
+            }
+        }
+        throw new \LogicException(sprintf('GPIO %d absent du connecteur', $bcm));
     }
 
     /**

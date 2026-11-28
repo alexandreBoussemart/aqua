@@ -4,8 +4,8 @@ namespace App\Command\Cron;
 
 use App\Domain\Equipment as E;
 use App\Domain\Levels;
-use App\Gpio\GpioClient;
 use App\Gpio\GpioException;
+use App\Service\LevelSensors;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -22,7 +22,7 @@ final class OsmolateurCommand extends Command
 {
     private const PUMP = 'pompe_osmolateur';
 
-    public function __construct(private readonly CronTools $t, private readonly GpioClient $gpio)
+    public function __construct(private readonly CronTools $t, private readonly LevelSensors $sensors)
     {
         parent::__construct();
     }
@@ -78,7 +78,7 @@ final class OsmolateurCommand extends Command
 
     private function readLevels(int $topUpSeconds): void
     {
-        $values = $this->gpio->readStable(Levels::OSMOLATEUR_INPUTS, 0.5);
+        $values = $this->sensors->readStable(Levels::OSMOLATEUR_INPUTS, 0.5);
         if ($values === null) {
             return; // niveau en mouvement : on relira au prochain passage
         }
@@ -113,7 +113,7 @@ final class OsmolateurCommand extends Command
     {
         $end = microtime(true) + $seconds;
         while (microtime(true) < $end) {
-            if ((int)$this->gpio->read(['osmolateur_trop_haut'])['osmolateur_trop_haut'] === 1) {
+            if ((int)$this->sensors->read(['osmolateur_trop_haut'])['osmolateur_trop_haut'] === 1) {
                 $this->t->relay->off(self::PUMP);
                 $this->t->states->set(E::OSMOLATEUR, 'state_1', true, 'Osmolateur - ERREUR - niveau eau TO HIGHT');
 
