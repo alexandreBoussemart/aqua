@@ -13,6 +13,7 @@ final class Levels
     public const OSMOLATEUR_INPUTS = ['osmolateur_trop_haut', 'osmolateur_niveau_ok'];
     public const BAILLING_INPUTS = ['bailling_1', 'bailling_2', 'bailling_3'];
     public const CUVE_OSMOSE_INPUTS = ['cuve_osmose'];
+    public const FILTRE_ROULEAU_INPUTS = ['filtre_rouleau'];
 
     /**
      * Capteurs de niveau (page Capteurs) : libellé, état normal, état d'alerte et valeur brute qui signale l'alerte
@@ -22,6 +23,7 @@ final class Levels
         'osmolateur_niveau_ok' => ['label' => 'Osmolateur : niveau OK', 'ok' => 'Niveau atteint', 'alert' => 'Remplissage nécessaire', 'alert_raw' => 0],
         'osmolateur_trop_haut' => ['label' => 'Osmolateur : niveau trop haut', 'ok' => 'Niveau normal', 'alert' => 'Niveau trop haut', 'alert_raw' => 1],
         'cuve_osmose' => ['label' => "Cuve d'eau osmosée", 'ok' => 'Niveau OK', 'alert' => 'Niveau bas', 'alert_raw' => 0],
+        'filtre_rouleau' => ['label' => 'Filtre à rouleau : niveau', 'ok' => 'Niveau normal', 'alert' => 'Niveau trop haut (papier encrassé)', 'alert_raw' => 0],
         'ecumeur_godet' => ['label' => 'Écumeur : godet', 'ok' => 'Godet OK', 'alert' => 'Godet trop plein', 'alert_raw' => 0],
         'bailling_1' => ['label' => 'Bailling : capteur 1', 'ok' => 'Niveau OK', 'alert' => 'Niveau bas', 'alert_raw' => 0],
         'bailling_2' => ['label' => 'Bailling : capteur 2', 'ok' => 'Niveau OK', 'alert' => 'Niveau bas', 'alert_raw' => 0],
@@ -76,6 +78,15 @@ final class Levels
         return (int)$values['cuve_osmose'] === 0
             ? ['state_1', true, "Cuve eau osmosée - ERREUR - niveau bas, cuve à remplir"]
             : ['state_2', false, 'Cuve eau osmosée - niveau OK'];
+    }
+
+    /**
+     * Filtre à rouleau : true si le niveau est trop haut (papier encrassé).
+     * @param array<string, int> $values
+     */
+    public static function filtreRouleauHigh(array $values): bool
+    {
+        return (int)$values['filtre_rouleau'] === 0;
     }
 
     /** @param array<string, int> $values @return self::OSMO_* */

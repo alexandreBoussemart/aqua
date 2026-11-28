@@ -2,7 +2,7 @@
 
 namespace App\Controller;
 
-use App\Mail\Notifier;
+use App\Repository\LogRepository;
 use App\Repository\MeasureRepository;
 use App\Service\WaterParams;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -28,7 +28,7 @@ final class AnalyseController extends AbstractController
     }
 
     #[Route('/analyse', name: 'analyse_save', methods: ['POST'])]
-    public function save(Request $request, MeasureRepository $measures, Notifier $notifier): Response
+    public function save(Request $request, MeasureRepository $measures, LogRepository $logs): Response
     {
         $saved = 0;
         foreach (array_keys(WaterParams::PARAMS) as $type) {
@@ -41,7 +41,7 @@ final class AnalyseController extends AbstractController
         $message = $saved ? "Les paramètres d'eau ont été sauvegardés." : 'Aucune valeur saisie.';
         $this->addFlash($saved ? 'success' : 'warning', $message);
         if ($saved) {
-            $notifier->trySend($message, $message);
+            $logs->log($message);
         }
 
         return $this->redirectToRoute('analyse');

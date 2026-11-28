@@ -71,9 +71,8 @@
                     <pre>{{ boot_config|join("\n") }}</pre>
                     <p class="info">
                         <i class="fa fa-exclamation-triangle"></i>
-                        Laisser le SPI et l'UART désactivés (broches 19, 21, 23, 26 utilisées par les relais). Modules relais avec le cavalier sur <strong>H</strong>
-                        (déclenchement à l'état haut) : tous les appareils sont sur des broches tirées à l'état bas dès la mise sous tension (GPIO 9 à 27),
-                        les GPIO 5 et 6 (tirés à l'état haut) ne commandent que les prises libres 9 et 10.
+                        Laisser le SPI et l'UART désactivés (broches 8, 19, 21 et 23 utilisées par un capteur et des relais). Modules relais 5 V actifs à l'état haut
+                        (VCC / GND / IN) : tous les relais sont sur des broches tirées à l'état bas dès la mise sous tension (GPIO 9 à 27).
                     </p>
                 </div>
             </div>

@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080/aqua"
 USER, PWD = (sys.argv[2], sys.argv[3]) if len(sys.argv) > 3 else ("admin", "admin")
-PAGES = ["/", "/configuration", "/analyse", "/schema", "/cablage", "/logs", "/monitoring", "/relais", "/capteurs", "/crons"]
+PAGES = ["/", "/configuration", "/analyse", "/schema", "/cablage", "/logs", "/monitoring", "/relais", "/capteurs", "/filtre-rouleau", "/crons"]
 ERR = re.compile(r"(Fatal error|Warning:|Deprecated:|Notice:|Uncaught|Exception|Twig\\Error|An exception has been thrown)[^\n<]{0,200}")
 
 
@@ -51,7 +51,8 @@ st, body, _ = fetch("/login")
 token = re.search(r'name="_csrf_token" value="([^"]+)"', body).group(1)
 st, _, h = fetch("/login", {"_username": "e2e-intrus", "_password": "mauvais", "_csrf_token": token})
 st2, body2, _ = fetch("/login")
-check("mauvais mot de passe refusé", "Identifiants invalides" in body2)
+# refus, ou limitation des tentatives (5 échecs en 15 min, atteinte si make e2e est relancé souvent)
+check("mauvais mot de passe refusé", "Identifiants invalides" in body2 or "Trop de tentatives" in body2)
 token = re.search(r'name="_csrf_token" value="([^"]+)"', body2).group(1)
 st, _, h = fetch("/login", {"_username": USER, "_password": PWD, "_csrf_token": token})
 check("login", st == 302 and "/login" not in (h.get("Location") or ""), f"{st} {h.get('Location')}")

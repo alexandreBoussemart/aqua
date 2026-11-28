@@ -51,25 +51,27 @@ final class GpioWiring
         6 => ['type' => self::TYPE_GROUND, 'label' => 'Masse commune', 'detail' => 'GND sondes et capteurs de niveau'],
         7 => ['type' => self::TYPE_ONEWIRE, 'bcm' => 4, 'label' => 'Sondes DS18B20 (eau + air)', 'detail' => 'Bus 1-Wire (dtoverlay=w1-gpio), les deux sondes en parallèle', 'gpio' => null],
         8 => ['type' => self::TYPE_SENSOR, 'bcm' => 14, 'label' => "Cuve d'eau osmosée : niveau", 'detail' => 'Entrée pull-up ; 0 = niveau bas (sens réglable, page Capteurs). Port série désactivé (enable_uart=0, pas de console série)', 'gpio' => 'cuve_osmose'],
-        11 => ['type' => self::TYPE_RELAY, 'bcm' => 17, 'label' => 'Prise 1 : Pompe de brassage 1', 'detail' => 'Entrée IN du module relais 1 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_1'],
+        11 => ['type' => self::TYPE_RELAY, 'bcm' => 17, 'label' => 'Prise 1 : Pompe de brassage 1', 'detail' => 'Entrée IN du module relais 1, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_1'],
         12 => ['type' => self::TYPE_SENSOR, 'bcm' => 18, 'label' => 'Écumeur : niveau du godet', 'detail' => 'Entrée pull-up ; 0 = godet trop plein', 'gpio' => 'ecumeur_godet'],
-        13 => ['type' => self::TYPE_RELAY, 'bcm' => 27, 'label' => 'Prise 2 : Pompe de brassage 2', 'detail' => 'Entrée IN du module relais 2 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_2'],
+        13 => ['type' => self::TYPE_RELAY, 'bcm' => 27, 'label' => 'Prise 2 : Pompe de brassage 2', 'detail' => 'Entrée IN du module relais 2, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_2'],
         15 => ['type' => self::TYPE_SENSOR, 'bcm' => 22, 'label' => 'Bailling : capteur 3', 'detail' => 'Entrée pull-up ; 0 = niveau bas', 'gpio' => 'bailling_3'],
         16 => ['type' => self::TYPE_SENSOR, 'bcm' => 23, 'label' => 'Osmolateur : niveau trop haut', 'detail' => 'Entrée pull-up ; 1 = niveau trop haut', 'gpio' => 'osmolateur_trop_haut'],
         18 => ['type' => self::TYPE_SENSOR, 'bcm' => 24, 'label' => 'Osmolateur : niveau OK', 'detail' => 'Entrée pull-up ; 0 = remplissage nécessaire', 'gpio' => 'osmolateur_niveau_ok'],
-        19 => ['type' => self::TYPE_RELAY, 'bcm' => 10, 'label' => 'Prise 3 : Pompe de brassage 3', 'detail' => 'Entrée IN du module relais 3 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_3'],
-        22 => ['type' => self::TYPE_RELAY, 'bcm' => 25, 'label' => 'Prise 6 : Pompe du refuge', 'detail' => 'Entrée IN du module relais 6 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'pompe_refuge'],
-        23 => ['type' => self::TYPE_RELAY, 'bcm' => 11, 'label' => 'Prise 7 : Écumeur', 'detail' => 'Entrée IN du module relais 7 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'ecumeur'],
+        19 => ['type' => self::TYPE_RELAY, 'bcm' => 10, 'label' => 'Prise 3 : Pompe de brassage 3', 'detail' => 'Entrée IN du module relais 3, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_3'],
+        21 => ['type' => self::TYPE_RELAY, 'bcm' => 9, 'label' => 'Prise 7 : Pompe de remontée', 'detail' => 'Entrée IN du module relais 7, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'pompe_remontee'],
+        22 => ['type' => self::TYPE_RELAY, 'bcm' => 25, 'label' => 'Prise 5 : Chauffage', 'detail' => 'Entrée IN du module relais 5, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'chauffage'],
+        23 => ['type' => self::TYPE_RELAY, 'bcm' => 11, 'label' => 'Prise 6 : Écumeur', 'detail' => 'Entrée IN du module relais 6, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'ecumeur'],
         24 => ['type' => self::TYPE_SENSOR, 'bcm' => 8, 'label' => 'Bailling : capteur 1', 'detail' => 'Entrée pull-up ; 0 = niveau bas', 'gpio' => 'bailling_1'],
-        29 => ['type' => self::TYPE_RELAY, 'bcm' => 5, 'label' => 'Prise 9 : libre', 'detail' => 'Entrée IN du module relais 9 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'prise_9'],
-        31 => ['type' => self::TYPE_RELAY, 'bcm' => 6, 'label' => 'Prise 10 : libre', 'detail' => 'Entrée IN du module relais 10 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'prise_10'],
+        29 => ['type' => self::TYPE_SENSOR, 'bcm' => 5, 'label' => 'Filtre à rouleau : niveau', 'detail' => 'Entrée pull-up ; 0 = niveau trop haut, papier encrassé (sens réglable, page Capteurs)', 'gpio' => 'filtre_rouleau'],
+        30 => ['type' => self::TYPE_GROUND, 'label' => 'Masse capteur filtre à rouleau', 'detail' => 'Deuxième fil du flotteur du filtre à rouleau (broche 29)'],
         32 => ['type' => self::TYPE_LED, 'bcm' => 12, 'label' => "LED d'urgence", 'detail' => "LED rouge : anode (patte longue) via une résistance de 330 Ω, cathode (patte courte) sur la masse broche 34. Allumée si une erreur est active ou si la To Do list n'est pas vide", 'gpio' => 'led_urgence'],
         33 => ['type' => self::TYPE_SENSOR, 'bcm' => 13, 'label' => 'Bailling : capteur 2', 'detail' => 'Entrée pull-up ; 0 = niveau bas', 'gpio' => 'bailling_2'],
         34 => ['type' => self::TYPE_GROUND, 'label' => "Masse LED d'urgence", 'detail' => "Cathode (patte courte) de la LED d'urgence"],
-        36 => ['type' => self::TYPE_RELAY, 'bcm' => 16, 'label' => 'Prise 5 : Chauffage', 'detail' => 'Entrée IN du module relais 5 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'chauffage'],
-        37 => ['type' => self::TYPE_RELAY, 'bcm' => 26, 'label' => 'Prise 4 : Pompe osmolateur', 'detail' => 'Entrée IN du module relais 4 (cavalier H), borne NO : prise coupée au repos (Pi éteint) ; watchdog 15 s', 'gpio' => 'pompe_osmolateur'],
-        39 => ['type' => self::TYPE_GROUND, 'label' => 'Masse des modules relais', 'detail' => 'Reliée au DC− des 10 modules et au − de l\'alimentation 5 V (masse commune obligatoire)'],
-        40 => ['type' => self::TYPE_RELAY, 'bcm' => 21, 'label' => 'Prise 8 : Éclairage refuge', 'detail' => 'Entrée IN du module relais 8 (cavalier H), borne NO : prise coupée au repos (Pi éteint)', 'gpio' => 'refuge_eclairage'],
+        35 => ['type' => self::TYPE_RELAY, 'bcm' => 19, 'label' => 'Relais 10 (12 V) : Moteur filtre à rouleau', 'detail' => 'Entrée IN du module relais 10, borne NO : + 12 V coupé au repos (Pi éteint) ; watchdog 3 s', 'gpio' => 'moteur_filtre_rouleau'],
+        36 => ['type' => self::TYPE_RELAY, 'bcm' => 16, 'label' => 'Prise 4 : Pompe du refuge', 'detail' => 'Entrée IN du module relais 4, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'pompe_refuge'],
+        37 => ['type' => self::TYPE_RELAY, 'bcm' => 26, 'label' => 'Relais 8 (12 V) : Pompe osmolateur', 'detail' => 'Entrée IN du module relais 8, borne NO : + 12 V coupé au repos (Pi éteint) ; watchdog 15 s', 'gpio' => 'pompe_osmolateur'],
+        39 => ['type' => self::TYPE_GROUND, 'label' => 'Masse des modules relais', 'detail' => 'Reliée au GND des 10 modules relais et au − de l\'alimentation 5 V (masse commune obligatoire)'],
+        40 => ['type' => self::TYPE_RELAY, 'bcm' => 21, 'label' => 'Relais 9 (12 V) : Éclairage refuge', 'detail' => 'Entrée IN du module relais 9, borne NO : + 12 V coupé au repos (Pi éteint)', 'gpio' => 'refuge_eclairage'],
     ];
 
     public const TYPE_LABELS = [
@@ -82,18 +84,21 @@ final class GpioWiring
         self::TYPE_LED => 'LED (sortie)',
     ];
 
-    /** rallonges posées à l'horizontale : prises 1-5 et 6-10 sur relais, 11-15 sans relais */
+    /** rallonges posées à l'horizontale, 5 prises chacune */
     public const SOCKETS_PER_STRIP = 5;
 
     /**
-     * Prises sur relais dans l'ordre, avec le relais et la broche qui le commande.
-     * @param array<string, array{n: int, pin: int, contact?: string, watchdog?: int}> $relays relais de config/gpio.json
+     * Relais dans l'ordre, avec la broche qui les commande : prises des rallonges, ou appareils 12 V si $dc12v.
+     * @param array<string, array{n: int, pin: int, contact?: string, watchdog?: int, circuit?: string}> $relays relais de config/gpio.json
      * @return list<array{n: int, name: string, label: string, icon: string, relay: bool, contact: string, bcm: int, pin: int, auto: ?string, free: bool}>
      */
-    public static function sockets(array $relays): array
+    public static function sockets(array $relays, bool $dc12v = false): array
     {
         $sockets = [];
         foreach ($relays as $name => $relay) {
+            if ((($relay['circuit'] ?? '') === '12v') !== $dc12v) {
+                continue;
+            }
             $equipment = Equipment::RELAYS[$name] ?? ['label' => $name, 'icon' => 'fa-plug'];
             $sockets[] = [
                 'n' => $relay['n'],
@@ -114,19 +119,17 @@ final class GpioWiring
     }
 
     /**
-     * Les 3 rallonges (onglet « Câblage prises ») : prises sur relais par 5, puis la rallonge sans relais.
-     * @param array<string, array{n: int, pin: int, contact?: string, watchdog?: int}> $relays relais de config/gpio.json
-     * @return list<list<array<string, mixed>>>
+     * Les 3 rallonges (onglet « Câblage prises ») : 5 prises chacune, sur relais (prises 1 à 8) ou directes.
+     * @param array<string, array{n: int, pin: int, contact?: string, watchdog?: int, circuit?: string}> $relays relais de config/gpio.json
+     * @return list<array{sockets: list<array<string, mixed>>, summary: string, direct: bool}>
      */
     public static function strips(array $relays): array
     {
-        $strips = array_chunk(self::sockets($relays), self::SOCKETS_PER_STRIP);
-        $n = count($relays);
-        $direct = [];
-        foreach (Equipment::DIRECT_SOCKETS as $name => $equipment) {
-            $direct[] = [
-                'n' => ++$n,
-                'name' => $name,
+        $positions = array_column(self::sockets($relays), null, 'n');
+        foreach (Equipment::DIRECT_SOCKETS as $n => $equipment) {
+            $positions[$n] = [
+                'n' => $n,
+                'name' => $equipment['name'] ?? 'libre_' . $n,
                 'label' => $equipment['label'] ?? 'Libre',
                 'icon' => $equipment['icon'] ?? 'fa-plug',
                 'relay' => false,
@@ -134,7 +137,22 @@ final class GpioWiring
                 'free' => $equipment === null,
             ];
         }
-        $strips[] = $direct;
+        ksort($positions);
+        $strips = [];
+        foreach (array_chunk(array_values($positions), self::SOCKETS_PER_STRIP) as $sockets) {
+            $onRelay = array_column(array_filter($sockets, fn(array $s) => $s['relay']), 'n');
+            $direct = array_column(array_filter($sockets, fn(array $s) => !$s['relay']), 'n');
+            $summary = sprintf('prises %d à %d', $sockets[0]['n'], $sockets[count($sockets) - 1]['n']);
+            if ($onRelay) {
+                $summary .= sprintf(' · relais %d à %d', min($onRelay), max($onRelay));
+            }
+            if ($direct) {
+                $last = array_pop($direct);
+                $list = $direct ? implode(', ', $direct) . ' et ' . $last : (string)$last;
+                $summary .= $onRelay ? sprintf(' · prise%s %s sans relais', $direct ? 's' : '', $list) : ' · sans relais, branchée directement au secteur';
+            }
+            $strips[] = ['sockets' => $sockets, 'summary' => $summary, 'direct' => !$onRelay];
+        }
 
         return $strips;
     }

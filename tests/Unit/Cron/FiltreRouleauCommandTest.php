@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Tests\Unit\Cron;
+
+use App\Command\Cron\FiltreRouleauCommand as F;
+
+/** Filtre à rouleau : avance du papier quand le niveau monte, erreur si le niveau ne redescend pas. */
+final class FiltreRouleauCommandTest extends CronTestCase
+{
+    private F $command;
+    /** @var list<float> */
+    private array $slept = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->enable('filtre_rouleau');
+        $this->db->insert('core_config_value', ['name' => 'temps_moteur_filtre_rouleau', 'value' => '5', 'type' => 'numeric', 'groupe' => 6, 'label' => 'durée']);
+        $this->command = new F($this->tools, $this->sensors, $this->roller(function (float $s) {
+            $this->slept[] = $s;
+            self::assertTrue($this->gpio->relays[F::MOTOR], 'moteur en marche pendant l\'avance');
+        }));
+    }
+
+    private function roller(\Closure $sleep): \App\Service\FilterRoller
+    {
+        return new \App\Service\FilterRoller($this->tools->relay, $this->tools->config, $this->tools->logs, $sleep);
+    }
+
+    public function testAdvancesAreLoggedAndCounted(): void
+    {
+        $roller = $this->roller(fn() => null);
+        $this->high();
+        (new F($this->tools, $this->sensors, $roller))->tick();
+        $roller->advanceManually();
+        self::assertSame(2, $roller->countSince(new \DateTimeImmutable('-1 hour')));
+        self::assertStringContainsString('avance manuelle du papier (5 s)', $roller->history()[0]['message']);
+    }
+
+    private function high(bool $high = true): void
+    {
+        $this->gpio->inputs['filtre_rouleau'] = $high ? 0 : 1;
+    }
+
+    /** Fait comme si la dernière avance datait de $seconds secondes. */
+    private function ago(int $seconds): void
+    {
+        $this->db->executeStatement("UPDATE core_config_state SET created_at = ? WHERE path = 'filtre_rouleau'", [date('Y-m-d H:i:s', time() - $seconds)]);
+    }
+
+    public function testNormalLevelDoesNothing(): void
+    {
+        $this->command->tick();
+        self::assertSame('state_2', $this->state('filtre_rouleau')['value']);
+        self::assertSame([], $this->gpio->commands);
+    }
+
+    public function testHighLevelAdvancesPaperForConfiguredDuration(): void
+    {
+        $this->high();
+        $this->command->tick();
+        self::assertEqualsWithDelta(5.0, array_sum($this->slept), 0.01, 'moteur 5 s');
+        self::assertFalse($this->gpio->relays[F::MOTOR], 'moteur coupé après l\'avance');
+        self::assertSame('moteur_filtre_rouleau:off', end($this->gpio->commands));
+        self::assertSame(['state_3', 0], [$this->state('filtre_rouleau')['value'], $this->state('filtre_rouleau')['error']]);
+    }
+
+    public function testDurationIsConfigurableAndBounded(): void
+    {
+        $this->db->executeStatement("UPDATE core_config_value SET value = '12' WHERE name = 'temps_moteur_filtre_rouleau'");
+        $this->high();
+        $this->command->tick();
+        self::assertEqualsWithDelta(12.0, array_sum($this->slept), 0.01);
+
+        $this->slept = [];
+        $this->db->executeStatement("UPDATE core_config_value SET value = '500' WHERE name = 'temps_moteur_filtre_rouleau'");
+        $this->ago(F::SETTLE_SECONDS);
+        $this->command->tick();
+        self::assertEqualsWithDelta(5.0, array_sum($this->slept), 0.01, 'hors bornes : valeur par défaut');
+    }
+
+    public function testWaitsForLevelToSettleBeforeNextAdvance(): void
+    {
+        $this->high();
+        $this->command->tick();
+        $this->slept = [];
+        $this->command->tick(); // juste après : on laisse redescendre
+        self::assertSame([], $this->slept);
+        self::assertSame('state_3', $this->state('filtre_rouleau')['value']);
+    }
+
+    public function testErrorAfterMaxAdvancesThenNoMoreAdvance(): void
+    {
+        $this->high();
+        for ($i = 1; $i <= F::MAX_ADVANCES; $i++) {
+            $this->command->tick();
+            $this->ago(F::SETTLE_SECONDS);
+        }
+        self::assertSame('state_5', $this->state('filtre_rouleau')['value']);
+        $this->slept = [];
+        $this->command->tick();
+        self::assertSame(['state_1', 1], [$this->state('filtre_rouleau')['value'], $this->state('filtre_rouleau')['error']]);
+        $this->command->tick();
+        self::assertSame([], $this->slept, 'rouleau vide ou bloqué : plus d\'avance');
+        self::assertFalse($this->gpio->relays[F::MOTOR]);
+
+        $this->high(false); // papier changé : niveau normal
+        $this->command->tick();
+        self::assertSame(['state_2', 0], [$this->state('filtre_rouleau')['value'], $this->state('filtre_rouleau')['error']]);
+        $this->high();
+        $this->command->tick();
+        self::assertSame('state_3', $this->state('filtre_rouleau')['value'], 'compteur remis à zéro');
+    }
+
+    public function testLevelBackToNormalResetsCounter(): void
+    {
+        $this->high();
+        $this->command->tick();
+        $this->high(false);
+        $this->command->tick();
+        $this->high();
+        $this->command->tick();
+        self::assertSame('state_3', $this->state('filtre_rouleau')['value']);
+    }
+
+    public function testMotorStoppedIfGpioFailsDuringAdvance(): void
+    {
+        $this->high();
+        $command = new F($this->tools, $this->sensors, $this->roller(function () {
+            throw new \App\Gpio\GpioException('coupure');
+        }));
+        try {
+            $command->tick();
+            self::fail('exception attendue');
+        } catch (\App\Gpio\GpioException) {
+        }
+        self::assertFalse($this->gpio->relays[F::MOTOR]);
+        self::assertSame('moteur_filtre_rouleau:off', end($this->gpio->commands));
+    }
+}

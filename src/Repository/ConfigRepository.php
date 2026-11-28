@@ -11,6 +11,7 @@ final class ConfigRepository
     public const BOUNDS = [
         'temps_coupure_pompe_osmolateur' => [5, 600, 25],
         'temps_mini_pompe_osmolateur' => [0, 60, 10],
+        'temps_moteur_filtre_rouleau' => [1, 60, 5],
     ];
 
     public function __construct(private readonly Connection $db)

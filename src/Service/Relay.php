@@ -46,7 +46,7 @@ final class Relay
 
     /**
      * Prises dans l'ordre, avec leur état (null = inconnu, service GPIO injoignable).
-     * @return list<array{name: string, label: string, icon: string, auto: ?string, on: ?bool}>
+     * @return list<array{name: string, label: string, icon: string, auto: ?string, dc12v: bool, on: ?bool}>
      */
     public function sockets(): array
     {
@@ -58,6 +58,7 @@ final class Relay
                 'label' => $relay['label'],
                 'icon' => $relay['icon'],
                 'auto' => $relay['auto'] ?? null,
+                'dc12v' => !empty($relay['dc12v']),
                 'on' => $states[$name] ?? null,
             ];
         }

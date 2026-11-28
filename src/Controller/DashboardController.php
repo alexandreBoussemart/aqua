@@ -30,6 +30,7 @@ final class DashboardController extends AbstractController
         E::ECUMEUR => 'fa-filter',
         E::TEMPERATURE => 'fa-thermometer-half',
         E::CUVE_OSMOSE => 'fa-database',
+        E::FILTRE_ROULEAU => 'fa-film',
     ];
 
     #[Route('/', name: 'dashboard', methods: ['GET'])]
@@ -44,7 +45,7 @@ final class DashboardController extends AbstractController
         Relay $relay,
     ): Response {
         $equipments = [];
-        foreach ($states->findByPaths([E::OSMOLATEUR, E::ECUMEUR, E::TEMPERATURE, E::CUVE_OSMOSE]) as $state) {
+        foreach ($states->findByPaths([E::OSMOLATEUR, E::ECUMEUR, E::TEMPERATURE, E::CUVE_OSMOSE, E::FILTRE_ROULEAU]) as $state) {
             $equipments[] = $state + ['icon' => self::ICONS[$state['path']] ?? 'fa-power-off', 'detail' => match (true) {
                 $state['path'] === E::TEMPERATURE && !$state['error'] => $alerts->lastValue(MeasureRepository::WATER_TEMPERATURE, ' °C'),
                 default => self::lastPart($state['message']),
