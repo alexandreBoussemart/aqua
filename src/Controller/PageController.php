@@ -71,6 +71,7 @@ final class PageController extends AbstractController
             'type_labels' => GpioWiring::TYPE_LABELS,
             'boot_config' => GpioWiring::bootConfig($config['relays']),
             'sensors' => GpioWiring::sensors($config['inputs'], $sensorConfig->inversions()),
+            'probe_connector' => GpioWiring::PROBE_CONNECTOR,
         ]);
     }
 

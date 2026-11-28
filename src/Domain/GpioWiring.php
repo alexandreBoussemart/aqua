@@ -16,6 +16,15 @@ final class GpioWiring
     public const TYPE_ONEWIRE = 'onewire';
     public const TYPE_SENSOR = 'sensor';
     public const TYPE_RELAY = 'relay';
+    public const TYPE_I2C = 'i2c';
+
+    /** Connecteur des futures sondes pH / ORP / salinité (bus I²C, cartes isolées type Atlas EZO) : broche => fil */
+    public const PROBE_CONNECTOR = [
+        3 => 'SDA (données I²C)',
+        5 => 'SCL (horloge I²C)',
+        17 => '+ 3,3 V',
+        9 => 'GND',
+    ];
 
     /** broche physique => [nom, numéro BCM ou null] */
     public const HEADER = [
@@ -47,15 +56,19 @@ final class GpioWiring
      */
     public const CONNECTIONS = [
         1 => ['type' => self::TYPE_POWER_3V3, 'label' => 'Alimentation sondes DS18B20', 'detail' => 'VDD des sondes + résistance de tirage 4,7 kΩ vers DATA'],
+        3 => ['type' => self::TYPE_I2C, 'bcm' => 2, 'label' => 'Connecteur sondes : SDA', 'detail' => 'Réservé : données I²C des cartes de sondes pH / ORP / salinité (résistance de tirage 1,8 kΩ sur la carte du Pi)', 'gpio' => null],
+        5 => ['type' => self::TYPE_I2C, 'bcm' => 3, 'label' => 'Connecteur sondes : SCL', 'detail' => 'Réservé : horloge I²C des cartes de sondes (résistance de tirage 1,8 kΩ sur la carte du Pi)', 'gpio' => null],
         6 => ['type' => self::TYPE_GROUND, 'label' => 'Masse commune', 'detail' => 'GND sondes et capteurs de niveau'],
         7 => ['type' => self::TYPE_ONEWIRE, 'bcm' => 4, 'label' => 'Sondes DS18B20 (eau + air)', 'detail' => 'Bus 1-Wire (dtoverlay=w1-gpio), les deux sondes en parallèle', 'gpio' => null],
         8 => ['type' => self::TYPE_SENSOR, 'bcm' => 14, 'label' => "Cuve d'eau osmosée : niveau", 'detail' => 'Entrée pull-up ; 0 = niveau bas (sens réglable, page Capteurs). Port série désactivé (enable_uart=0, pas de console série)', 'gpio' => 'cuve_osmose'],
+        9 => ['type' => self::TYPE_GROUND, 'label' => 'Connecteur sondes : GND', 'detail' => 'Masse des cartes de sondes pH / ORP / salinité'],
         10 => ['type' => self::TYPE_RELAY, 'bcm' => 15, 'label' => 'Relais 12 (12 V) : Pompe doseuse 2', 'detail' => 'Entrée IN du module relais 12, borne NO : + 12 V coupé au repos (Pi éteint) ; watchdog 3 s', 'gpio' => 'dose_2'],
         11 => ['type' => self::TYPE_RELAY, 'bcm' => 17, 'label' => 'Prise 1 : Pompe de brassage 1', 'detail' => 'Entrée IN du module relais 1, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_1'],
         12 => ['type' => self::TYPE_SENSOR, 'bcm' => 18, 'label' => 'Écumeur : niveau du godet', 'detail' => 'Entrée pull-up ; 0 = godet trop plein', 'gpio' => 'ecumeur_godet'],
         13 => ['type' => self::TYPE_RELAY, 'bcm' => 27, 'label' => 'Prise 2 : Pompe de brassage 2', 'detail' => 'Entrée IN du module relais 2, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_2'],
         15 => ['type' => self::TYPE_SENSOR, 'bcm' => 22, 'label' => 'Bailling : capteur 3', 'detail' => 'Entrée pull-up ; 0 = niveau bas', 'gpio' => 'bailling_3'],
         16 => ['type' => self::TYPE_SENSOR, 'bcm' => 23, 'label' => 'Osmolateur : niveau trop haut', 'detail' => 'Entrée pull-up ; 1 = niveau trop haut', 'gpio' => 'osmolateur_trop_haut'],
+        17 => ['type' => self::TYPE_POWER_3V3, 'label' => 'Connecteur sondes : + 3,3 V', 'detail' => 'Alimentation des cartes de sondes (le bus I²C du Pi est en 3,3 V)'],
         18 => ['type' => self::TYPE_SENSOR, 'bcm' => 24, 'label' => 'Osmolateur : niveau OK', 'detail' => 'Entrée pull-up ; 0 = remplissage nécessaire', 'gpio' => 'osmolateur_niveau_ok'],
         19 => ['type' => self::TYPE_RELAY, 'bcm' => 10, 'label' => 'Prise 3 : Pompe de brassage 3', 'detail' => 'Entrée IN du module relais 3, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_3'],
         21 => ['type' => self::TYPE_RELAY, 'bcm' => 9, 'label' => 'Prise 7 : Pompe de remontée', 'detail' => 'Entrée IN du module relais 7, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'pompe_remontee'],
@@ -84,6 +97,7 @@ final class GpioWiring
         self::TYPE_ONEWIRE => 'Bus 1-Wire (températures)',
         self::TYPE_SENSOR => 'Capteur de niveau (entrée)',
         self::TYPE_RELAY => 'Relais / prise (sortie)',
+        self::TYPE_I2C => 'Connecteur sondes I²C (réservé)',
     ];
 
     /** rallonges posées à l'horizontale, 5 prises chacune */
