@@ -43,7 +43,7 @@ final class ConfigurationController extends AbstractController
             ["Température de l'eau", 'fa-sun-o', ['temperature_min', 'temperature_max']],
             ['Éclairage du refuge', 'fa-leaf', ['eclairage_refuge_debut', 'eclairage_refuge_fin'], ['refuge_eclairage', 'force_turn_on_eclairage']],
             ['Osmolateur', 'fa-tint', ['temps_coupure_pompe_osmolateur', 'temps_mini_pompe_osmolateur']],
-            ['Durées de pause', 'fa-clock-o', ['timer_ecumeur', 'timer_osmolateur']],
+            ['Durées de pause', 'fa-clock-o', ['timer_ecumeur', 'timer_osmolateur', 'timer_brassage', 'timer_remontee']],
         ],
         'entretien' => [
             ["Rappels d'entretien", 'fa-bell-o', ['check_changement_eau', 'check_analyse_eau', 'check_clean_refuge', 'check_clean_ecumeur', 'check_clean_pompes']],

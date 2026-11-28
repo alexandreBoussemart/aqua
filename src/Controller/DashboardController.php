@@ -29,7 +29,7 @@ final class DashboardController extends AbstractController
     /** équipements arrêtables depuis les Actions rapides => rappel affiché sur la tuile quand ils sont arrêtés */
     private const STOP_SWITCHES = [
         E::OSMOLATEUR => '« Activer l\'osmolateur » désactivé',
-        E::ECUMEUR => '« Écumeur en marche » coupé',
+        E::ECUMEUR => 'arrêté depuis sa prise (n° 6)',
     ];
 
     private const ICONS = [
@@ -105,7 +105,7 @@ final class DashboardController extends AbstractController
             'feeding_skipped' => $feeding->isSkippedOn(new \DateTimeImmutable()),
             'feeding_auto' => $status->isEnabled(E::NOURRISSAGE),
             'feeding_pause' => $feedingRepository->pause(),
-            'quick_statuses' => $status->findByNames(['on_off_osmolateur', 'on_off_ecumeur']),
+            'quick_statuses' => $status->findByNames(['on_off_osmolateur']),
             'timers' => $timersByType,
             'progress' => $reminders->progress(),
             'feeding' => E::WEEKLY_FEEDING,

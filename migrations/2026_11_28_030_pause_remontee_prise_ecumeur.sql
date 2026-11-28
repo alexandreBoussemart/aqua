@@ -1,0 +1,3 @@
+-- Bouton « Pause pompe de remontée » sur l'accueil ; l'écumeur se met en marche / s'arrête depuis sa prise (n° 6).
+UPDATE core_config_value SET description = 'Durée pendant laquelle la pompe de remontée est coupée (bouton « Pause pompe de remontée » et « Changement d''eau »), puis rallumée. Ex. « 25 minutes ».' WHERE name = 'timer_remontee';
+UPDATE core_config_status SET label = 'Écumeur en marche', description = 'Interrupteur général de l''écumeur, basculé par le bouton de sa prise (n° 6) sur l''accueil : arrêté, son alimentation est coupée ; en marche, le cron allume la prise si le niveau du godet est OK.' WHERE name = 'on_off_ecumeur';

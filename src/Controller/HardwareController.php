@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Repository\StatusRepository;
 use App\Domain\Equipment;
 use App\Domain\GpioWiring;
 use App\Domain\Levels;
@@ -32,26 +33,40 @@ final class HardwareController extends AbstractController
 
     /** Allume / éteint une prise. En AJAX (boutons des prises) : réponse JSON avec l'état réel relu auprès du service GPIO. */
     #[Route('/relais/{name}/{action}', name: 'relais_switch', requirements: ['action' => 'on|off'], methods: ['POST'])]
-    public function switch(string $name, string $action, Request $request, Relay $relay): Response
+    public function switch(string $name, string $action, Request $request, Relay $relay, StatusRepository $statuses, LogRepository $logs): Response
     {
         if (!isset(Equipment::RELAYS[$name])) {
             throw $this->createNotFoundException();
         }
         $label = Equipment::relayLabel($name);
-        try {
-            $relay->switch($name, $action);
-            $message = sprintf('%s : %s.', $label, $action === 'on' ? 'allumée' : 'éteinte');
-            $error = null;
-        } catch (GpioException $e) {
-            $message = $error = $e->getMessage();
-            $status = Response::HTTP_SERVICE_UNAVAILABLE;
+        $switch = Equipment::RELAYS[$name]['switch'] ?? null;
+        $error = null;
+        if ($switch !== null) {
+            // prise commandée par un interrupteur (écumeur) : on bascule l'interrupteur, le cron allume / coupe la prise
+            $statuses->set($switch, $action === 'on');
+            $message = sprintf('%s : %s.', $label, $action === 'on' ? 'en marche (prise allumée par le cron si le godet est OK)' : 'arrêté');
+            $logs->log($message);
+            if ($action === 'off') {
+                $relay->tryOff($name); // coupée tout de suite, sans attendre le cron
+            }
+        } else {
+            try {
+                $relay->switch($name, $action);
+                $message = sprintf('%s : %s.', $label, $action === 'on' ? 'allumée' : 'éteinte');
+            } catch (GpioException $e) {
+                $message = $error = $e->getMessage();
+                $status = Response::HTTP_SERVICE_UNAVAILABLE;
+            }
         }
 
         if ($request->isXmlHttpRequest()) {
-            $states = $relay->states();
+            $socket = array_values(array_filter($relay->sockets(), fn(array $s) => $s['name'] === $name))[0] ?? null;
+            if ($switch !== null && $action === 'on' && $socket !== null) {
+                $socket['text'] = 'En marche'; // le cron allume la prise dans les secondes qui suivent (si le godet est OK)
+            }
 
             return $this->json(
-                ['ok' => $error === null, 'message' => $message, 'on' => $states[$name] ?? null],
+                ['ok' => $error === null, 'message' => $message, 'on' => $socket['on'] ?? null, 'text' => $socket['text'] ?? 'Inconnu'],
                 $status ?? Response::HTTP_OK,
             );
         }

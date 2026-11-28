@@ -138,7 +138,7 @@
             var state = data.on === true ? 'on' : (data.on === false ? 'off' : 'unknown');
             socket.classList.remove('is-on', 'is-off', 'is-unknown');
             socket.classList.add('is-' + state);
-            socket.querySelector('.socket-state').textContent = {on: 'Allumée', off: 'Éteinte', unknown: 'Inconnu'}[state];
+            socket.querySelector('.socket-state').textContent = data.text || {on: 'Allumée', off: 'Éteinte', unknown: 'Inconnu'}[state];
             button.setAttribute('aria-checked', state === 'on' ? 'true' : 'false');
             button.setAttribute('aria-label', socket.querySelector('.socket-label').textContent + ' : ' + (state === 'on' ? 'éteindre' : 'allumer'));
             button.disabled = state === 'unknown';

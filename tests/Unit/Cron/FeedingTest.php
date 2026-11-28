@@ -20,7 +20,7 @@ final class FeedingTest extends CronTestCase
         parent::setUp();
         $this->db->insert('feeding_settings', ['id' => 1, 'portion_seconds' => 3]);
         $this->repo = new FeedingRepository($this->db);
-        $this->feeding = new Feeding($this->repo, $this->tools->relay, function (float $s) {
+        $this->feeding = new Feeding($this->repo, $this->tools->relay, $this->tools->timers, function (float $s) {
             $this->slept[] = $s;
             self::assertTrue($this->gpio->relays['nourrisseur'], 'moteur en marche pendant la distribution');
         });

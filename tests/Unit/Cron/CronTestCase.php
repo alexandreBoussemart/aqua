@@ -47,7 +47,7 @@ abstract class CronTestCase extends TestCase
             'CREATE TABLE core_config_value (id INTEGER PRIMARY KEY, name TEXT, value TEXT, type TEXT, groupe INT, label TEXT, show_time_left INT DEFAULT 0, description TEXT)',
             'CREATE TABLE core_config_status (id INTEGER PRIMARY KEY, name TEXT, value INT, label TEXT, description TEXT)',
             'CREATE TABLE last_activity (id INTEGER PRIMARY KEY, created_at TEXT, value TEXT, label TEXT)',
-            'CREATE TABLE timer (type TEXT PRIMARY KEY, off_until TEXT)',
+            'CREATE TABLE timer (type TEXT PRIMARY KEY, off_until TEXT, relays TEXT)',
             'CREATE TABLE log (id INTEGER PRIMARY KEY, message TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)',
             'CREATE TABLE log_mail (id INTEGER PRIMARY KEY, sujet TEXT, message TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)',
             'CREATE TABLE core_config_sensor (name TEXT PRIMARY KEY, inverted INT NOT NULL DEFAULT 0, updated_at TEXT)',
