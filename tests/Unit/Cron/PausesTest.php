@@ -71,6 +71,7 @@ final class PausesTest extends CronTestCase
     public function testFeedingDoesNotRestartPumpsHeldByBrassagePause(): void
     {
         $feeding = new Feeding($this->feedingRepo, $this->tools->relay, $this->tools->timers, static function (): void {
+        }, static function (): void {
         });
         $now = new \DateTimeImmutable('2026-11-28 10:00:00');
         $feeding->feed(1);                                   // mode nourrissage : brassage coupé 3 min

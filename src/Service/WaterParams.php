@@ -10,7 +10,7 @@ final class WaterParams
     /** type => [libellé, unité, limites, échelle suggérée [min, max]] */
     public const PARAMS = [
         'ca' => ['Ca', 'mg/l', ['min' => 400, 'ideal' => 420, 'max' => 450], [380, 470]],
-        'kh' => ['Kh', 'dkh', ['min' => 6, 'ideal' => 9, 'max' => 10], [5, 11]], // cible 9 (Zoanthus : 8 à 10)
+        'kh' => ['Kh', 'dkh', ['min' => 8, 'ideal' => 9, 'max' => 10], [7, 11]], // Zoanthus : 8 à 10, cible 9
         'mg' => ['Mg', 'mg/l', ['min' => 1150, 'ideal' => 1300, 'max' => 1400], [1100, 1450]],
         'densite' => ['Densité', '', ['min' => 1024, 'ideal' => 1025, 'max' => 1027], [1022, 1028]],
         'nitrate' => ['Nitrate', 'mg/l', ['warn' => 15, 'max' => 26], [0, 30]],
