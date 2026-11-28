@@ -6,7 +6,8 @@
     "osmolateur_niveau_ok": 24,
     "bailling_1": 8,
     "bailling_2": 13,
-    "bailling_3": 22
+    "bailling_3": 22,
+    "cuve_osmose": 14
   },
   "relays": {
     "brassage_1": {"n": 1, "pin": 17, "active_low": false, "contact": "NC"},

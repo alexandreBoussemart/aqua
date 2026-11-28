@@ -4,8 +4,8 @@ namespace App\Command\Cron;
 
 use App\Domain\Equipment as E;
 use App\Domain\Levels;
-use App\Gpio\GpioClient;
 use App\Gpio\GpioException;
+use App\Service\LevelSensors;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -14,7 +14,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand('app:cron:ecumeur', "Écumeur : niveau du godet et pilotage du relais")]
 final class EcumeurCommand extends Command
 {
-    public function __construct(private readonly CronTools $t, private readonly GpioClient $gpio)
+    public function __construct(private readonly CronTools $t, private readonly LevelSensors $sensors)
     {
         parent::__construct();
     }
@@ -60,7 +60,7 @@ final class EcumeurCommand extends Command
 
     private function readLevel(): void
     {
-        $values = $this->gpio->readStable(Levels::ECUMEUR_INPUTS, 2.0);
+        $values = $this->sensors->readStable(Levels::ECUMEUR_INPUTS, 2.0);
         if ($values === null) {
             return;
         }

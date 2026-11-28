@@ -29,6 +29,7 @@ final class DashboardController extends AbstractController
         E::OSMOLATEUR => 'fa-tint',
         E::ECUMEUR => 'fa-filter',
         E::TEMPERATURE => 'fa-thermometer-half',
+        E::CUVE_OSMOSE => 'fa-database',
     ];
 
     #[Route('/', name: 'dashboard', methods: ['GET'])]
@@ -43,7 +44,7 @@ final class DashboardController extends AbstractController
         Relay $relay,
     ): Response {
         $equipments = [];
-        foreach ($states->findByPaths([E::OSMOLATEUR, E::ECUMEUR, E::TEMPERATURE]) as $state) {
+        foreach ($states->findByPaths([E::OSMOLATEUR, E::ECUMEUR, E::TEMPERATURE, E::CUVE_OSMOSE]) as $state) {
             $equipments[] = $state + ['icon' => self::ICONS[$state['path']] ?? 'fa-power-off', 'detail' => match (true) {
                 $state['path'] === E::TEMPERATURE && !$state['error'] => $alerts->lastValue(MeasureRepository::WATER_TEMPERATURE, ' °C'),
                 default => self::lastPart($state['message']),
@@ -69,7 +70,7 @@ final class DashboardController extends AbstractController
         $lastChange = $measures->last(MeasureRepository::WATER_CHANGES);
 
         return $this->render('dashboard/index.html.twig', [
-            'overdue' => $reminders->allOverdue(),
+            'overdue' => $reminders->todo(),
             'sockets' => $relay->sockets(),
             'quick_statuses' => $status->findByNames(['on_off_osmolateur', 'on_off_ecumeur']),
             'timers' => $timersByType,

@@ -2,10 +2,12 @@
 
 namespace App\Service;
 
+use App\Domain\Equipment;
 use App\Mail\Notifier;
 use App\Repository\ConfigRepository;
 use App\Repository\LogRepository;
 use App\Repository\MeasureRepository as M;
+use App\Repository\StateRepository;
 
 /**
  * Rappels d'entretien : changement d'eau, nettoyages, analyses.
@@ -42,7 +44,30 @@ final class Reminders
         private readonly ConfigRepository $config,
         private readonly LogRepository $logs,
         private readonly Notifier $notifier,
+        private readonly StateRepository $states,
     ) {
+    }
+
+    /** Tâches à faire signalées par les capteurs : état => message (tant que l'état est actif). */
+    public const STATE_TASKS = [
+        Equipment::CUVE_OSMOSE => ['state_1' => "Remplir la cuve d'eau osmosée (niveau bas) !"],
+    ];
+
+    /**
+     * To Do list : tâches signalées par les capteurs puis entretiens en retard.
+     * @return array<string, string>
+     */
+    public function todo(): array
+    {
+        $tasks = [];
+        foreach (self::STATE_TASKS as $path => $messages) {
+            $state = $this->states->find($path);
+            if ($state !== null && isset($messages[$state['value']])) {
+                $tasks[$path] = $messages[$state['value']];
+            }
+        }
+
+        return $tasks + $this->allOverdue();
     }
 
     /** Message si l'entretien est en retard, null sinon. */

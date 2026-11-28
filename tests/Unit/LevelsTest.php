@@ -42,4 +42,10 @@ final class LevelsTest extends TestCase
         self::assertSame(Levels::OSMO_OK, Levels::osmolateur(['osmolateur_trop_haut' => 0, 'osmolateur_niveau_ok' => 1]));
         self::assertSame(Levels::OSMO_REMPLISSAGE, Levels::osmolateur(['osmolateur_trop_haut' => 0, 'osmolateur_niveau_ok' => 0]));
     }
+
+    public function testCuveOsmose(): void
+    {
+        self::assertSame(['state_1', true], array_slice(Levels::cuveOsmose(['cuve_osmose' => 0]), 0, 2));
+        self::assertSame(['state_2', false], array_slice(Levels::cuveOsmose(['cuve_osmose' => 1]), 0, 2));
+    }
 }

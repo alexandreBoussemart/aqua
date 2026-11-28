@@ -10,6 +10,7 @@ final class Equipment
     public const OSMOLATEUR = 'osmolateur';
     public const ECUMEUR = 'ecumeur';
     public const BAILLING = 'bailling';
+    public const CUVE_OSMOSE = 'cuve_osmose';
     public const TEMPERATURE = 'temperature';
     public const TEMPERATURE_AIR = 'temperature_air';
     public const TEMPERATURE_RPI = 'temperature_rpi';
@@ -18,6 +19,7 @@ final class Equipment
     public const CONTROLE_BAILLING = 'controle_bailling';
     public const CONTROLE_OSMOLATEUR = 'controle_osmolateur';
     public const CONTROLE_TEMPERATURE = 'controle_temperature';
+    public const CONTROLE_CUVE_OSMOSE = 'controle_cuve_osmose';
 
     /** contrôle => message d'erreur si l'équipement ne s'est pas manifesté depuis 1 minute */
     public const CONTROLES = [
@@ -25,6 +27,7 @@ final class Equipment
         self::CONTROLE_ECUMEUR => 'Cron - ERREUR - script écumeur',
         self::CONTROLE_OSMOLATEUR => 'Cron - ERREUR - script osmolateur',
         self::CONTROLE_TEMPERATURE => 'Cron - ERREUR - script température',
+        self::CONTROLE_CUVE_OSMOSE => 'Cron - ERREUR - script cuve eau osmosée',
     ];
 
     public const DISABLE_ALL_CRON = 'disable_all_cron';
