@@ -98,16 +98,19 @@ for page in PAGES:
     p = Forms()
     p.feed(body)
     for f in p.forms:
-        if f["method"] != "post" or f["action"].startswith("javascript") or "supprimer" in f["action"] or f["id"] in ("form-status", "actions-rapides", "form-mail"):
+        if f["method"] != "post" or f["action"].startswith("javascript") or "supprimer" in f["action"] or f["id"] in ("actions-rapides", "form-mail") or f["action"].endswith("/configuration/statuts"):
             continue
         st, rbody, h = fetch(urllib.parse.urljoin(BASE + page, f["action"]), dict(f["fields"]))
         check(f"POST {f['action']} (depuis {page})", st in (200, 302) and not errors(rbody), f"{st} {errors(rbody)[:2]}")
 
 # --- AJAX
 hdr = {"X-CSRF-TOKEN": app_token}
-st, body, _ = fetch("/configuration/statuts", {"osmolateur": "on", "ecumeur": "on", "bailling": "on", "temperature": "on",
-                                                 "temperature_air": "on", "temperature_rpi": "on", "cron_controle": "on", "mail": "on",
-                                                 "on_off_ecumeur": "on", "cuve_osmose": "on"}, hdr)
+# interrupteurs renvoyés tels qu'affichés (une liste figée désactiverait ceux ajoutés depuis)
+st, body, _ = fetch("/configuration")
+p = Forms()
+p.feed(body)
+statuses = [field for f in p.forms if f["action"].endswith("/configuration/statuts") for field in f["fields"]]
+st, body, _ = fetch("/configuration/statuts", statuses, hdr)
 check("AJAX statuts", st == 200 and body == "ok", f"{st} {body[:80]}")
 st, body, _ = fetch("/actions-rapides", {"on_off_ecumeur": "on"}, hdr)
 check("AJAX actions rapides", st == 200, f"{st}")

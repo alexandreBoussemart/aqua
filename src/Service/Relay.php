@@ -45,21 +45,8 @@ final class Relay
     }
 
     /**
-     * Commande manuelle (interface) : refusée pour un relais verrouillé.
-     * @throws \DomainException
-     * @throws GpioException
-     */
-    public function switchManually(string $relay, string $action): void
-    {
-        if (!empty(Equipment::RELAYS[$relay]['locked'])) {
-            throw new \DomainException(sprintf('%s : prise verrouillée, non pilotable depuis l\'interface.', Equipment::relayLabel($relay)));
-        }
-        $this->switch($relay, $action);
-    }
-
-    /**
      * Prises dans l'ordre, avec leur état (null = inconnu, service GPIO injoignable).
-     * @return list<array{name: string, label: string, icon: string, auto: ?string, locked: bool, on: ?bool}>
+     * @return list<array{name: string, label: string, icon: string, auto: ?string, on: ?bool}>
      */
     public function sockets(): array
     {
@@ -71,7 +58,6 @@ final class Relay
                 'label' => $relay['label'],
                 'icon' => $relay['icon'],
                 'auto' => $relay['auto'] ?? null,
-                'locked' => !empty($relay['locked']),
                 'on' => $states[$name] ?? null,
             ];
         }

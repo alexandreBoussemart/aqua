@@ -93,6 +93,15 @@ final class StateRepository
     }
 
     /**
+     * Messages des erreurs actives suivies par les alertes (hors états exclus, ex. équipement mis sur « off »).
+     * @return list<string>
+     */
+    public function activeErrorMessages(): array
+    {
+        return array_map('strval', $this->db->fetchFirstColumn('SELECT `message` FROM `core_config_state` WHERE `error` = 1 AND `exclude_check` = 0 ORDER BY `id`'));
+    }
+
+    /**
      * États à notifier par mail (nouveaux changements). @return list<array<string, mixed>>
      * @return list<array<string, mixed>>
      */

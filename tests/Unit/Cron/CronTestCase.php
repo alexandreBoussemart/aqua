@@ -54,7 +54,7 @@ abstract class CronTestCase extends TestCase
         $pdo->sqliteCreateFunction('pump_on', fn() => (int)$this->gpio->relays['pompe_osmolateur'], 0);
         $this->db->executeStatement('CREATE TABLE state_writes (path TEXT, value TEXT, pump_on INT)');
         $this->db->executeStatement('CREATE TRIGGER state_written AFTER UPDATE ON core_config_state BEGIN INSERT INTO state_writes VALUES (NEW.path, NEW.value, pump_on()); END');
-        foreach (['osmolateur', 'ecumeur', 'bailling', 'cuve_osmose'] as $path) {
+        foreach (['osmolateur', 'ecumeur', 'bailling', 'cuve_osmose', 'chauffage'] as $path) {
             $this->db->insert('core_config_state', ['path' => $path, 'value' => 'state_0', 'created_at' => date('Y-m-d H:i:s'), 'label' => $path]);
             $this->db->insert('last_activity', ['value' => 'controle_' . $path, 'created_at' => '2000-01-01 00:00:00']);
         }

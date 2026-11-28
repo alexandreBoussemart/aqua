@@ -16,6 +16,7 @@ final class GpioWiring
     public const TYPE_ONEWIRE = 'onewire';
     public const TYPE_SENSOR = 'sensor';
     public const TYPE_RELAY = 'relay';
+    public const TYPE_LED = 'led';
 
     /** broche physique => [nom, numéro BCM ou null] */
     public const HEADER = [
@@ -57,20 +58,17 @@ final class GpioWiring
         16 => ['type' => self::TYPE_SENSOR, 'bcm' => 23, 'label' => 'Osmolateur : niveau trop haut', 'detail' => 'Entrée pull-up ; 1 = niveau trop haut', 'gpio' => 'osmolateur_trop_haut'],
         18 => ['type' => self::TYPE_SENSOR, 'bcm' => 24, 'label' => 'Osmolateur : niveau OK', 'detail' => 'Entrée pull-up ; 0 = remplissage nécessaire', 'gpio' => 'osmolateur_niveau_ok'],
         19 => ['type' => self::TYPE_RELAY, 'bcm' => 10, 'label' => 'Prise 3 : Pompe de brassage 3', 'detail' => 'Entrée IN du module relais 3 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_3'],
-        21 => ['type' => self::TYPE_RELAY, 'bcm' => 9, 'label' => 'Prise 5 : Pompe de remontée', 'detail' => 'Entrée IN du module relais 5 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'pompe_remontee'],
         22 => ['type' => self::TYPE_RELAY, 'bcm' => 25, 'label' => 'Prise 6 : Pompe du refuge', 'detail' => 'Entrée IN du module relais 6 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'pompe_refuge'],
         23 => ['type' => self::TYPE_RELAY, 'bcm' => 11, 'label' => 'Prise 7 : Écumeur', 'detail' => 'Entrée IN du module relais 7 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'ecumeur'],
         24 => ['type' => self::TYPE_SENSOR, 'bcm' => 8, 'label' => 'Bailling : capteur 1', 'detail' => 'Entrée pull-up ; 0 = niveau bas', 'gpio' => 'bailling_1'],
-        26 => ['type' => self::TYPE_RELAY, 'bcm' => 7, 'label' => 'Prise 15 : libre', 'detail' => 'Entrée IN du module relais 15 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'prise_15'],
-        29 => ['type' => self::TYPE_RELAY, 'bcm' => 5, 'label' => 'Prise 13 : libre', 'detail' => 'Entrée IN du module relais 13 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'prise_13'],
-        31 => ['type' => self::TYPE_RELAY, 'bcm' => 6, 'label' => 'Prise 14 : libre', 'detail' => 'Entrée IN du module relais 14 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'prise_14'],
-        32 => ['type' => self::TYPE_RELAY, 'bcm' => 12, 'label' => 'Prise 9 : Éclairage aquarium', 'detail' => 'Entrée IN du module relais 9 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'eclairage_aquarium'],
+        29 => ['type' => self::TYPE_RELAY, 'bcm' => 5, 'label' => 'Prise 9 : libre', 'detail' => 'Entrée IN du module relais 9 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'prise_9'],
+        31 => ['type' => self::TYPE_RELAY, 'bcm' => 6, 'label' => 'Prise 10 : libre', 'detail' => 'Entrée IN du module relais 10 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'prise_10'],
+        32 => ['type' => self::TYPE_LED, 'bcm' => 12, 'label' => "LED d'urgence", 'detail' => "LED rouge : anode (patte longue) via une résistance de 330 Ω, cathode (patte courte) sur la masse broche 34. Allumée si une erreur est active ou si la To Do list n'est pas vide", 'gpio' => 'led_urgence'],
         33 => ['type' => self::TYPE_SENSOR, 'bcm' => 13, 'label' => 'Bailling : capteur 2', 'detail' => 'Entrée pull-up ; 0 = niveau bas', 'gpio' => 'bailling_2'],
-        35 => ['type' => self::TYPE_RELAY, 'bcm' => 19, 'label' => 'Prise 10 : Éclairage décante', 'detail' => 'Entrée IN du module relais 10 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'eclairage_decante'],
-        36 => ['type' => self::TYPE_RELAY, 'bcm' => 16, 'label' => 'Prise 11 : Chauffage', 'detail' => 'Entrée IN du module relais 11 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'chauffage'],
+        34 => ['type' => self::TYPE_GROUND, 'label' => "Masse LED d'urgence", 'detail' => "Cathode (patte courte) de la LED d'urgence"],
+        36 => ['type' => self::TYPE_RELAY, 'bcm' => 16, 'label' => 'Prise 5 : Chauffage', 'detail' => 'Entrée IN du module relais 5 (cavalier H), borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'chauffage'],
         37 => ['type' => self::TYPE_RELAY, 'bcm' => 26, 'label' => 'Prise 4 : Pompe osmolateur', 'detail' => 'Entrée IN du module relais 4 (cavalier H), borne NO : prise coupée au repos (Pi éteint) ; watchdog 15 s', 'gpio' => 'pompe_osmolateur'],
-        38 => ['type' => self::TYPE_RELAY, 'bcm' => 20, 'label' => 'Prise 12 : Alimentation Raspberry', 'detail' => 'Entrée IN du module relais 12 (cavalier H), borne NC : prise alimentée au repos (Pi éteint) ; non pilotable depuis l\'interface', 'gpio' => 'alimentation_raspberry'],
-        39 => ['type' => self::TYPE_GROUND, 'label' => 'Masse des modules relais', 'detail' => 'Reliée au DC− des 15 modules et au − de l\'alimentation 5 V (masse commune obligatoire)'],
+        39 => ['type' => self::TYPE_GROUND, 'label' => 'Masse des modules relais', 'detail' => 'Reliée au DC− des 10 modules et au − de l\'alimentation 5 V (masse commune obligatoire)'],
         40 => ['type' => self::TYPE_RELAY, 'bcm' => 21, 'label' => 'Prise 8 : Éclairage refuge', 'detail' => 'Entrée IN du module relais 8 (cavalier H), borne NO : prise coupée au repos (Pi éteint)', 'gpio' => 'refuge_eclairage'],
     ];
 
@@ -81,15 +79,16 @@ final class GpioWiring
         self::TYPE_ONEWIRE => 'Bus 1-Wire (températures)',
         self::TYPE_SENSOR => 'Capteur de niveau (entrée)',
         self::TYPE_RELAY => 'Relais / prise (sortie)',
+        self::TYPE_LED => 'LED (sortie)',
     ];
 
-    /** rallonges posées à l'horizontale : prises 1-5, 6-10, 11-15 */
+    /** rallonges posées à l'horizontale : prises 1-5 et 6-10 sur relais, 11-15 sans relais */
     public const SOCKETS_PER_STRIP = 5;
 
     /**
-     * Prises dans l'ordre (onglet « Câblage prises »), avec leur relais et la broche qui le commande.
+     * Prises sur relais dans l'ordre, avec le relais et la broche qui le commande.
      * @param array<string, array{n: int, pin: int, contact?: string, watchdog?: int}> $relays relais de config/gpio.json
-     * @return list<array{n: int, name: string, label: string, icon: string, contact: string, bcm: int, pin: int, auto: ?string, locked: bool, free: bool}>
+     * @return list<array{n: int, name: string, label: string, icon: string, relay: bool, contact: string, bcm: int, pin: int, auto: ?string, free: bool}>
      */
     public static function sockets(array $relays): array
     {
@@ -101,17 +100,43 @@ final class GpioWiring
                 'name' => $name,
                 'label' => $equipment['label'],
                 'icon' => $equipment['icon'],
+                'relay' => true,
                 'contact' => $relay['contact'] ?? 'NO',
                 'bcm' => $relay['pin'],
                 'pin' => self::physicalPin($relay['pin']),
                 'auto' => $equipment['auto'] ?? null,
-                'locked' => !empty($equipment['locked']),
                 'free' => str_starts_with($name, 'prise_'),
             ];
         }
         usort($sockets, fn(array $a, array $b) => $a['n'] <=> $b['n']);
 
         return $sockets;
+    }
+
+    /**
+     * Les 3 rallonges (onglet « Câblage prises ») : prises sur relais par 5, puis la rallonge sans relais.
+     * @param array<string, array{n: int, pin: int, contact?: string, watchdog?: int}> $relays relais de config/gpio.json
+     * @return list<list<array<string, mixed>>>
+     */
+    public static function strips(array $relays): array
+    {
+        $strips = array_chunk(self::sockets($relays), self::SOCKETS_PER_STRIP);
+        $n = count($relays);
+        $direct = [];
+        foreach (Equipment::DIRECT_SOCKETS as $name => $equipment) {
+            $direct[] = [
+                'n' => ++$n,
+                'name' => $name,
+                'label' => $equipment['label'] ?? 'Libre',
+                'icon' => $equipment['icon'] ?? 'fa-plug',
+                'relay' => false,
+                'auto' => null,
+                'free' => $equipment === null,
+            ];
+        }
+        $strips[] = $direct;
+
+        return $strips;
     }
 
     /** Broche physique (1 à 40) d'un numéro BCM. */

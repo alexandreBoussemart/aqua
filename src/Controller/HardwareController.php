@@ -39,15 +39,12 @@ final class HardwareController extends AbstractController
         }
         $label = Equipment::relayLabel($name);
         try {
-            $relay->switchManually($name, $action);
+            $relay->switch($name, $action);
             $message = sprintf('%s : %s.', $label, $action === 'on' ? 'allumée' : 'éteinte');
             $error = null;
         } catch (GpioException $e) {
             $message = $error = $e->getMessage();
             $status = Response::HTTP_SERVICE_UNAVAILABLE;
-        } catch (\DomainException $e) {
-            $message = $error = $e->getMessage();
-            $status = Response::HTTP_FORBIDDEN;
         }
 
         if ($request->isXmlHttpRequest()) {

@@ -13,22 +13,8 @@ final class RelayTest extends TestCase
     public function testManualSwitch(): void
     {
         $gpio = new FakeGpioClient();
-        (new Relay($gpio))->switchManually('chauffage', 'off');
+        (new Relay($gpio))->switch('chauffage', 'off');
         self::assertSame(['chauffage:off'], $gpio->commands);
-    }
-
-    public function testRaspberryPowerCannotBeSwitchedFromInterface(): void
-    {
-        $gpio = new FakeGpioClient();
-        $relay = new Relay($gpio);
-        foreach (['off', 'on'] as $action) {
-            try {
-                $relay->switchManually('alimentation_raspberry', $action);
-                self::fail('prise verrouillée pilotée');
-            } catch (\DomainException) {
-            }
-        }
-        self::assertSame([], $gpio->commands);
     }
 
     public function testSocketsListAllRelaysInOrderWithState(): void
@@ -41,7 +27,7 @@ final class RelayTest extends TestCase
         self::assertFalse($sockets[3]['on']);
         self::assertNull($sockets[1]['on'], 'état absent = inconnu');
         self::assertSame('cron osmolateur', $sockets[3]['auto']);
-        self::assertTrue($sockets[11]['locked']);
+        self::assertSame('chauffage', $sockets[4]['name']);
     }
 
     public function testSocketsStateUnknownWhenGpioServiceIsDown(): void
