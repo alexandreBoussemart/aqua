@@ -118,6 +118,36 @@ class DosingRepository
         );
     }
 
+    /** ml versés (doses programmées et manuelles réussies) entre deux dates. */
+    public function dosedBetween(int $pumpId, \DateTimeInterface $from, \DateTimeInterface $to): float
+    {
+        return (float)$this->db->fetchOne(
+            "SELECT COALESCE(SUM(`ml`), 0) FROM `dosing_log` WHERE `pump_id` = ? AND `ok` = 1 AND `kind` IN ('auto', 'manuel') AND `created_at` >= ? AND `created_at` < ?",
+            [$pumpId, $from->format('Y-m-d H:i:s'), $to->format('Y-m-d H:i:s')]
+        );
+    }
+
+    /** @return array{tank_liters: float, ca_g_per_l: float, kh_g_per_l: float} réglages des conseils Balling */
+    public function ballingSettings(): array
+    {
+        $row = $this->db->fetchAssociative('SELECT * FROM `dosing_balling` WHERE `id` = 1') ?: [];
+
+        return [
+            'tank_liters' => (float)($row['tank_liters'] ?? 0),
+            'ca_g_per_l' => (float)($row['ca_g_per_l'] ?? 72),
+            'kh_g_per_l' => (float)($row['kh_g_per_l'] ?? 84),
+        ];
+    }
+
+    /** @param array{tank_liters: float, ca_g_per_l: float, kh_g_per_l: float} $settings */
+    public function saveBallingSettings(array $settings): void
+    {
+        $values = $settings + ['updated_at' => date('Y-m-d H:i:s')];
+        if ($this->db->update('dosing_balling', $values, ['id' => 1]) === 0 && !$this->db->fetchOne('SELECT 1 FROM `dosing_balling` WHERE `id` = 1')) {
+            $this->db->insert('dosing_balling', ['id' => 1] + $values);
+        }
+    }
+
     /**
      * Volumes versés par jour et par pompe sur $days jours.
      * @return array<string, array<int, float>> jour (Y-m-d) => pompe => ml

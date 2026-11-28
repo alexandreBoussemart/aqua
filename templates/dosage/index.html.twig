@@ -10,6 +10,7 @@
                 <li role="presentation" class="active"><a href="#dosage-programmation" role="tab" data-toggle="tab"><i class="fa fa-calendar"></i> Programmation</a></li>
                 <li role="presentation"><a href="#dosage-calibrage" role="tab" data-toggle="tab"><i class="fa fa-flask"></i> Calibrage</a></li>
                 <li role="presentation"><a href="#dosage-cablage" role="tab" data-toggle="tab"><i class="fa fa-plug"></i> Câblage</a></li>
+                <li role="presentation"><a href="#dosage-conseils" role="tab" data-toggle="tab"><i class="fa fa-lightbulb-o"></i> Conseils</a></li>
                 <li role="presentation"><a href="#dosage-historique" role="tab" data-toggle="tab"><i class="fa fa-history"></i> Historique</a></li>
             </ul>
         </div>
@@ -169,6 +170,67 @@
                         </div>
                     </div>
                 {% endfor %}
+            </div>
+        </div>
+
+        {# ----------------------------------------------------------------- Conseils Balling #}
+        <div role="tabpanel" class="tab-pane" id="dosage-conseils">
+            <div class="row">
+                <div class="col-md-12 col-sm-12 col-xs-12">
+                    <div class="x_panel">
+                        <div class="x_title"><h2><i class="fa fa-lightbulb-o"></i> Conseils de dosage Balling <small>d'après tes analyses de Ca et de KH et les doses versées</small></h2><div class="clearfix"></div></div>
+                        <div class="x_content2">
+                            <div class="balling-advice">
+                                {% for a in advice %}
+                                    <div class="balling-card pump-c{{ a.pump }}">
+                                        <div class="balling-head">
+                                            <span class="strip-number is-static is-12v">{{ a.pump }}</span>
+                                            <div><strong>{{ pumps[a.pump].name }}</strong><small>{{ a.product }}</small></div>
+                                        </div>
+                                        {% if a.advice is not same as(null) %}
+                                            <p class="balling-value"><span>{{ a.advice|number_format(1, ',', ' ') }}</span> ml / jour</p>
+                                            <p class="balling-now">programmé aujourd'hui : {{ a.programmed|number_format(1, ',', ' ') }} ml / jour
+                                                {% set delta = a.advice - a.programmed %}
+                                                {% if delta|abs >= 0.5 %}<strong class="{{ delta > 0 ? 'is-up' : 'is-down' }}">({{ delta > 0 ? '+' : '' }}{{ delta|number_format(1, ',', ' ') }})</strong>{% else %}<strong class="is-ok">(OK)</strong>{% endif %}
+                                            </p>
+                                            {% if a.param %}
+                                                <ul class="balling-facts">
+                                                    <li>{{ a.label }} : <strong>{{ a.value|num }} {{ a.unit }}</strong> le {{ a.date }} (cible {{ a.target|num }})</li>
+                                                    <li>Évolution : {{ a.trend > 0 ? '+' }}{{ a.trend|num }} {{ a.unit }} / jour sur {{ a.days|num }} jours</li>
+                                                    <li>Versé : {{ a.dosed|num }} ml / jour · consommation : {{ a.consumption|num }} {{ a.unit }} / jour</li>
+                                                    <li>Effet sur le bac : {{ a.param == 'kh' ? '10 ml = +' ~ (a.effect * 10)|num(2) ~ ' °dKH' : '10 ml = +' ~ (a.effect * 10)|num(1) ~ ' mg/l' }}</li>
+                                                </ul>
+                                                {% if a.water_change %}<p class="balling-warn"><i class="fa fa-exclamation-triangle"></i> Changement d'eau pendant la période : il fausse l'estimation, refaire une analyse quelques jours après.</p>{% endif %}
+                                            {% else %}
+                                                <p class="help-block">{{ a.note }}</p>
+                                            {% endif %}
+                                            <button type="button" class="btn btn-default btn-sm balling-apply" data-pump="{{ a.pump }}" data-ml="{{ a.advice }}"><i class="fa fa-magic"></i> Répartir {{ a.advice|number_format(1, ',', ' ') }} ml / jour</button>
+                                        {% else %}
+                                            <p class="balling-missing"><i class="fa fa-info-circle"></i> Il manque : {{ a.missing|join(', ') }}.</p>
+                                            {% if a.note %}<p class="help-block">{{ a.note }}</p>{% endif %}
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <p class="info"><i class="fa fa-shield"></i> Indicatif : consommation estimée entre les deux dernières analyses espacées de {{ advice_limits.min }} à {{ advice_limits.max }} jours,
+                                retour vers la cible en {{ advice_limits.correction }} jours au plus, hausse plafonnée à {{ advice_limits.rise.ca|num }} mg/l de Ca et {{ advice_limits.rise.kh|num }} °dKH par jour.
+                                Après un changement de dosage, refaire une analyse 3 à 5 jours plus tard avant de corriger à nouveau.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 col-sm-12 col-xs-12">
+                    <div class="x_panel">
+                        <div class="x_title"><h2><i class="fa fa-sliders"></i> Réglages du calcul</h2><div class="clearfix"></div></div>
+                        <form method="post" action="{{ path('dosage_balling') }}" class="form-horizontal balling-form">
+                            {{ include('_partials/csrf.html.twig') }}
+                            <label>Volume d'eau du bac (L) <input name="tank_liters" type="number" min="10" max="5000" step="1" inputmode="decimal" class="form-control" value="{{ balling.tank_liters ?: '' }}" placeholder="ex. 350" required></label>
+                            <label>Balling 1 : CaCl₂·2H₂O (g / L) <input name="ca_g_per_l" type="number" min="0.1" max="200" step="0.1" inputmode="decimal" class="form-control" value="{{ balling.ca_g_per_l }}" required></label>
+                            <label>Balling 2 : NaHCO₃ (g / L) <input name="kh_g_per_l" type="number" min="0.1" max="200" step="0.1" inputmode="decimal" class="form-control" value="{{ balling.kh_g_per_l }}" required></label>
+                            <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
+                        </form>
+                        <p class="help-block">Volume d'eau réel (bac + décante, sans les pierres ni le sable). Concentration : grammes de poudre dissous par litre d'eau osmosée pour préparer chaque bidon (recette Balling classique : 72 g/L et 84 g/L).</p>
+                    </div>
+                </div>
             </div>
         </div>
 

@@ -1,0 +1,35 @@
+# Mises à jour proposées automatiquement (une pull request par semaine et par écosystème, testée par la CI :
+# PHPUnit, PHPStan, lints, tests Python, test de bout en bout dans Docker). Rien n'est fusionné sans validation.
+version: 2
+updates:
+  # Dépendances PHP : seulement dans les contraintes de composer.json (Symfony 7.4.*, etc.), lockfile uniquement ;
+  # une montée de version majeure (Symfony 8, DBAL 5…) reste une décision manuelle.
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    versioning-strategy: lockfile-only
+    open-pull-requests-limit: 3
+    groups:
+      composer:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "Dépendances PHP"
+    labels: [dependances]
+
+  # Actions de la CI GitHub (checkout, setup-php, setup-python…)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: Europe/Paris
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "CI"
+    labels: [dependances]

@@ -35,6 +35,7 @@ final class AlertLevels
         'controles' => ['label' => 'Contrôle des crons', 'default' => 'importante', 'help' => 'une tâche automatique ne tourne plus'],
         'redemarrage' => ['label' => 'Redémarrage du Pi', 'default' => 'importante', 'help' => 'coupure de courant ou redémarrage du Raspberry, du service GPIO (prises remises au repos)'],
         'evaporation' => ['label' => "Appoint d'eau osmosée", 'default' => 'importante', 'help' => 'appoint anormalement élevé (fuite ?) ou nul (osmolateur ou flotteur bloqué ?)'],
+        'disque' => ['label' => 'Espace disque', 'default' => 'importante', 'help' => 'carte SD du Pi remplie à 85 % ou plus'],
         'systeme' => ['label' => 'Système', 'default' => 'importante', 'help' => 'erreur de script, anti-spam des mails'],
         'rappels' => ['label' => "Rappels d'entretien", 'default' => 'info', 'help' => 'changement d\'eau, nettoyages, analyses, rappel de 19 h'],
         'rapport' => ['label' => 'Rapport de 8 h', 'default' => 'info', 'help' => 'résumé quotidien'],

@@ -31,6 +31,18 @@
             return row;
         }
 
+        // conseils Balling : ouvre la programmation de la pompe avec « Répartir » prérempli
+        on('click', '.balling-apply', function (e, btn) {
+            var form = document.querySelector('.dose-pump.pump-c' + btn.getAttribute('data-pump') + ' .dose-schedule-form');
+            if (!form || !Aqua.showTab('#dosage-programmation')) {
+                return;
+            }
+            history.replaceState(null, '', '#dosage-programmation');
+            form.querySelector('.dose-spread').hidden = false;
+            form.querySelector('.spread-total').value = btn.getAttribute('data-ml');
+            form.scrollIntoView({behavior: 'smooth', block: 'center'});
+            form.querySelector('.spread-count').focus();
+        });
         on('click', '.dose-goto-calib', function (e) {
             e.preventDefault();
             if (Aqua.showTab('#dosage-calibrage')) { history.replaceState(null, '', '#dosage-calibrage'); }
