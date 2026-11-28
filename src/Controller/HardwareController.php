@@ -21,27 +21,38 @@ final class HardwareController extends AbstractController
     #[Route('/relais', name: 'relais', methods: ['GET'])]
     public function relays(Relay $relay): Response
     {
-        $states = $relay->states();
-        $relays = [];
-        foreach (Equipment::RELAYS as $name => $label) {
-            $relays[] = ['name' => $name, 'label' => $label, 'on' => $states[$name] ?? null];
-        }
-
-        return $this->render('relais/index.html.twig', ['relays' => $relays, 'gpio_available' => $states !== null]);
+        return $this->render('relais/index.html.twig', ['sockets' => $relay->sockets()]);
     }
 
+    /** Allume / éteint une prise. En AJAX (boutons des prises) : réponse JSON avec l'état réel relu auprès du service GPIO. */
     #[Route('/relais/{name}/{action}', name: 'relais_switch', requirements: ['action' => 'on|off'], methods: ['POST'])]
-    public function switch(string $name, string $action, Relay $relay): Response
+    public function switch(string $name, string $action, Request $request, Relay $relay): Response
     {
         if (!isset(Equipment::RELAYS[$name])) {
             throw $this->createNotFoundException();
         }
+        $label = Equipment::relayLabel($name);
         try {
-            $relay->switch($name, $action);
-            $this->addFlash('success', sprintf('%s : %s.', Equipment::RELAYS[$name], $action === 'on' ? 'allumé' : 'éteint'));
+            $relay->switchManually($name, $action);
+            $message = sprintf('%s : %s.', $label, $action === 'on' ? 'allumée' : 'éteinte');
+            $error = null;
         } catch (GpioException $e) {
-            $this->addFlash('error', $e->getMessage());
+            $message = $error = $e->getMessage();
+            $status = Response::HTTP_SERVICE_UNAVAILABLE;
+        } catch (\DomainException $e) {
+            $message = $error = $e->getMessage();
+            $status = Response::HTTP_FORBIDDEN;
         }
+
+        if ($request->isXmlHttpRequest()) {
+            $states = $relay->states();
+
+            return $this->json(
+                ['ok' => $error === null, 'message' => $message, 'on' => $states[$name] ?? null],
+                $status ?? Response::HTTP_OK,
+            );
+        }
+        $this->addFlash($error === null ? 'success' : 'error', $message);
 
         return $this->redirectToRoute('relais');
     }

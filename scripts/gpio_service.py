@@ -12,12 +12,17 @@ Protocole : TCP, une requête JSON par ligne, une réponse JSON par ligne.
   {"op": "status"}                                 -> {"ok": true, "relays": {"ecumeur": false, ...}}
   erreur                                           -> {"ok": false, "error": "..."}
 
+États : « on » = prise alimentée. Selon la borne câblée (config/gpio.json, contact) :
+  NO : prise alimentée quand la bobine du relais est alimentée ; NC : prise alimentée au repos.
+
 Sécurité :
-  - au démarrage, tous les relais sont coupés ; à l'arrêt (SIGTERM), aussi ;
+  - au démarrage et à l'arrêt (SIGTERM), tous les relais sont mis au repos (bobine non alimentée), soit l'état
+    qu'ils prennent aussi quand le Pi est éteint : prises NC alimentées (brassage, remontée, chauffage,
+    alimentation du Pi…), prises NO coupées (pompe de l'osmolateur, éclairages…) ;
   - « watchdog » (secondes, config/gpio.json) : un relais allumé sans nouvelle commande « on » pendant
     ce délai est coupé (pompe de l'osmolateur : si le cron PHP plante en plein remplissage) ;
   - auto-contrôle : le service s'interroge lui-même toutes les 30 s ; après 3 échecs consécutifs (serveur
-    figé), il coupe les relais et s'arrête : Docker le relance.
+    figé), il met les relais au repos et s'arrête : Docker le relance.
 """
 import argparse
 import json
@@ -38,7 +43,7 @@ log = logging.getLogger('gpio')
 
 
 class Board:
-    """Accès aux GPIO (thread-safe) : entrées pull-up, relais avec logique active à l'état bas ou haut."""
+    """Accès aux GPIO (thread-safe) : entrées pull-up, relais (carte active à l'état bas ou haut, borne NO ou NC)."""
 
     def __init__(self, config, clock=time.monotonic):
         self.inputs = {name: int(pin) for name, pin in config['inputs'].items()}
@@ -53,14 +58,26 @@ class Board:
         for pin in self.inputs.values():
             GPIO.setup(pin, GPIO.IN, pull_up_down=GPIO.PUD_UP)
         for name, spec in self.relays.items():
-            GPIO.setup(spec['pin'], GPIO.OUT, initial=self._level(spec, False))
-            self.state[name] = False
+            if spec.get('contact', 'NO') not in ('NO', 'NC'):
+                raise ValueError('relais %s : contact NO ou NC attendu' % name)
+            GPIO.setup(spec['pin'], GPIO.OUT, initial=self._coil_level(spec, False))
+            self.state[name] = self.rest_state(spec)
 
     @staticmethod
-    def _level(spec, on):
+    def rest_state(spec):
+        """État de la prise relais au repos (bobine non alimentée) : alimentée si câblée sur NC."""
+        return spec.get('contact', 'NO') == 'NC'
+
+    @staticmethod
+    def _coil_level(spec, energized):
         active = GPIO.LOW if spec.get('active_low', True) else GPIO.HIGH
         inactive = GPIO.HIGH if active == GPIO.LOW else GPIO.LOW
-        return active if on else inactive
+        return active if energized else inactive
+
+    @classmethod
+    def _level(cls, spec, on):
+        """Niveau de la broche pour que la prise soit alimentée (on) ou non."""
+        return cls._coil_level(spec, on != cls.rest_state(spec))
 
     def read(self, names):
         unknown = [n for n in names if n not in self.inputs]
@@ -102,10 +119,11 @@ class Board:
             log.warning('relais %s coupé par sécurité : aucune commande depuis plus de %ss', name, self.relays[name]['watchdog'])
         return cut
 
-    def all_off(self):
+    def rest(self):
+        """Met tous les relais au repos (bobines non alimentées) : état identique à celui d'un Pi éteint."""
         with self.lock:
-            for name in self.relays:
-                self._apply(name, False)
+            for name, spec in self.relays.items():
+                self._apply(name, self.rest_state(spec))
 
 
 def handle(board, request):
@@ -189,11 +207,11 @@ def main(argv=None):
                 failures = 0 if self_ping(args.port) else failures + 1
                 if failures >= 3:
                     log.error('le service ne répond plus à ses propres requêtes : arrêt (Docker le relance)')
-                    board.all_off()
+                    board.rest()
                     os._exit(1)
 
     def shutdown(signum, frame):
-        log.info('arrêt demandé (signal %s) : relais coupés', signum)
+        log.info('arrêt demandé (signal %s) : relais au repos', signum)
         stop.set()
         threading.Thread(target=server.shutdown, daemon=True).start()
 
@@ -201,12 +219,12 @@ def main(argv=None):
     signal.signal(signal.SIGINT, shutdown)
     threading.Thread(target=watchdog, daemon=True).start()
 
-    log.info('service GPIO à l\'écoute sur %s:%s (%d entrées, %d relais, tous coupés)',
+    log.info('service GPIO à l\'écoute sur %s:%s (%d entrées, %d relais, tous au repos)',
              args.host, args.port, len(board.inputs), len(board.relays))
     try:
         server.serve_forever()
     finally:
-        board.all_off()
+        board.rest()
         server.server_close()
 
 

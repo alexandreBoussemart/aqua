@@ -10,6 +10,7 @@ use App\Repository\StatusRepository;
 use App\Repository\TimerRepository;
 use App\Service\Charts;
 use App\Service\Dates;
+use App\Service\Relay;
 use App\Service\Reminders;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -39,6 +40,7 @@ final class DashboardController extends AbstractController
         MeasureRepository $measures,
         AlertMailer $alerts,
         Charts $charts,
+        Relay $relay,
     ): Response {
         $equipments = [];
         foreach ($states->findByPaths([E::OSMOLATEUR, E::ECUMEUR, E::TEMPERATURE]) as $state) {
@@ -68,6 +70,7 @@ final class DashboardController extends AbstractController
 
         return $this->render('dashboard/index.html.twig', [
             'overdue' => $reminders->allOverdue(),
+            'sockets' => $relay->sockets(),
             'quick_statuses' => $status->findByNames(['on_off_osmolateur', 'on_off_ecumeur']),
             'timers' => $timersByType,
             'progress' => $reminders->progress(),
