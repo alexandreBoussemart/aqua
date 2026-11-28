@@ -40,6 +40,9 @@
             history.replaceState(null, '', '#dosage-programmation');
             form.querySelector('.dose-spread').hidden = false;
             form.querySelector('.spread-total').value = btn.getAttribute('data-ml');
+            ['count', 'from', 'to'].forEach(function (k) {
+                if (btn.getAttribute('data-' + k)) { form.querySelector('.spread-' + k).value = btn.getAttribute('data-' + k); }
+            });
             form.scrollIntoView({behavior: 'smooth', block: 'center'});
             form.querySelector('.spread-count').focus();
         });

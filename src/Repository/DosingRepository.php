@@ -134,7 +134,7 @@ class DosingRepository
 
         return [
             'tank_liters' => (float)($row['tank_liters'] ?? 0),
-            'ca_g_per_l' => (float)($row['ca_g_per_l'] ?? 72),
+            'ca_g_per_l' => (float)($row['ca_g_per_l'] ?? 71.6),
             'kh_g_per_l' => (float)($row['kh_g_per_l'] ?? 84),
         ];
     }

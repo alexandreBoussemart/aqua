@@ -6,9 +6,12 @@ use App\Repository\DosingRepository;
 use App\Repository\MeasureRepository;
 
 /**
- * Conseils de dosage Balling (page Pompes doseuses › Conseils).
+ * Conseils de dosage Balling (page Pompes doseuses › Conseils), d'après le mode d'emploi Zoanthus
+ * (zoanthus.fr › blog › « Tout savoir sur la méthode Balling ») : recette 358 g / 420 g / 122 g pour 5 L, départ à
+ * 20 ml pour 100 L par jour de chaque solution, volumes égaux ajustés ensemble, 4 doses par jour (toutes les 6 h),
+ * 30 min au moins entre les solutions, tests tous les 2 jours pendant l'ajustement, Mg apporté par le Balling 3.
  * Pompe 1 = Balling 1 (chlorure de calcium dihydraté → Ca), pompe 2 = Balling 2 (bicarbonate de sodium → KH),
- * pompe 3 = Balling 3 (sels sans NaCl) : même volume que Balling 1 (méthode Balling classique).
+ * pompe 3 = Balling 3 (sels sans NaCl) : même volume que Balling 1.
  *
  * Pour Ca et KH : effet d'1 ml de solution sur le bac (concentration × chimie / volume d'eau), puis sur la période entre
  * les deux dernières analyses (≥ MIN_DAYS jours, ≤ MAX_DAYS) : consommation/jour = dosé/jour × effet − évolution/jour.
@@ -17,7 +20,13 @@ use App\Repository\MeasureRepository;
  */
 final class BallingAdvisor
 {
-    public const MIN_DAYS = 3;
+    public const MIN_DAYS = 2;
+    /** dose de départ Zoanthus : ml de chaque solution pour 100 L d'eau par jour */
+    public const START_ML_PER_100L = 20.0;
+    /** répartition conseillée : doses par jour, écart entre deux solutions (minutes) */
+    public const DOSES_PER_DAY = 4;
+    public const OFFSET_MINUTES = 30;
+    public const MG_MIN = 1300.0;
     public const MAX_DAYS = 30;
     public const CORRECTION_DAYS = 7;
     /** hausse maximale conseillée par jour (unités du paramètre) */
@@ -80,11 +89,37 @@ final class BallingAdvisor
             'product' => 'Balling 3 · sels sans NaCl (Zoa Mineral)',
             'programmed' => $this->programmedPerDay(3),
             'advice' => $caAdvice,
+            'start' => $result[0]['start'],
             'missing' => $caAdvice === null ? ['conseil du Balling 1'] : [],
-            'note' => 'Méthode Balling classique : même volume par jour que le Balling 1.',
+            'note' => 'Même volume par jour que le Balling 1 (méthode Zoanthus : volumes égaux). Il apporte aussi le magnésium.',
         ];
 
         return $result;
+    }
+
+    /**
+     * Dose de départ Zoanthus (ml/jour de chaque solution), arrondie au ml.
+     * @param array{tank_liters: float, ca_g_per_l: float, kh_g_per_l: float} $settings
+     */
+    public function startDose(array $settings): float
+    {
+        return round($settings['tank_liters'] * self::START_ML_PER_100L / 100);
+    }
+
+    /**
+     * Magnésium : dernière analyse et alerte si sous MG_MIN (le Balling 3 ne suffit pas : complément magnésium).
+     * @return array{value: float, date: string, low: bool, old: bool}|null
+     */
+    public function magnesium(): ?array
+    {
+        $last = $this->measures->last(MeasureRepository::WATER_PARAMS, 'mg');
+        if ($last === null) {
+            return null;
+        }
+
+        $at = new \DateTimeImmutable((string)$last['created_at']);
+
+        return ['value' => (float)$last['value'], 'date' => $at->format('d/m/Y'), 'low' => (float)$last['value'] < self::MG_MIN, 'old' => $at < new \DateTimeImmutable('-' . self::MAX_DAYS . ' days')];
     }
 
     /**
@@ -96,7 +131,7 @@ final class BallingAdvisor
         [$label, $unit, $limits] = WaterParams::PARAMS[$param];
         $target = (float)($limits['ideal'] ?? $limits['max']); // Ca et KH ont toujours une valeur idéale (WaterParams)
         $row = ['pump' => $pumpId, 'param' => $param, 'label' => $label, 'unit' => $unit, 'product' => $product, 'target' => $target,
-            'programmed' => $this->programmedPerDay($pumpId), 'advice' => null, 'missing' => [], 'note' => null];
+            'programmed' => $this->programmedPerDay($pumpId), 'advice' => null, 'missing' => [], 'note' => null, 'start' => false];
 
         $effect = $this->effectPerMl($param, $settings);
         if ($effect === null) {
@@ -105,6 +140,12 @@ final class BallingAdvisor
         [$previous, $last] = $this->period($param, $now);
         if ($last === null) {
             $row['missing'][] = sprintf('deux analyses de %s espacées de %d à %d jours (dans les %d derniers jours)', $label, self::MIN_DAYS, self::MAX_DAYS, self::MAX_DAYS);
+        }
+        if ($effect !== null && ($previous === null || $last === null)) {
+            // pas encore deux analyses : dose de départ « générique » Zoanthus, à ajuster ensuite
+            $row['advice'] = $this->startDose($settings);
+            $row['start'] = true;
+            $row['missing'] = [];
         }
         if ($effect === null || $previous === null || $last === null) {
             return $row;

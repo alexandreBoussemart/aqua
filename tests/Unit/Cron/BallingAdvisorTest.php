@@ -66,9 +66,9 @@ final class BallingAdvisorTest extends CronTestCase
     public function testStableKhKeepsTheCurrentDose(): void
     {
         $this->dosing->saveBallingSettings(['tank_liters' => 100.0, 'ca_g_per_l' => 72.0, 'kh_g_per_l' => 84.0]);
-        $this->analysis('kh', 7.0, 7);
-        $this->analysis('kh', 7.0, 0);
-        $this->doses(2, 20, 7); // 20 ml/jour = 0,56 °dKH/jour consommés, KH stable à la cible
+        $this->analysis('kh', 9.0, 7);
+        $this->analysis('kh', 9.0, 0);
+        $this->doses(2, 20, 7); // 20 ml/jour = 0,56 °dKH/jour consommés, KH stable à la cible (9)
         $advice = $this->advice(2);
         self::assertEqualsWithDelta(0.56, $advice['consumption'], 0.01);
         self::assertSame(20.0, $advice['advice']);
@@ -77,8 +77,8 @@ final class BallingAdvisorTest extends CronTestCase
     public function testFallingKhRaisesTheDose(): void
     {
         $this->dosing->saveBallingSettings(['tank_liters' => 100.0, 'ca_g_per_l' => 72.0, 'kh_g_per_l' => 84.0]);
-        $this->analysis('kh', 7.0, 7);
-        $this->analysis('kh', 6.3, 0); // -0,1 °dKH/jour avec 20 ml/jour : consommation 0,66, cible 7 (+0,1/jour en 7 jours)
+        $this->analysis('kh', 9.0, 7);
+        $this->analysis('kh', 8.3, 0); // -0,1 °dKH/jour avec 20 ml/jour : consommation 0,66, cible 9 (+0,1/jour en 7 jours)
         $this->doses(2, 20, 7);
         $advice = $this->advice(2);
         self::assertEqualsWithDelta(0.66, $advice['consumption'], 0.01);
@@ -100,7 +100,18 @@ final class BallingAdvisorTest extends CronTestCase
         $this->dosing->saveBallingSettings(['tank_liters' => 100.0, 'ca_g_per_l' => 72.0, 'kh_g_per_l' => 84.0]);
         $this->analysis('kh', 7.0, 1);
         $this->analysis('kh', 6.9, 0);
-        self::assertNull($this->advice(2)['advice'], 'moins de 3 jours entre les analyses');
+        $advice = $this->advice(2);
+        self::assertTrue($advice['start'], 'moins de 2 jours entre les analyses : dose de départ');
+        self::assertSame(20.0, $advice['advice']);
+    }
+
+    public function testZoanthusStartDoseWithoutAnalyses(): void
+    {
+        $this->dosing->saveBallingSettings(['tank_liters' => 350.0, 'ca_g_per_l' => 71.6, 'kh_g_per_l' => 84.0]);
+        foreach ([1, 2, 3] as $pump) {
+            self::assertSame(70.0, $this->advice($pump)['advice'], '20 ml pour 100 L par jour de chaque solution');
+            self::assertTrue($this->advice($pump)['start']);
+        }
     }
 
     public function testDailyRiseIsCapped(): void
