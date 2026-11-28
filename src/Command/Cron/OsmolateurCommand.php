@@ -5,6 +5,7 @@ namespace App\Command\Cron;
 use App\Domain\Equipment as E;
 use App\Domain\Levels;
 use App\Gpio\GpioException;
+use App\Repository\OsmoFillRepository;
 use App\Service\LevelSensors;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -22,7 +23,7 @@ final class OsmolateurCommand extends Command
 {
     private const PUMP = 'pompe_osmolateur';
 
-    public function __construct(private readonly CronTools $t, private readonly LevelSensors $sensors)
+    public function __construct(private readonly CronTools $t, private readonly LevelSensors $sensors, private readonly OsmoFillRepository $fills)
     {
         parent::__construct();
     }
@@ -58,6 +59,48 @@ final class OsmolateurCommand extends Command
 
     /** Un passage : lecture des flotteurs, mise à jour de l'état, pompe allumée ou coupée. */
     public function tick(int $maxPumpSeconds, int $topUpSeconds): void
+    {
+        $before = $this->fillState();
+        try {
+            $this->pass($maxPumpSeconds, $topUpSeconds);
+        } finally {
+            $this->recordFill($before);
+        }
+    }
+
+    /** @return array<string, mixed>|null état avant le passage (null si illisible : la mesure ne doit jamais gêner la sécurité) */
+    private function fillState(): ?array
+    {
+        try {
+            return $this->t->states->find(E::OSMOLATEUR);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Fin d'un remplissage (state_3 quitté, appoint compris) : durée enregistrée pour le suivi de l'évaporation.
+     * @param array<string, mixed>|null $before
+     */
+    private function recordFill(?array $before): void
+    {
+        if (($before['value'] ?? null) !== 'state_3') {
+            return;
+        }
+        try {
+            if (($this->fillState()['value'] ?? 'state_3') === 'state_3') {
+                return;
+            }
+            $seconds = time() - (new \DateTimeImmutable((string)$before['created_at']))->getTimestamp();
+            if ($seconds > 0 && $seconds < 86400) {
+                $this->fills->add($seconds, new \DateTimeImmutable());
+            }
+        } catch (\Throwable) {
+            // suivi de l'évaporation seulement : jamais bloquant
+        }
+    }
+
+    private function pass(int $maxPumpSeconds, int $topUpSeconds): void
     {
         if ($this->t->timers->has(E::OSMOLATEUR)) {
             $this->t->relay->off(self::PUMP);

@@ -6,7 +6,7 @@ conservent donc leur état), lit les capteurs de niveau et pilote les relais à 
 Aucune logique métier, aucune base de données : PHP interprète les niveaux (src/Command/Cron/*).
 
 Protocole : TCP, une requête JSON par ligne, une réponse JSON par ligne.
-  {"op": "ping"}                                   -> {"ok": true}
+  {"op": "ping"}                                   -> {"ok": true, "started": 1764330000.0}  (démarrage du service, epoch)
   {"op": "read", "inputs": ["osmolateur_niveau_ok"]} -> {"ok": true, "values": {"osmolateur_niveau_ok": 1}}
   {"op": "set", "relay": "pompe_osmolateur", "on": true} -> {"ok": true, "on": true}
   {"op": "status"}                                 -> {"ok": true, "relays": {"ecumeur": false, ...}}
@@ -49,6 +49,7 @@ class Board:
         self.inputs = {name: int(pin) for name, pin in config['inputs'].items()}
         self.relays = {name: dict(spec) for name, spec in config['relays'].items()}
         self.clock = clock
+        self.started = round(time.time(), 1)
         self.lock = threading.Lock()
         self.state = {}      # relais -> allumé ?
         self.refreshed = {}  # relais -> dernière commande « on »
@@ -131,7 +132,8 @@ def handle(board, request):
     try:
         op = request.get('op')
         if op == 'ping':
-            return {'ok': True}
+            # heure de démarrage : PHP détecte un redémarrage (relais remis au repos) et réapplique les pauses
+            return {'ok': True, 'started': board.started}
         if op == 'read':
             return {'ok': True, 'values': board.read(list(request.get('inputs') or []))}
         if op == 'set':

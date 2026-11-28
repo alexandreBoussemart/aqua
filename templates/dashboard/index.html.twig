@@ -66,6 +66,10 @@
     </div>
 
     <div class="row">
+        {{ include('_partials/panel_chart.html.twig', {title: "Appoint d'eau osmosée par jour (" ~ (charts.evaporation.unit == 'L' ? 'litres' : 'secondes de pompe') ~ ', 30 jours)', chart: charts.evaporation, cols: 'col-md-12 col-sm-12', empty: "Pas encore de remplissage enregistré : la courbe apparaîtra après les premiers remplissages de l'osmolateur (alerte quand l'appoint d'un jour est anormal, au bout de 7 jours de suivi)."}) }}
+    </div>
+
+    <div class="row">
         <div class="col-md-12 col-sm-12 col-xs-12">
             <div class="x_panel">
                 <div class="x_title"><h2>Changement d'eau</h2><div class="clearfix"></div></div>

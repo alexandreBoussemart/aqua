@@ -14,7 +14,7 @@ URL     ?= http://localhost:8080/aqua
 .PHONY: certs
 .PHONY: help up start down stop restart reset build ps logs logs-web shell console migrate status-sync \
         cron crons gpio logs-gpio composer cc test test-php test-python stan lint e2e e2e-ci css css-watch db pma mail \
-        pi-up pi-down pi-logs pi-migrate pi-shell pi-gpio
+        deploy pi-deploy pi-up pi-down pi-logs pi-migrate pi-shell pi-gpio
 
 help: ## Affiche cette aide
 	@awk 'BEGIN {FS = ":.*## "} /^##@/ {printf "\n\033[1m%s\033[0m\n", substr($$0, 5)} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -112,6 +112,19 @@ mail: ## Ouvre Mailpit
 	open http://localhost:8025
 
 ##@ Raspberry (docker-compose.pi.yml, à lancer sur le Pi)
+PI     ?= pi@192.168.1.16
+PI_DIR ?= aqua
+deploy: ## Depuis le Mac : met à jour le Pi (make pi-deploy par SSH) : make deploy [PI=pi@… PI_DIR=…]
+	ssh -t $(PI) 'cd $(PI_DIR) && make pi-deploy'
+pi-deploy: ## Sur le Pi : récupère le code, reconstruit, attend les healthchecks, migre, resynchronise, état final
+	@test -z "$$(git status --porcelain --untracked-files=no)" || { echo "Modifications locales sur le Pi : déploiement annulé (git status)."; exit 1; }
+	git pull --ff-only
+	$(DC_PI) up -d --build --wait
+	$(DC_PI) exec -T web php bin/console app:db:migrate
+	$(DC_PI) exec -T web php bin/console app:status:sync
+	$(DC_PI) restart scheduler
+	$(DC_PI) ps
+	@echo "Déploiement terminé : $$(git log -1 --format='%h %s')"
 pi-up: ## Construit et démarre la prod
 	$(DC_PI) up -d --build
 pi-down: ## Arrête la prod

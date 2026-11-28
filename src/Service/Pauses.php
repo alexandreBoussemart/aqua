@@ -77,6 +77,35 @@ final class Pauses
         return $types;
     }
 
+    /**
+     * Après un redémarrage (prises remises au repos : brassage et remontée rallumés), recoupe les prises des pauses en cours.
+     * @return list<string> prises recoupées
+     * @throws \App\Gpio\GpioException
+     */
+    public function reapply(\DateTimeInterface $now): array
+    {
+        $cut = [];
+        foreach (array_keys(E::PAUSE_RELAYS) as $type) {
+            $until = $this->timers->get($type);
+            if ($until === null || $until <= $now) {
+                continue;
+            }
+            foreach ($this->timers->relays($type) as $relay) {
+                $this->relay->off($relay);
+                $cut[] = $relay;
+            }
+        }
+        $feeding = $this->feeding->pause(); // mode nourrissage en cours
+        if ($feeding['until'] !== null && $feeding['until'] > $now->format('Y-m-d H:i:s')) {
+            foreach (array_diff($feeding['relays'], $cut) as $relay) {
+                $this->relay->off($relay);
+                $cut[] = $relay;
+            }
+        }
+
+        return $cut;
+    }
+
     private function until(string $type, \DateTimeInterface $now): \DateTimeImmutable
     {
         $base = \DateTimeImmutable::createFromInterface($now);

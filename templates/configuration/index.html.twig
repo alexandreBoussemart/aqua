@@ -318,6 +318,21 @@
                                 </select>
                             </div>
                         </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-5 col-sm-5 col-xs-12" for="push_quiet_enabled">Heures calmes</label>
+                            <div class="col-md-7 col-sm-7 col-xs-12">
+                                <div class="switch-with-info quiet-hours">
+                                    <input id="push_quiet_enabled" name="push_quiet_enabled" type="checkbox" class="js-switch" {{ push.quiet_enabled ? 'checked' }}/>
+                                    {{ include('_partials/info.html.twig', {title: 'Heures calmes', text: "Pendant cette plage, seules les alertes critiques sonnent (fuite, osmolateur, température…). Les autres arrivent quand même sur l'iPhone, mais sans son : tu les verras au réveil."}) }}
+                                </div>
+                                <div class="quiet-range">
+                                    <span>de</span>
+                                    <input name="push_quiet_start" type="time" class="form-control" value="{{ push.quiet_start }}" aria-label="Début des heures calmes" required>
+                                    <span>à</span>
+                                    <input name="push_quiet_end" type="time" class="form-control" value="{{ push.quiet_end }}" aria-label="Fin des heures calmes" required>
+                                </div>
+                            </div>
+                        </div>
                         <div class="ln_solid"></div>
                         <div class="mail-actions">
                             <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>

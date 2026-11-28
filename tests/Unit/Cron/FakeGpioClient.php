@@ -15,6 +15,8 @@ final class FakeGpioClient extends GpioClient
     /** @var list<string> */
     public array $commands = [];
     public bool $down = false;
+    /** heure de démarrage du service (ping) */
+    public ?float $started = 1_000_000.0;
     /** @var (\Closure(self, int): void)|null appelé à chaque lecture (simule un niveau qui évolue) */
     public ?\Closure $onRead = null;
     private int $reads = 0;
@@ -45,6 +47,13 @@ final class FakeGpioClient extends GpioClient
         $this->failIfDown();
         $this->relays[$relay] = $on;
         $this->commands[] = $relay . ':' . ($on ? 'on' : 'off');
+    }
+
+    public function started(): ?float
+    {
+        $this->failIfDown();
+
+        return $this->started;
     }
 
     public function relays(): array

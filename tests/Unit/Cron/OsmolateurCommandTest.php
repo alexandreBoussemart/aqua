@@ -13,7 +13,7 @@ final class OsmolateurCommandTest extends CronTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->command = new OsmolateurCommand($this->tools, $this->sensors);
+        $this->command = new OsmolateurCommand($this->tools, $this->sensors, new \App\Repository\OsmoFillRepository($this->db));
     }
 
     private function pump(): bool

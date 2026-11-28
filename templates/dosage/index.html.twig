@@ -40,7 +40,7 @@
             <div class="row">
                 {% for pump in pumps %}
                     <div class="col-md-12 col-sm-12 col-xs-12">
-                        <div class="x_panel dose-pump{{ pump.flow_ml_s ? '' : ' is-uncalibrated' }}">
+                        <div class="x_panel dose-pump pump-c{{ pump.id }}{{ pump.flow_ml_s ? '' : ' is-uncalibrated' }}">
                             <div class="x_title">
                                 <h2><span class="strip-number is-static is-12v">{{ pump.id }}</span> {{ pump.name }}</h2>
                                 <div class="clearfix"></div>
@@ -130,7 +130,7 @@
             <div class="row">
                 {% for pump in pumps %}
                     <div class="col-md-4 col-sm-12 col-xs-12">
-                        <div class="x_panel">
+                        <div class="x_panel pump-c{{ pump.id }}">
                             <div class="x_title"><h2><span class="strip-number is-static is-12v">{{ pump.id }}</span> {{ pump.name }}</h2><div class="clearfix"></div></div>
                             <div class="x_content2 calib-steps">
                                 <p class="dose-calib {{ pump.flow_ml_s ? 'is-ok' : 'is-ko' }}">
@@ -206,7 +206,7 @@
                                         <text x="568" y="{{ y + 50 }}" class="rd-pcb" text-anchor="end">COM</text>
                                         <text x="480" y="{{ y + 28 }}" class="rd-relay" text-anchor="middle">Relais {{ pump.relay_n }}</text>
                                         <text x="480" y="{{ y + 46 }}" class="rd-relay" text-anchor="middle">VCC · GND</text>
-                                        <rect x="720" y="{{ y - 55 }}" width="220" height="80" rx="12" class="rd-box"/>
+                                        <rect x="720" y="{{ y - 55 }}" width="220" height="80" rx="12" class="rd-box pump-c{{ pump.id }}"/>
                                         <text x="732" y="{{ y - 20 }}" class="rd-term">+</text>
                                         <text x="928" y="{{ y + 15 }}" class="rd-term" text-anchor="end">−</text>
                                         <text x="830" y="{{ y - 20 }}" class="rd-title" text-anchor="middle">{{ pump.name }}</text>
@@ -236,7 +236,7 @@
                         <div class="x_title"><h2><i class="fa fa-bar-chart"></i> Volumes versés <small>7 derniers jours (doses programmées et manuelles)</small></h2><div class="clearfix"></div></div>
                         <div class="x_content2">
                             <table class="table table-striped table-bordered gpio-table">
-                                <thead><tr><th>Jour</th>{% for pump in pumps %}<th>{{ pump.name }}</th>{% endfor %}</tr></thead>
+                                <thead><tr><th>Jour</th>{% for pump in pumps %}<th><span class="pump-dot pump-c{{ pump.id }}" aria-hidden="true"></span> {{ pump.name }}</th>{% endfor %}</tr></thead>
                                 <tbody>
                                 {% for day, perPump in totals|reverse(true) %}
                                     <tr><td>{{ day|date('d/m/Y') }}</td>{% for pump in pumps %}<td>{{ (perPump[pump.id] ?? 0)|number_format(1, ',', ' ') }} ml</td>{% endfor %}</tr>

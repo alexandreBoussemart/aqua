@@ -5,9 +5,11 @@ namespace App\Service;
 use App\Config\AppConfig;
 use Symfony\Component\Process\Process;
 
-/** Dump SQL compressé de la base (var/backup/dump_<base>_<date>.zip). */
+/** Dump SQL compressé de la base (var/backup/dump_<base>_<date>.zip) ; les sauvegardes de plus de KEEP_DAYS jours sont supprimées. */
 final class Backup
 {
+    public const KEEP_DAYS = 30;
+
     public function __construct(private readonly AppConfig $config, private readonly string $varDir)
     {
     }
@@ -36,7 +38,22 @@ final class Backup
         $zip->addFile($base . '.sql', basename($base . '.sql'));
         $zip->close();
         unlink($base . '.sql');
+        $this->prune($dir);
 
         return $base . '.zip';
+    }
+
+    /** Supprime les sauvegardes plus anciennes que KEEP_DAYS jours (la carte SD du Pi ne se remplit pas). @return int nombre supprimé */
+    public function prune(string $dir, ?int $now = null): int
+    {
+        $limit = ($now ?? time()) - self::KEEP_DAYS * 86400;
+        $removed = 0;
+        foreach (glob($dir . '/dump_*.zip') ?: [] as $file) {
+            if (filemtime($file) < $limit && unlink($file)) {
+                $removed++;
+            }
+        }
+
+        return $removed;
     }
 }

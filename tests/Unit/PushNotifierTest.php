@@ -22,11 +22,11 @@ final class PushNotifierTest extends TestCase
     protected function setUp(): void
     {
         $this->db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-        $this->db->executeStatement("CREATE TABLE core_config_push (id INTEGER PRIMARY KEY, enabled INT NOT NULL DEFAULT 0, server TEXT NOT NULL DEFAULT 'https://ntfy.sh', topic TEXT NOT NULL DEFAULT '', token TEXT NOT NULL DEFAULT '', min_level TEXT NOT NULL DEFAULT 'info', updated_at TEXT)");
+        $this->db->executeStatement("CREATE TABLE core_config_push (id INTEGER PRIMARY KEY, enabled INT NOT NULL DEFAULT 0, server TEXT NOT NULL DEFAULT 'https://ntfy.sh', topic TEXT NOT NULL DEFAULT '', token TEXT NOT NULL DEFAULT '', min_level TEXT NOT NULL DEFAULT 'info', quiet_enabled INT NOT NULL DEFAULT 1, quiet_start TEXT NOT NULL DEFAULT '22:00', quiet_end TEXT NOT NULL DEFAULT '08:00', updated_at TEXT)");
         $this->db->executeStatement('CREATE TABLE core_config_alert_level (source TEXT PRIMARY KEY, level TEXT NOT NULL, updated_at TEXT)');
         $this->db->executeStatement('CREATE TABLE log (id INTEGER PRIMARY KEY, message TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)');
         $this->config = new PushConfigRepository($this->db);
-        $this->config->save(['enabled' => true, 'server' => 'https://ntfy.exemple/', 'topic' => 'aqua-secret', 'token' => '', 'min_level' => 'importante']);
+        $this->config->save(['enabled' => true, 'server' => 'https://ntfy.exemple/', 'topic' => 'aqua-secret', 'token' => '', 'min_level' => 'importante', 'quiet_enabled' => false, 'quiet_start' => '22:00', 'quiet_end' => '08:00']);
     }
 
     private function notifier(): PushNotifier
@@ -85,16 +85,16 @@ final class PushNotifierTest extends TestCase
 
     public function testDisabledOrWithoutTopicSendsNothing(): void
     {
-        $this->config->save(['enabled' => false, 'server' => 'https://ntfy.sh', 'topic' => 'aqua-secret', 'token' => '', 'min_level' => 'info']);
+        $this->config->save(['enabled' => false, 'server' => 'https://ntfy.sh', 'topic' => 'aqua-secret', 'token' => '', 'min_level' => 'info', 'quiet_enabled' => false, 'quiet_start' => '22:00', 'quiet_end' => '08:00']);
         self::assertFalse($this->notifier()->notify('osmolateur', 'O', 'x'));
-        $this->config->save(['enabled' => true, 'server' => 'https://ntfy.sh', 'topic' => '', 'token' => '', 'min_level' => 'info']);
+        $this->config->save(['enabled' => true, 'server' => 'https://ntfy.sh', 'topic' => '', 'token' => '', 'min_level' => 'info', 'quiet_enabled' => false, 'quiet_start' => '22:00', 'quiet_end' => '08:00']);
         self::assertFalse($this->notifier()->notify('osmolateur', 'O', 'x'));
         self::assertSame([], $this->sent);
     }
 
     public function testTokenAndServerErrorAreHandled(): void
     {
-        $this->config->save(['enabled' => true, 'server' => 'https://ntfy.sh', 'topic' => 'aqua-secret', 'token' => 'tk_abc', 'min_level' => 'info']);
+        $this->config->save(['enabled' => true, 'server' => 'https://ntfy.sh', 'topic' => 'aqua-secret', 'token' => 'tk_abc', 'min_level' => 'info', 'quiet_enabled' => false, 'quiet_start' => '22:00', 'quiet_end' => '08:00']);
         $this->status = 403;
         self::assertFalse($this->notifier()->notify('osmolateur', 'O', 'x'), 'erreur : pas d\'exception');
         self::assertSame('Bearer tk_abc', $this->sent[0]['headers']['Authorization']);
@@ -114,5 +114,26 @@ final class PushNotifierTest extends TestCase
             self::assertArrayHasKey(AlertLevels::sourceForPath($path), AlertLevels::SOURCES);
             self::assertSame($path, AlertLevels::sourceForPath($path), "$path : source dédiée");
         }
+    }
+
+    public function testQuietHoursSilenceNonCriticalAlerts(): void
+    {
+        $settings = ['quiet_enabled' => true, 'quiet_start' => '22:00', 'quiet_end' => '08:00'] + $this->config->settings();
+        self::assertTrue(PushNotifier::isQuiet($settings, new \DateTimeImmutable('2026-11-28 23:30')));
+        self::assertTrue(PushNotifier::isQuiet($settings, new \DateTimeImmutable('2026-11-28 07:59')), 'plage qui passe minuit');
+        self::assertFalse(PushNotifier::isQuiet($settings, new \DateTimeImmutable('2026-11-28 08:00')));
+        self::assertFalse(PushNotifier::isQuiet(['quiet_enabled' => false] + $settings, new \DateTimeImmutable('2026-11-28 23:30')));
+        self::assertTrue(PushNotifier::isQuiet(['quiet_start' => '13:00', 'quiet_end' => '14:00'] + $settings, new \DateTimeImmutable('2026-11-28 13:30')));
+    }
+
+    public function testQuietHoursKeepCriticalPriority(): void
+    {
+        // plage calme autour de maintenant : l'alerte critique garde sa priorité, l'importante passe sans son
+        $now = new \DateTimeImmutable();
+        $this->config->save(['quiet_enabled' => true, 'quiet_start' => $now->modify('-1 minute')->format('H:i'), 'quiet_end' => $now->modify('+2 minutes')->format('H:i')] + $this->config->settings());
+        $this->notifier()->notify('osmolateur', 'Osmolateur', 'critique');
+        $this->notifier()->notify('ecumeur', 'Écumeur', 'importante');
+        self::assertSame(5, $this->sent[0]['payload']['priority']);
+        self::assertSame(PushNotifier::QUIET_PRIORITY, $this->sent[1]['payload']['priority']);
     }
 }

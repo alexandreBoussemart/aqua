@@ -2216,3 +2216,173 @@ td.dt-empty { text-align: center; color: $muted; }
 
   .fa { width: 1.3em; text-align: center; }
 }
+
+// Notifications iPhone : heures calmes (interrupteur, puis plage horaire « de … à … »)
+.quiet-hours { justify-content: flex-start; }
+.quiet-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+
+  input[type=time] { flex: 0 1 7.5em; width: 7.5em !important; min-width: 0; }
+  > span { color: $muted; font-weight: 600; }
+}
+
+// --- Bouton de thème (barre du haut) ------------------------------------------------
+.reef-theme {
+  float: right;
+  margin: 10px 8px 0 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: $ocean;
+  font-size: 18px;
+  box-shadow: 0 4px 12px rgba($deep, 0.12);
+  cursor: pointer;
+
+  &:focus-visible { outline: 2px solid $lagoon; outline-offset: 2px; }
+}
+html[data-theme-choice="dark"] .reef-theme i { transform: rotate(180deg); }
+
+// =============================================================================
+// Mode sombre : html[data-theme="dark"] (Auto = réglage de l'appareil, bouton de la barre du haut)
+// Les surfaces claires du thème deviennent des eaux profondes ; couleurs d'accent inchangées.
+// =============================================================================
+$d-text: #DCEFF8;
+$d-muted: #8DB0C6;
+$d-surface: rgba(8, 36, 58, 0.9);
+$d-surface-2: #0B3350;
+$d-field: #062A44;
+$d-border: rgba($aqua, 0.2);
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  &, body, .nav-md, .nav-sm {
+    background: linear-gradient(180deg, #021526 0%, #031D33 55%, #06283F 100%) fixed !important;
+    color: $d-text;
+  }
+  label, .control-label, legend, dt, dd, td, th { color: $d-text; }
+  h1, h2, h3, h4, h5, h6 { color: #EAF7FD; }
+  // textes que le thème clair colore en bleu nuit ($ink) ou océan ($ocean) : éclaircis
+  .dc12v-item strong, .dose-today strong, .feed-today li, .probe-pin strong, .reef-led-title, .roller-facts dd,
+  .socket-label, .strip-label, .strip-title strong, .tile_count .tile_stats_count .count small, .water-name strong,
+  .water-value, ul.to_do li p, .control-label, .form-group > label { color: $d-text !important; }
+  .feed-subtitle, .feed-today .is-a_venir span, .mail-grid legend, .reef-action-head h3, .reef-action-value,
+  .sensor-contact .fa, .water-trend, body.login .login_content h1, code, .socket-auto,
+  th.dt-sortable.dt-asc::after, th.dt-sortable.dt-desc::after, .roller-state.is-busy { color: $aqua !important; }
+  code { background: rgba($aqua, 0.12) !important; }
+  .mail-badge.is-info, .reef-chart-badge, .level-select.is-info, .socket-auto { background: rgba($lagoon, 0.22) !important; color: $foam !important; }
+  a { color: $aqua; }
+  .text-muted, .help-block, small, .info, .x_title h2 small, .count_bottom { color: $d-muted !important; }
+  .right_col { color: $d-text; }
+  .footer { background: transparent !important; color: $d-muted; }
+
+  // barre du haut
+  .top_nav .nav_menu { background: rgba(3, 29, 51, 0.88) !important; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
+  .toggle a, .toggle a:hover { color: $aqua !important; }
+  .reef-theme, .reef-led-button { background: $d-surface-2 !important; color: $aqua; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
+  .reef-led-pop { background: $d-surface-2 !important; color: $d-text; border: 1px solid $d-border; }
+  .reef-brand-mobile { color: #EAF7FD !important; }
+
+  // panneaux, tuiles, cartes
+  .x_panel, .tile_count .tile_stats_count, body.login .login_content {
+    background: $d-surface !important;
+    border-color: $d-border !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    color: $d-text;
+  }
+  .tile_count .tile_stats_count .count_top, .tile_count .tile_stats_count .count small { color: $d-muted !important; }
+  .x_title { border-bottom-color: $d-border !important; }
+  .x_title h2 { color: $aqua !important; }
+  .socket, .reef-action, .water-card, .strip-body, .strip-body.is-direct, .dc12v-item, .dose-pump, .calib-step,
+  .feed-dashboard .feed-slot, .well, .panel, .list-group-item, .card, .relay-module, .sensor-card, .gpio-legend li {
+    background: $d-surface-2 !important;
+    border-color: $d-border !important;
+    color: $d-text;
+  }
+  .reef-action.is-due { background: rgba($anemone, 0.16) !important; }
+  .reef-action.is-danger { background: rgba($coral, 0.12) !important; }
+
+  // formulaires
+  .form-control, select, textarea, input[type=text], input[type=number], input[type=time], input[type=date],
+  input[type=email], input[type=password], input[type=search], .water-input input {
+    background: $d-field !important;
+    color: $d-text !important;
+    border-color: rgba($aqua, 0.3) !important;
+
+    &::placeholder { color: rgba($d-muted, 0.75); }
+  }
+  input.js-switch { background: #1B3D57; box-shadow: inset 0 0 0 1px #2C5876; }
+  input.js-switch:checked { background: #26B99A; box-shadow: inset 0 0 0 1px #26B99A; }
+  .btn-default {
+    background: $d-surface-2 !important;
+    color: $foam !important;
+    border-color: rgba($aqua, 0.35) !important;
+  }
+  .btn-default.haveTimer { background: linear-gradient(90deg, $anemone, $coral) !important; color: #fff !important; }
+  .input-group-addon { background: $d-surface-2; color: $d-muted; border-color: $d-border; }
+
+  // tableaux
+  .table, table { color: $d-text; }
+  .table > thead > tr > th, .table th { background: rgba($aqua, 0.1) !important; color: #EAF7FD !important; border-color: $d-border !important; }
+  .table > tbody > tr > td, .table td, .table-bordered, .table-bordered td, .table-bordered th { border-color: rgba(255, 255, 255, 0.08) !important; }
+  .table-striped > tbody > tr:nth-of-type(odd), .table-striped tbody tr:nth-child(odd) { background: rgba(255, 255, 255, 0.03) !important; }
+  .table-hover > tbody > tr:hover { background: rgba($aqua, 0.08) !important; }
+
+  // onglets
+  .nav-tabs { border-bottom-color: $d-border !important; }
+  .nav-tabs > li:not(.active) > a { color: $foam !important; background: rgba(255, 255, 255, 0.06) !important; border-color: transparent !important; }
+  .nav-tabs > li.active > a, .nav-tabs > li.active > a:hover, .nav-tabs > li.active > a:focus { color: #fff !important; }
+
+  // alertes, messages, To Do, barres
+  .alert-info { background: rgba($lagoon, 0.18) !important; color: $foam !important; border-color: rgba($lagoon, 0.4) !important; }
+  .alert-success { background: rgba($seaweed, 0.2) !important; color: #BDF2E7 !important; border-color: rgba($seaweed, 0.45) !important; }
+  .alert-warning { background: rgba($anemone, 0.18) !important; color: #FFD8B0 !important; border-color: rgba($anemone, 0.45) !important; }
+  .alert-danger { background: rgba($coral, 0.18) !important; color: #FFC9C3 !important; border-color: rgba($coral, 0.45) !important; }
+  .todo-block .x_panel { background: rgba(120, 30, 40, 0.55) !important; }
+  .todo-block .x_panel .x_content li p, .to_do li p { color: #FFD5D0 !important; }
+  .to_do li { background: rgba($coral, 0.14) !important; }
+  .progress { background: rgba(255, 255, 255, 0.08) !important; }
+  .reef-loader-text { background: rgba(3, 29, 51, 0.92); color: $d-text; }
+
+  // graphiques et schémas : fond de lecture des SVG gardé clair (contraste des tracés)
+  .reef-chart-badge.is-ok { background: rgba($seaweed, 0.2); color: #BDF2E7; }
+  .gpio-board, .wiring-svg, .relay-diagram, .dc12v-diagram, svg.schema, .roller-diagram, .sensor-diagram { border-radius: 12px; }
+  .dt-top label, .dt-bottom { color: $d-muted; }
+  .ha-yaml { background: #021526 !important; color: #BDE7F5 !important; border-color: $d-border !important; }
+
+  // calendrier des repas
+  .calendrier .days { background: $d-surface-2 !important; }
+  .calendrier .days .title { color: $aqua !important; }
+  .calendrier .days.today { background: rgba($anemone, 0.18) !important; }
+  .calendrier .days.today .title { color: #FFB38A !important; }
+}
+
+// graphique sans donnée (ex. appoint d'eau osmosée avant les premiers remplissages)
+.reef-chart-empty { margin: 0; padding: 40px 16px; text-align: center; color: $muted; }
+
+// --- Pompes doseuses : couleurs des 3 éléments Balling (étiquettes Zoanthus) ---------------
+// 1 = Zoa Calcium (fuchsia), 2 = Zoa Bicarbo (jaune), 3 = Zoa Mineral (turquoise)
+.pump-c1 { --pump: #E23D7B; --pump-ink: #fff; }
+.pump-c2 { --pump: #E9D43A; --pump-ink: #3D3500; }
+.pump-c3 { --pump: #2FAFBA; --pump-ink: #fff; }
+
+.x_panel[class*="pump-c"] {
+  border-left: 6px solid var(--pump) !important;
+
+  &::before { background: var(--pump) !important; }
+  .x_title .strip-number { background: var(--pump) !important; color: var(--pump-ink) !important; border-color: var(--pump) !important; }
+}
+.rd-box[class*="pump-c"] { stroke: var(--pump); stroke-width: 4; }
+.pump-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pump);
+  vertical-align: -1px;
+}

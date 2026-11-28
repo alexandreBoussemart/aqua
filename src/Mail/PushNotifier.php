@@ -9,9 +9,14 @@ use App\Repository\PushConfigRepository;
 /**
  * Notifications iPhone via ntfy (appli ntfy abonnée au sujet), en plus des mails et indépendamment de l'interrupteur « mail ».
  * Envoi selon la criticité de la source (AlertLevels) et le seuil réglé ; un échec est journalisé, jamais propagé.
+ * Heures calmes (réglables, 22:00 → 08:00 par défaut) : seules les alertes critiques sonnent, les autres arrivent sans son
+ * (priorité ntfy basse, QUIET_PRIORITY).
+ * @phpstan-import-type PushSettings from PushConfigRepository
  */
 class PushNotifier
 {
+    public const QUIET_PRIORITY = 2;
+
     /** @var \Closure(string, array<string, string>, string): array{0: int, 1: string} */
     private readonly \Closure $transport;
 
@@ -39,7 +44,7 @@ class PushNotifier
             return false;
         }
         try {
-            $this->publish($settings, $title, $message, $level, $recovery);
+            $this->publish($settings, $title, $message, $level, $recovery, self::isQuiet($settings, new \DateTimeImmutable()));
 
             return true;
         } catch (\Throwable $e) {
@@ -51,7 +56,8 @@ class PushNotifier
 
     /**
      * Notification de test avec les réglages donnés (même non enregistrés) et la criticité choisie.
-     * @param array{enabled: bool, server: string, topic: string, token: string, min_level: string} $settings
+     * Ignore les heures calmes (un test doit s'entendre).
+     * @param PushSettings $settings
      * @throws \RuntimeException
      */
     public function test(array $settings, string $level): void
@@ -63,15 +69,34 @@ class PushNotifier
         ), $level, false);
     }
 
-    /** @param array{enabled: bool, server: string, topic: string, token: string, min_level: string} $settings */
-    private function publish(array $settings, string $title, string $message, string $level, bool $recovery): void
+    /**
+     * Heure $at dans la plage calme (qui peut passer minuit) ?
+     * @param PushSettings $settings
+     */
+    public static function isQuiet(array $settings, \DateTimeInterface $at): bool
+    {
+        if (!$settings['quiet_enabled'] || $settings['quiet_start'] === $settings['quiet_end']) {
+            return false;
+        }
+        $hm = $at->format('H:i');
+        [$start, $end] = [$settings['quiet_start'], $settings['quiet_end']];
+
+        return $start < $end ? ($hm >= $start && $hm < $end) : ($hm >= $start || $hm < $end);
+    }
+
+    /** @param PushSettings $settings */
+    private function publish(array $settings, string $title, string $message, string $level, bool $recovery, bool $quiet = false): void
     {
         $info = AlertLevels::LEVELS[$level] ?? AlertLevels::LEVELS['importante'];
+        $priority = $recovery ? AlertLevels::RECOVERY_PRIORITY : max(1, $info['priority']);
+        if ($quiet && $level !== 'critique') {
+            $priority = min($priority, self::QUIET_PRIORITY); // heures calmes : sans son, lue au réveil
+        }
         $payload = [
             'topic' => $settings['topic'],
             'title' => $title,
             'message' => $message,
-            'priority' => $recovery ? AlertLevels::RECOVERY_PRIORITY : max(1, $info['priority']),
+            'priority' => $priority,
             'tags' => array_values(array_filter([$recovery ? AlertLevels::RECOVERY_TAG : $info['tag'], 'aquarium'])),
         ];
         $headers = ['Content-Type' => 'application/json'];

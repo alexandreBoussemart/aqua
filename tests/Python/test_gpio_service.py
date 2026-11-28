@@ -5,6 +5,7 @@ import socket
 import sys
 import tempfile
 import threading
+import time
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -114,7 +115,8 @@ class BoardTest(unittest.TestCase):
         self.assertTrue(all(GPIO.outputs[s['pin']] == GPIO.LOW for s in CONFIG['relays'].values()))
 
     def test_handle_requests(self):
-        self.assertEqual({'ok': True}, gpio_service.handle(self.board, {'op': 'ping'}))
+        self.assertEqual({'ok': True, 'started': self.board.started}, gpio_service.handle(self.board, {'op': 'ping'}))
+        self.assertAlmostEqual(time.time(), self.board.started, delta=60)
         self.assertEqual({'ok': True, 'on': True}, gpio_service.handle(self.board, {'op': 'set', 'relay': 'refuge_eclairage', 'on': True}))
         self.assertTrue(gpio_service.handle(self.board, {'op': 'status'})['relays']['refuge_eclairage'])
         self.assertFalse(gpio_service.handle(self.board, {'op': 'read', 'inputs': ['x']})['ok'])

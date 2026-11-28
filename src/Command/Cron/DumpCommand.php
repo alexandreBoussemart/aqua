@@ -8,7 +8,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-#[AsCommand('app:cron:dump', 'Sauvegarde de la base (zip dans var/backup) envoyée par mail')]
+#[AsCommand('app:cron:dump', 'Sauvegarde de la base (zip dans var/backup, 30 jours conservés) envoyée par mail')]
 final class DumpCommand extends Command
 {
     public function __construct(private readonly CronTools $t, private readonly Backup $backup)

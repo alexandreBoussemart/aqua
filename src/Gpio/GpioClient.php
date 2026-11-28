@@ -48,6 +48,14 @@ class GpioClient
         return $first === $second ? $second : null;
     }
 
+    /** Heure de démarrage du service GPIO (epoch), null si inconnue : un changement = relais remis au repos. */
+    public function started(): ?float
+    {
+        $started = $this->request(['op' => 'ping'])['started'] ?? null;
+
+        return is_numeric($started) ? (float)$started : null;
+    }
+
     public function setRelay(string $relay, bool $on): void
     {
         $this->request(['op' => 'set', 'relay' => $relay, 'on' => $on]);
