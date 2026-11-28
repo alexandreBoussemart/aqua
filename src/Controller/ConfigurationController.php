@@ -2,8 +2,10 @@
 
 namespace App\Controller;
 
+use App\Mail\MailSettings;
 use App\Mail\Notifier;
 use App\Repository\ConfigRepository;
+use App\Repository\MailConfigRepository;
 use App\Repository\MeasureRepository;
 use App\Repository\StatusRepository;
 use App\Service\Dates;
@@ -41,7 +43,74 @@ final class ConfigurationController extends AbstractController
             'cleanings' => $this->cleanings($measures, $config),
             'water_temperature' => $sensors->display($sensors->waterFile()),
             'air_temperature' => $sensors->display($sensors->airFile()),
+            'mail' => $this->currentMailSettings(),
+            'mail_from_interface' => $this->notifier->isConfiguredInInterface(),
+            'mail_enabled' => $status->isEnabled('mail'),
+            'encryptions' => MailSettings::ENCRYPTIONS,
         ]);
+    }
+
+    #[Route('/mail', name: 'configuration_mail', methods: ['POST'])]
+    public function saveMail(Request $request, MailConfigRepository $mailConfig): Response
+    {
+        $settings = $this->mailSettingsFromRequest($request);
+        $errors = $settings->errors();
+        if ($errors) {
+            array_map(fn(string $e) => $this->addFlash('error', 'Notifications mail : ' . $e), $errors);
+        } else {
+            $mailConfig->save($settings);
+            $this->addFlash('success', 'Réglages des notifications mail enregistrés.');
+        }
+
+        return $this->redirectToRoute('configuration', ['_fragment' => 'notifications-mail']);
+    }
+
+    /** AJAX : envoie un mail de test avec les valeurs du formulaire (enregistrées ou non). */
+    #[Route('/mail/test', name: 'configuration_mail_test', methods: ['POST'])]
+    public function testMail(Request $request): Response
+    {
+        $settings = $this->mailSettingsFromRequest($request);
+        if ($errors = $settings->errors()) {
+            return $this->json(['ok' => false, 'message' => implode(' ', $errors)], Response::HTTP_BAD_REQUEST);
+        }
+        try {
+            $this->notifier->sendTest($settings);
+        } catch (\Throwable $e) {
+            return $this->json(['ok' => false, 'message' => 'Échec de l\'envoi : ' . $e->getMessage()], Response::HTTP_BAD_GATEWAY);
+        }
+
+        return $this->json(['ok' => true, 'message' => sprintf('Mail de test envoyé à %s.', implode(', ', $settings->recipients()))]);
+    }
+
+    /** Réglages en vigueur, null si aucun n'est lisible (config.json sans SMTP). */
+    private function currentMailSettings(): ?MailSettings
+    {
+        try {
+            return $this->notifier->settings();
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /** Formulaire → réglages ; mot de passe laissé vide = mot de passe actuel conservé. */
+    private function mailSettingsFromRequest(Request $request): MailSettings
+    {
+        $field = fn(string $name) => trim((string)$request->request->get($name, ''));
+        $password = (string)$request->request->get('mail_password', '');
+        if ($password === '' && !$request->request->has('mail_password_clear')) {
+            $password = $this->currentMailSettings()->password ?? '';
+        }
+
+        return new MailSettings(
+            $field('mail_host'),
+            (int)$field('mail_port'),
+            $field('mail_encryption'),
+            $field('mail_username'),
+            $password,
+            $field('mail_from_email'),
+            $field('mail_from_name'),
+            $field('mail_to_email'),
+        );
     }
 
     /**

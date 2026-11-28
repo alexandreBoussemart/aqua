@@ -98,7 +98,7 @@ for page in PAGES:
     p = Forms()
     p.feed(body)
     for f in p.forms:
-        if f["method"] != "post" or f["action"].startswith("javascript") or "supprimer" in f["action"] or f["id"] in ("form-status", "actions-rapides"):
+        if f["method"] != "post" or f["action"].startswith("javascript") or "supprimer" in f["action"] or f["id"] in ("form-status", "actions-rapides", "form-mail"):
             continue
         st, rbody, h = fetch(urllib.parse.urljoin(BASE + page, f["action"]), dict(f["fields"]))
         check(f"POST {f['action']} (depuis {page})", st in (200, 302) and not errors(rbody), f"{st} {errors(rbody)[:2]}")
@@ -115,6 +115,12 @@ st, body, _ = fetch("/configuration/temperature/eau", {}, hdr)
 check("AJAX température eau", st == 200 and "°C" in body, body[:60])
 st, body, _ = fetch("/crons/run", {"file": "app:cron:timer"}, hdr)
 check("AJAX run cron", st == 200 and "Erreur" not in body, body[:120])
+# mail de test (Mailpit) : le formulaire des notifications n'est pas enregistré, pour ne pas modifier la config locale
+MAIL = {"mail_host": "mailpit", "mail_port": "1025", "mail_encryption": "none", "mail_from_email": "e2e@aqua.test", "mail_to_email": "local@aqua.test"}
+st, body, _ = fetch("/configuration/mail/test", MAIL, hdr)
+check("AJAX mail de test", st == 200 and '"ok":true' in body, body[:160])
+st, body, _ = fetch("/configuration/mail/test", dict(MAIL, mail_to_email="pas-une-adresse"), hdr)
+check("mail de test : destinataire invalide refusé", st == 400, f"{st} {body[:100]}")
 
 # --- sécurité
 st, body, _ = fetch("/crons/run", {"file": "cache:clear"}, hdr)

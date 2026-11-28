@@ -8,6 +8,7 @@ use App\Mail\Notifier;
 use App\Repository\ActivityRepository;
 use App\Repository\ConfigRepository;
 use App\Repository\LogRepository;
+use App\Repository\MailConfigRepository;
 use App\Repository\StateRepository;
 use App\Repository\StatusRepository;
 use App\Repository\TimerRepository;
@@ -67,7 +68,7 @@ abstract class CronTestCase extends TestCase
             new ConfigRepository($this->db),
             new TimerRepository($this->db),
             $logs,
-            new Notifier(new AppConfig($this->varDir . '/absent.json'), $status, $logs),
+            new Notifier(new AppConfig($this->varDir . '/absent.json'), $status, $logs, new MailConfigRepository($this->db)),
             new Relay($this->gpio),
         );
     }
