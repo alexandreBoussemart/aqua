@@ -2206,3 +2206,13 @@ th.dt-sortable {
   &:focus-visible { outline: 2px solid $lagoon; outline-offset: -2px; }
 }
 td.dt-empty { text-align: center; color: $muted; }
+
+// Actions rapides : boutons Pause / Changement d'eau de même largeur, icône et texte alignés à gauche
+.form-timer button.btn-default {
+  width: 230px;
+  max-width: 100%;
+  text-align: left;
+  white-space: nowrap;
+
+  .fa { width: 1.3em; text-align: center; }
+}
