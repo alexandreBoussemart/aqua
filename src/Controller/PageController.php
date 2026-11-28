@@ -12,6 +12,9 @@ use App\Service\Charts;
 use App\Service\Urgency;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Asset\Packages;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -80,6 +83,28 @@ final class PageController extends AbstractController
     public function urgency(Urgency $urgency): Response
     {
         return $this->json($urgency->status());
+    }
+
+    /** Web app installable (iPhone : Safari › Partager › Sur l'écran d'accueil). Public : Safari le lit sans la session. */
+    #[Route('/manifest.webmanifest', name: 'web_manifest', methods: ['GET'])]
+    public function manifest(Request $request, Packages $assets): Response
+    {
+        $base = $request->getBasePath() . '/';
+        $icon = fn(string $file, string $size, string $purpose = 'any') => ['src' => $assets->getUrl('build/img/app/' . $file), 'sizes' => $size, 'type' => 'image/png', 'purpose' => $purpose];
+
+        return new JsonResponse([
+            'name' => 'Reef Pi · Aquarium',
+            'short_name' => 'Reef Pi',
+            'description' => "Supervision et pilotage de l'aquarium récifal",
+            'lang' => 'fr',
+            'start_url' => $this->generateUrl('dashboard'),
+            'scope' => $base,
+            'display' => 'standalone',
+            'orientation' => 'portrait-primary',
+            'background_color' => '#031D33',
+            'theme_color' => '#0B5C80',
+            'icons' => [$icon('icon-192.png', '192x192'), $icon('icon-512.png', '512x512'), $icon('icon-maskable-512.png', '512x512', 'maskable')],
+        ], Response::HTTP_OK, ['Content-Type' => 'application/manifest+json']);
     }
 
     #[Route('/schema', name: 'schema', methods: ['GET'])]

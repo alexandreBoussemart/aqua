@@ -35,6 +35,8 @@ security:
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         # Home Assistant : lecture seule, protégée par le jeton secret (ApiController)
         - { path: ^/api/etat$, roles: PUBLIC_ACCESS }
+        # web app (iPhone) : le manifeste est lu sans la session
+        - { path: ^/manifest\.webmanifest$, roles: PUBLIC_ACCESS }
         - { path: ^/, roles: ROLE_ADMIN }
 
 when@test:

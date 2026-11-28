@@ -1,5 +1,6 @@
 """Test bout en bout de l'appli Symfony : login, pages, formulaires (avec CSRF), AJAX, sécurité."""
 import http.cookiejar
+import json
 import re
 import sys
 import urllib.parse
@@ -139,6 +140,14 @@ st, body, _ = fetch("/api/etat?token=mauvais")
 check("API Home Assistant : jeton invalide refusé", st == 401, f"{st}")
 st, body, _ = fetch("/api/etat", headers={"Authorization": "Bearer " + (ha.group(1) if ha else "")})
 check("API Home Assistant : état et phrase", st == 200 and '"speech"' in body, body[:160])
+
+# web app (iPhone) : manifeste lisible et icône servie
+st, body, _ = fetch("/manifest.webmanifest")
+manifest = json.loads(body) if st == 200 else {}
+check("web app : manifeste", manifest.get("display") == "standalone" and "start_url" in manifest, body[:100])
+icon = next((i["src"] for i in manifest.get("icons", []) if i.get("sizes") == "192x192"), "")
+st, _, _ = fetch(urllib.parse.urljoin(BASE + "/", icon)) if icon else (0, "", {})
+check("web app : icône", st == 200, f"{st} {icon}")
 
 # --- sécurité
 st, body, _ = fetch("/crons/run", {"file": "cache:clear"}, hdr)

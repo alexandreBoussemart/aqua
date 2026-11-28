@@ -1,4 +1,12 @@
 <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon"/>
+{# web app installable : Safari › Partager › Sur l'écran d'accueil #}
+<link rel="manifest" href="{{ path('web_manifest') }}">
+<link rel="apple-touch-icon" href="{{ asset('build/img/app/apple-touch-icon.png') }}">
+<meta name="theme-color" content="#0B5C80">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Reef Pi">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
