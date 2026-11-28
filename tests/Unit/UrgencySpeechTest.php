@@ -43,7 +43,9 @@ final class UrgencySpeechTest extends TestCase
         self::assertSame('Bearer abc123', $config['rest'][0]['headers']['Authorization']);
         self::assertFalse($config['rest'][0]['verify_ssl'], 'certificat local');
         self::assertSame(['speech', 'errors', 'tasks', 'temperature'], $config['rest'][0]['sensor'][0]['json_attributes']);
-        self::assertSame('tts.speak', $config['script']['etat_aquarium']['sequence'][2]['action']);
+        self::assertSame('tts.speak', $config['script aquarium']['etat_aquarium']['sequence'][2]['action']);
+        self::assertSame(['aquarium_injoignable', 'aquarium_de_retour'], array_column($config['automation aquarium'], 'id'), 'surveillance extérieure');
+        self::assertSame('unavailable', $config['automation aquarium'][0]['triggers'][0]['to']);
         self::assertArrayNotHasKey('verify_ssl', Yaml::parse(ConfigurationController::homeAssistantYaml('http://192.168.1.16/aqua/api/etat', 't'))['rest'][0]);
     }
 }

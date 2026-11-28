@@ -1,5 +1,5 @@
-# Tests à chaque push / pull request : PHPUnit, PHPStan, lints Symfony, tests du service GPIO (Python).
-# Aucune base de données ni matériel nécessaires (SQLite en mémoire, faux RPi.GPIO).
+# Tests à chaque push / pull request : PHPUnit, PHPStan, lints Symfony, tests du service GPIO (Python),
+# et test de bout en bout de l'appli complète dans Docker (base de test docker/ci/initdb, faux GPIO, Mailpit).
 name: CI
 
 on:
@@ -42,3 +42,22 @@ jobs:
         run: python -m unittest discover -s tests/Python -v
         env:
           FAKE_GPIO_LOG: /dev/null
+
+  e2e:
+    name: Test de bout en bout (Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Démarrer l'appli (base de test, faux GPIO, Mailpit)
+        run: |
+          docker compose -f docker-compose.ci.yml up -d --wait db
+          docker compose -f docker-compose.ci.yml run --rm --no-deps web composer install --no-interaction --no-progress --prefer-dist
+          docker compose -f docker-compose.ci.yml up -d --build
+          docker compose -f docker-compose.ci.yml exec -T web php bin/console app:db:migrate
+          docker compose -f docker-compose.ci.yml exec -T web php bin/console app:status:sync
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:8090/aqua/login && break; sleep 2; done
+      - name: Test de bout en bout
+        run: python3 tests/E2E/smoke.py http://localhost:8090/aqua
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: docker compose -f docker-compose.ci.yml logs --tail=200

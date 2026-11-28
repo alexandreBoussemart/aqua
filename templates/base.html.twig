@@ -5,12 +5,9 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Reef Pi - {% block title %}Dashboard{% endblock %}</title>
+    {# jeton CSRF ajouté par Aqua.post() (public/build/js/app.js) à tous les appels AJAX #}
+    <meta name="csrf-token" content="{{ csrf_token('app') }}">
     {{ include('_partials/head_assets.html.twig') }}
-    <script src="{{ asset('build/js/custom.min.js') }}"></script>
-    <script>
-        // jeton CSRF envoyé automatiquement avec tous les appels AJAX
-        $.ajaxSetup({headers: {'X-CSRF-TOKEN': '{{ csrf_token('app') }}'}});
-    </script>
 </head>
 <body class="nav-md">
 <script>
@@ -39,15 +36,8 @@
     </div>
 </div>
 <div class="footer">
-    v4.0.0 - Copyright © 2027
+    v4.1.0 - Copyright © 2027
 </div>
-<script>
-    $('#menu_toggle').on('click', function () {
-        setTimeout(function () {
-            try { localStorage.setItem('aqua-nav', $('body').hasClass('nav-sm') ? 'sm' : 'md'); } catch (e) {}
-        }, 0);
-    });
-</script>
 {% block javascripts %}{% endblock %}
 </body>
 </html>

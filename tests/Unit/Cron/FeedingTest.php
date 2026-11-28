@@ -70,6 +70,32 @@ final class FeedingTest extends CronTestCase
         self::assertEqualsWithDelta(3.0, array_sum($this->slept), 0.01);
     }
 
+    public function testFeedingPausesCirculationThenResumes(): void
+    {
+        $this->gpio->relays['brassage_3'] = false; // déjà éteinte à la main : ne sera pas rallumée
+        $this->feeding->feed(1);
+        self::assertSame([false, false, false], [$this->gpio->relays['brassage_1'], $this->gpio->relays['brassage_2'], $this->gpio->relays['brassage_3']]);
+        self::assertNotContains('ecumeur:off', $this->gpio->commands, 'écumeur non concerné');
+        $pause = $this->repo->pause();
+        self::assertSame(['brassage_1', 'brassage_2'], $pause['relays']);
+        $until = new \DateTimeImmutable((string)$pause['until']);
+        self::assertEqualsWithDelta(180, $until->getTimestamp() - time(), 5, '3 minutes par défaut');
+
+        self::assertFalse($this->feeding->resumeCirculation($until->modify('-1 second')), 'pas encore');
+        self::assertTrue($this->feeding->resumeCirculation($until));
+        self::assertSame([true, true, false], [$this->gpio->relays['brassage_1'], $this->gpio->relays['brassage_2'], $this->gpio->relays['brassage_3']]);
+        self::assertNull($this->repo->pause()['until']);
+    }
+
+    public function testNoPauseForTestOrWhenDisabled(): void
+    {
+        $this->feeding->feed(1, 'test');
+        self::assertTrue($this->gpio->relays['brassage_1'], 'tester une portion : brassage non coupé');
+        $this->repo->setPauseMinutes(0);
+        $this->feeding->feed(1);
+        self::assertTrue($this->gpio->relays['brassage_1'], 'mode nourrissage désactivé (0 min)');
+    }
+
     public function testGpioFailureIsRecorded(): void
     {
         $this->gpio->down = true;
@@ -79,5 +105,12 @@ final class FeedingTest extends CronTestCase
         } catch (\App\Gpio\GpioException) {
         }
         self::assertSame(['erreur', 'a_venir'], array_column($this->feeding->today($this->at('08:01')), 'status'));
+    }
+
+    public function testCronErrorClearedByNextSuccessfulPass(): void
+    {
+        $this->tools->states->set('nourrissage', 'state_4', true, 'Cron nourrissage - ERREUR - colonne manquante');
+        $this->command->tick($this->at('12:00')); // aucun repas dû
+        self::assertSame('state_2', $this->state('nourrissage')['value'], 'erreur passagère levée sans attendre le prochain repas');
     }
 }

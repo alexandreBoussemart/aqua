@@ -384,6 +384,7 @@
                             <li><strong>Exposer le script à Google</strong> : Paramètres › Assistants vocaux › Exposer › ajouter « État aquarium » (Google Assistant via Home Assistant Cloud). Il apparaît dans Google Home comme une scène.</li>
                             <li><strong>Google Home</strong> : Automatisations › + › Personnel › Démarreur « Lorsque je dis à Google Assistant » : <em>état aquarium</em> › Action « Régler les appareils de la maison » › Scènes › « État aquarium ».</li>
                             <li>Dire « <strong>Ok Google, état aquarium</strong> ».</li>
+                            <li><strong>Surveillance extérieure</strong> (incluse dans la configuration) : si le Pi de l'aquarium ne répond plus pendant 5 minutes, Home Assistant envoie une notification (<code>notify.notify</code> : remplacer par ton iPhone, ex. <code>notify.mobile_app_iphone</code>), puis une autre quand il répond de nouveau.</li>
                         </ol>
                         <div class="form-group">
                             <label for="ha-url">Adresse lue par Home Assistant</label>
@@ -414,97 +415,79 @@
 
 {% block javascripts %}
     <script>
-        // onglet ouvert d'après l'URL (#reglages…) et mémorisé dans l'URL
-        $(function () {
-            function showTabFromHash() {
-                var link = $('.config-tabs a[href="' + location.hash + '"]');
-                if (location.hash && link.length) {
-                    link.tab('show');
-                }
+        // onglets mémorisés dans l'URL et interrupteurs enregistrés à la bascule : public/build/js/app.js
+        (function () {
+            function on(type, selector, handler) {
+                document.addEventListener(type, function (e) {
+                    var el = e.target.closest && e.target.closest(selector);
+                    if (el) { handler(e, el); }
+                });
             }
-            showTabFromHash();
-            $(window).on('hashchange', showTabFromHash);
-            $('.config-tabs a').on('shown.bs.tab', function (e) {
-                history.replaceState(null, '', $(e.target).attr('href'));
-            });
-        });
-
-        // interrupteurs : enregistrés dès qu'on les bascule, section par section
-        $(document).on('change', '.status-form .js-switch', function () {
-            var form = $(this).closest('form');
-            showLoader();
-            $.post(form.attr('action'), form.serialize()).fail(function (xhr) {
-                alert('Enregistrement impossible : ' + (xhr.responseText || xhr.status));
-            }).always(hideLoader);
-        });
-
-        // mail de test avec les valeurs du formulaire (même non enregistrées)
-        $('#mail-test').on('click', function () {
-            var $btn = $(this), $result = $('#mail-test-result'), form = document.getElementById('form-mail');
-            if (!form.reportValidity()) {
-                return;
+            function spin(btn, busy) {
+                var icon = btn.querySelector('.fa');
+                btn.disabled = busy;
+                icon.classList.toggle('fa-paper-plane', !busy);
+                icon.classList.toggle('fa-spinner', busy);
+                icon.classList.toggle('fa-spin', busy);
             }
-            $btn.prop('disabled', true).find('.fa').removeClass('fa-paper-plane').addClass('fa-spinner fa-spin');
-            $result.removeClass('is-ok is-error').text('Envoi en cours…');
-            $.post($btn.data('url'), $(form).serialize()).done(function (data) {
-                $result.addClass('is-ok').text(data.message);
-            }).fail(function (xhr) {
-                $result.addClass('is-error').text((xhr.responseJSON && xhr.responseJSON.message) || 'Erreur ' + xhr.status);
-            }).always(function () {
-                $btn.prop('disabled', false).find('.fa').removeClass('fa-spinner fa-spin').addClass('fa-paper-plane');
-            });
-        });
-
-        // notification iPhone de test (valeurs du formulaire, même non enregistrées)
-        $('#push-test').on('click', function () {
-            var $btn = $(this), $result = $('#push-test-result'), form = document.getElementById('form-push');
-            if (!form.reportValidity()) {
-                return;
+            // mail / notification iPhone de test, avec les valeurs du formulaire (même non enregistrées)
+            function testButton(btnId, resultId, formId) {
+                on('click', '#' + btnId, function (e, btn) {
+                    var result = document.getElementById(resultId), form = document.getElementById(formId);
+                    if (!form.reportValidity()) {
+                        return;
+                    }
+                    spin(btn, true);
+                    result.classList.remove('is-ok', 'is-error');
+                    result.textContent = 'Envoi en cours…';
+                    Aqua.post(btn.getAttribute('data-url'), form).then(function (res) {
+                        result.classList.add(res.ok ? 'is-ok' : 'is-error');
+                        result.textContent = Aqua.message(res);
+                    }, function () {
+                        result.classList.add('is-error');
+                        result.textContent = 'Impossible de joindre le serveur.';
+                    }).then(function () { spin(btn, false); });
+                });
             }
-            $btn.prop('disabled', true).find('.fa').removeClass('fa-paper-plane').addClass('fa-spinner fa-spin');
-            $result.removeClass('is-ok is-error').text('Envoi en cours…');
-            $.post($btn.data('url'), $(form).serialize()).done(function (data) {
-                $result.addClass('is-ok').text(data.message);
-            }).fail(function (xhr) {
-                $result.addClass('is-error').text((xhr.responseJSON && xhr.responseJSON.message) || 'Erreur ' + xhr.status);
-            }).always(function () {
-                $btn.prop('disabled', false).find('.fa').removeClass('fa-spinner fa-spin').addClass('fa-paper-plane');
-            });
-        });
-        // configuration Home Assistant : copie dans le presse-papiers
-        $('#ha-copy').on('click', function () {
-            var btn = this, text = document.getElementById('ha-yaml').textContent;
-            (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
-                btn.innerHTML = '<i class="fa fa-check"></i> Copié';
-            }, function () {
-                var range = document.createRange();
-                range.selectNodeContents(document.getElementById('ha-yaml'));
-                window.getSelection().removeAllRanges();
-                window.getSelection().addRange(range);
-            });
-        });
-        // le sujet affiché dans les étapes suit le champ
-        $('#push_topic').on('input', function () {
-            $('.push-topic-copy').text(this.value);
-        });
-        // couleur du sélecteur de criticité selon le niveau choisi
-        $(document).on('change', '.level-select', function () {
-            this.className = this.className.replace(/\bis-\w+/, 'is-' + this.value);
-        });
+            testButton('mail-test', 'mail-test-result', 'form-mail');
+            testButton('push-test', 'push-test-result', 'form-push');
 
-        // relecture d'une sonde : la valeur est mise à jour dans la carte
-        $(document).on('click', '[data-sensor-refresh]', function () {
-            var $btn = $(this), $value = $('[data-sensor-value="' + $btn.data('sensor') + '"]');
-            $btn.prop('disabled', true).find('.fa').addClass('fa-spin');
-            $value.addClass('is-loading');
-            $.post($btn.data('sensor-refresh')).done(function (result) {
-                $value.text(result);
-            }).fail(function () {
-                $value.text('Lecture impossible');
-            }).always(function () {
-                $btn.prop('disabled', false).find('.fa').removeClass('fa-spin');
-                $value.removeClass('is-loading');
+            // configuration Home Assistant : copie dans le presse-papiers
+            on('click', '#ha-copy', function (e, btn) {
+                var pre = document.getElementById('ha-yaml');
+                (navigator.clipboard ? navigator.clipboard.writeText(pre.textContent) : Promise.reject()).then(function () {
+                    btn.innerHTML = '<i class="fa fa-check"></i> Copié';
+                }, function () {
+                    var range = document.createRange();
+                    range.selectNodeContents(pre);
+                    window.getSelection().removeAllRanges();
+                    window.getSelection().addRange(range);
+                });
             });
-        });
+            // le sujet affiché dans les étapes suit le champ
+            on('input', '#push_topic', function (e, input) {
+                document.querySelectorAll('.push-topic-copy').forEach(function (el) { el.textContent = input.value; });
+            });
+            // couleur du sélecteur de criticité selon le niveau choisi
+            on('change', '.level-select', function (e, select) {
+                select.className = select.className.replace(/\bis-\w+/, 'is-' + select.value);
+            });
+            // relecture d'une sonde : la valeur est mise à jour dans la carte
+            on('click', '[data-sensor-refresh]', function (e, btn) {
+                var value = document.querySelector('[data-sensor-value="' + btn.getAttribute('data-sensor') + '"]');
+                btn.disabled = true;
+                btn.querySelector('.fa').classList.add('fa-spin');
+                value.classList.add('is-loading');
+                Aqua.post(btn.getAttribute('data-sensor-refresh')).then(function (res) {
+                    value.textContent = res.ok ? res.data : 'Lecture impossible';
+                }, function () {
+                    value.textContent = 'Lecture impossible';
+                }).then(function () {
+                    btn.disabled = false;
+                    btn.querySelector('.fa').classList.remove('fa-spin');
+                    value.classList.remove('is-loading');
+                });
+            });
+        })();
     </script>
 {% endblock %}

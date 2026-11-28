@@ -54,21 +54,26 @@ final class DashboardController extends AbstractController
         Charts $charts,
         Relay $relay,
         Feeding $feeding,
+        \App\Repository\FeedingRepository $feedingRepository,
     ): Response {
         $equipments = [];
         foreach ($states->findByPaths([E::OSMOLATEUR, E::ECUMEUR, E::TEMPERATURE, E::CUVE_OSMOSE, E::FILTRE_ROULEAU, E::FUITE, E::DOSAGE, E::NOURRISSAGE]) as $state) {
             // arrêt volontaire (interrupteur d'activation coupé) : état exclu des alertes, affiché « arrêté » et non en erreur
             $stopped = $state['error'] && $state['exclude_check'] && isset(self::STOP_SWITCHES[$state['path']]);
-            // pause minutée (bouton Pause écumeur / osmolateur ou changement d'eau) : affichée en orange
-            $paused = $state['value'] === 'state_97';
-            $until = $paused && isset(E::PAUSABLE[$state['path']]) ? $timers->get($state['path']) : null;
+            // pause minutée (bouton Pause écumeur / osmolateur ou changement d'eau) : affichée en orange tant qu'elle court ;
+            // pause levée ou échue mais état pas encore relu par le cron (≤ 1 min) : « REPRISE », plus en orange
+            $until = $state['value'] === 'state_97' && isset(E::PAUSABLE[$state['path']]) ? $timers->get($state['path']) : null;
+            $paused = $state['value'] === 'state_97' && ($until !== null || !isset(E::PAUSABLE[$state['path']]));
+            $resuming = $state['value'] === 'state_97' && !$paused;
             $equipments[] = $state + [
                 'icon' => self::ICONS[$state['path']] ?? 'fa-power-off',
                 'stopped' => $stopped,
                 'paused' => $paused,
+                'resuming' => $resuming,
                 'detail' => match (true) {
                     $stopped => self::STOP_SWITCHES[$state['path']],
-                    $paused => $until ? "jusqu'à " . $until->format('H:i') : 'pause terminée',
+                    $paused => $until ? "jusqu'à " . $until->format('H:i') : '',
+                    $resuming => 'pause terminée, relecture du capteur',
                     $state['path'] === E::TEMPERATURE && !$state['error'] => $alerts->lastValue(MeasureRepository::WATER_TEMPERATURE, ' °C'),
                     default => self::lastPart($state['message']),
                 },
@@ -99,6 +104,7 @@ final class DashboardController extends AbstractController
             'feeding_today' => $feeding->today(new \DateTimeImmutable()),
             'feeding_skipped' => $feeding->isSkippedOn(new \DateTimeImmutable()),
             'feeding_auto' => $status->isEnabled(E::NOURRISSAGE),
+            'feeding_pause' => $feedingRepository->pause(),
             'quick_statuses' => $status->findByNames(['on_off_osmolateur', 'on_off_ecumeur']),
             'timers' => $timersByType,
             'progress' => $reminders->progress(),

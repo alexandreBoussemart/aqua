@@ -51,7 +51,7 @@
                                             —
                                         {% endif %}
                                     </td>
-                                    <td><button data-file="{{ task.name }}" class="btn btn-default btn-run" type="button"><i class="fa fa-play"></i> Run</button></td>
+                                    <td><button data-file="{{ task.name }}" data-url="{{ path('crons_run') }}" class="btn btn-default btn-run" type="button"><i class="fa fa-play"></i> Run</button></td>
                                 </tr>
                             {% endfor %}
                             </tbody>
@@ -62,8 +62,4 @@
             </div>
         </div>
     </div>
-{% endblock %}
-
-{% block javascripts %}
-    <script>var URL_RUN_CRON = '{{ path('crons_run') }}';</script>
 {% endblock %}
