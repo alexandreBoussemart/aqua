@@ -61,8 +61,8 @@ final class PageController extends AbstractController
         ksort($connections);
 
         return $this->render('cablage/index.html.twig', [
-            'sockets' => $sockets = GpioWiring::sockets($config['relays']),
-            'strips' => array_chunk($sockets, GpioWiring::SOCKETS_PER_STRIP),
+            'sockets' => GpioWiring::sockets($config['relays']),
+            'strips' => GpioWiring::strips($config['relays']),
             'rows' => GpioWiring::rows(),
             'connections' => $connections,
             'type_labels' => GpioWiring::TYPE_LABELS,

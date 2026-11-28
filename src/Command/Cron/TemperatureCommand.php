@@ -10,10 +10,15 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-#[AsCommand('app:cron:temperature', "Température de l'eau : contrôle des seuils et historique (toutes les 5 min)")]
+#[AsCommand('app:cron:temperature', "Température de l'eau : contrôle des seuils, historique et coupure du chauffage si trop chaud (toutes les 5 min)")]
 final class TemperatureCommand extends Command
 {
-    public function __construct(private readonly CronTools $t, private readonly SensorReader $sensors, private readonly MeasureRepository $measures)
+    public function __construct(
+        private readonly CronTools $t,
+        private readonly SensorReader $sensors,
+        private readonly MeasureRepository $measures,
+        private readonly HeaterSafety $heater,
+    )
     {
         parent::__construct();
     }
@@ -57,6 +62,7 @@ final class TemperatureCommand extends Command
             if ($minute % 15 === 0 || $changed) {
                 $this->measures->add(MeasureRepository::WATER_TEMPERATURE, $temperature);
             }
+            $this->heater->apply($temperature); // coupure du chauffage au-dessus de la température max.
             $this->t->activity->touch(E::CONTROLE_TEMPERATURE);
         } catch (\Throwable $e) {
             $this->t->logs->log($e->getMessage());

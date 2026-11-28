@@ -11,6 +11,7 @@ final class Equipment
     public const ECUMEUR = 'ecumeur';
     public const BAILLING = 'bailling';
     public const CUVE_OSMOSE = 'cuve_osmose';
+    public const CHAUFFAGE = 'chauffage';
     public const TEMPERATURE = 'temperature';
     public const TEMPERATURE_AIR = 'temperature_air';
     public const TEMPERATURE_RPI = 'temperature_rpi';
@@ -32,6 +33,9 @@ final class Equipment
 
     public const DISABLE_ALL_CRON = 'disable_all_cron';
 
+    /** LED d'urgence (config/gpio.json, section leds) et son interrupteur */
+    public const LED_URGENCE = 'led_urgence';
+
     /** équipements pouvant être mis en pause (timer) => libellé */
     public const PAUSABLE = [
         self::ECUMEUR => "L'écumeur",
@@ -39,26 +43,29 @@ final class Equipment
     ];
 
     /**
-     * Relais / prises (noms de config/gpio.json, dans l'ordre des prises) :
-     * label, icon (Font Awesome 4), auto = cron qui pilote la prise (un changement manuel peut être annulé au tour suivant),
-     * locked = non pilotable depuis l'interface.
+     * Relais / prises des rallonges 1 et 2 (noms de config/gpio.json, dans l'ordre des prises) :
+     * label, icon (Font Awesome 4), auto = ce qui pilote la prise automatiquement (un changement manuel peut être annulé).
      */
     public const RELAYS = [
         'brassage_1' => ['label' => 'Pompe de brassage 1', 'icon' => 'fa-refresh'],
         'brassage_2' => ['label' => 'Pompe de brassage 2', 'icon' => 'fa-refresh'],
         'brassage_3' => ['label' => 'Pompe de brassage 3', 'icon' => 'fa-refresh'],
         'pompe_osmolateur' => ['label' => 'Pompe osmolateur', 'icon' => 'fa-tint', 'auto' => 'cron osmolateur'],
-        'pompe_remontee' => ['label' => 'Pompe de remontée', 'icon' => 'fa-arrow-circle-up'],
+        'chauffage' => ['label' => 'Chauffage', 'icon' => 'fa-fire', 'auto' => 'coupé si l\'eau dépasse la température max.'],
         'pompe_refuge' => ['label' => 'Pompe du refuge', 'icon' => 'fa-recycle'],
         'ecumeur' => ['label' => 'Écumeur', 'icon' => 'fa-filter', 'auto' => 'cron écumeur'],
         'refuge_eclairage' => ['label' => 'Éclairage refuge', 'icon' => 'fa-leaf', 'auto' => 'plage horaire du refuge'],
+        'prise_9' => ['label' => 'Prise 9', 'icon' => 'fa-plug'],
+        'prise_10' => ['label' => 'Prise 10', 'icon' => 'fa-plug'],
+    ];
+
+    /** Rallonge 3 : prises toujours alimentées, sans relais (prises 11 à 15). null = prise libre. */
+    public const DIRECT_SOCKETS = [
+        'pompe_remontee' => ['label' => 'Pompe de remontée', 'icon' => 'fa-arrow-circle-up'],
         'eclairage_aquarium' => ['label' => 'Éclairage aquarium', 'icon' => 'fa-sun-o'],
         'eclairage_decante' => ['label' => 'Éclairage décante', 'icon' => 'fa-lightbulb-o'],
-        'chauffage' => ['label' => 'Chauffage', 'icon' => 'fa-fire'],
-        'alimentation_raspberry' => ['label' => 'Alimentation Raspberry', 'icon' => 'fa-power-off', 'locked' => true],
-        'prise_13' => ['label' => 'Prise 13', 'icon' => 'fa-plug'],
-        'prise_14' => ['label' => 'Prise 14', 'icon' => 'fa-plug'],
-        'prise_15' => ['label' => 'Prise 15', 'icon' => 'fa-plug'],
+        'alimentation_raspberry' => ['label' => 'Alimentation Raspberry', 'icon' => 'fa-power-off'],
+        'libre_15' => null,
     ];
 
     public static function relayLabel(string $relay): string

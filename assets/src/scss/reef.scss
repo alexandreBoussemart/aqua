@@ -1083,6 +1083,11 @@ body.login .reef-decor .shrimp { bottom: 18px; }
 // libellé court : uniquement en mode réduit
 .menu-short { display: none; }
 
+// --- Configuration : sous-onglets et sections ------------------------------------------------------
+.config-section .x_title h2 .fa { color: $lagoon; margin-right: 4px; }
+.config-linked-statuses { padding-bottom: 6px; margin-bottom: 10px; border-bottom: 1px dashed rgba($lagoon, 0.25); }
+.config-section-actions { display: flex; justify-content: flex-end; padding-top: 6px; border-top: 1px dashed rgba($lagoon, 0.25); margin-top: 6px; .btn { margin: 0; } }
+
 // --- Page Capteurs ---------------------------------------------------------------------------------
 .sensors-table td { vertical-align: middle !important; }
 .sensors-table select { min-width: 260px; }
@@ -1265,7 +1270,9 @@ body.login .reef-decor .shrimp { bottom: 18px; }
   color: #fff;
   &.is-nc { background: $seaweed; }
   &.is-no { background: $anemone; }
+  &.is-direct { background: $ocean; }
 }
+.strip-body.is-direct { background: linear-gradient(180deg, #FFFFFF 0%, #F6F1E7 100%); border-style: dashed; }
 
 .strip-gpio { font-size: 11px; color: $muted; white-space: nowrap; }
 
@@ -1297,6 +1304,7 @@ $gpio-colors: (
   "onewire": $violet,
   "sensor": $lagoon,
   "relay": $coral,
+  "led": #E8590C,
   "gpio": #ADB5BD,
 );
 

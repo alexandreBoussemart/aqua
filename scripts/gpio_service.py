@@ -10,6 +10,7 @@ Protocole : TCP, une requête JSON par ligne, une réponse JSON par ligne.
   {"op": "read", "inputs": ["osmolateur_niveau_ok"]} -> {"ok": true, "values": {"osmolateur_niveau_ok": 1}}
   {"op": "set", "relay": "pompe_osmolateur", "on": true} -> {"ok": true, "on": true}
   {"op": "status"}                                 -> {"ok": true, "relays": {"ecumeur": false, ...}}
+  (les LED de config/gpio.json, section « leds », se pilotent et apparaissent comme des relais)
   erreur                                           -> {"ok": false, "error": "..."}
 
 États : « on » = prise alimentée. Selon la borne câblée (config/gpio.json, contact) :
@@ -48,6 +49,9 @@ class Board:
     def __init__(self, config, clock=time.monotonic):
         self.inputs = {name: int(pin) for name, pin in config['inputs'].items()}
         self.relays = {name: dict(spec) for name, spec in config['relays'].items()}
+        # LED en direct sur une broche : allumée à l'état haut, éteinte au repos (même mécanique qu'un relais NO)
+        for name, spec in config.get('leds', {}).items():
+            self.relays[name] = {'pin': spec['pin'], 'active_low': spec.get('active_low', False), 'contact': 'NO'}
         self.clock = clock
         self.lock = threading.Lock()
         self.state = {}      # relais -> allumé ?
@@ -219,7 +223,7 @@ def main(argv=None):
     signal.signal(signal.SIGINT, shutdown)
     threading.Thread(target=watchdog, daemon=True).start()
 
-    log.info('service GPIO à l\'écoute sur %s:%s (%d entrées, %d relais, tous au repos)',
+    log.info('service GPIO à l\'écoute sur %s:%s (%d entrées, %d relais et LED, tous au repos)',
              args.host, args.port, len(board.inputs), len(board.relays))
     try:
         server.serve_forever()

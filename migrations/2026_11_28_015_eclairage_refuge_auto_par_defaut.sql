@@ -1,0 +1,3 @@
+-- Éclairage du refuge : l'allumage automatique (plage horaire) est activé par défaut ; désactivé, le refuge reste éteint en permanence.
+UPDATE `core_config_status` SET `value` = 1, `label` = 'Allumage automatique (plage horaire)', `description` = 'Allume l''éclairage du refuge entre l''heure d''allumage et l''heure d''extinction. Désactivé : l''éclairage du refuge reste éteint en permanence.' WHERE `name` = 'refuge_eclairage';
+UPDATE `core_config_status` SET `label` = 'Allumer maintenant', `description` = 'Allume tout de suite l''éclairage du refuge ; hors de la plage horaire (ou si l''allumage automatique est désactivé), le cron le rééteint à la minute suivante.' WHERE `name` = 'force_turn_on_eclairage';

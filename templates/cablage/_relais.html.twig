@@ -3,7 +3,7 @@
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
             <div class="x_title">
-                <h2>Câblage d'un module relais <small>15 modules « 1 Relay Module high/low level trigger » (SRD-05VDC-SL-C, 10 A 250 V~), un par prise</small></h2>
+                <h2>Câblage d'un module relais <small>{{ sockets|length }} modules « 1 Relay Module high/low level trigger » (SRD-05VDC-SL-C, 10 A 250 V~), un par prise</small></h2>
                 <div class="clearfix"></div>
             </div>
             <div class="x_content2">
@@ -100,12 +100,12 @@
 
                 <ol class="relay-steps">
                     <li><strong>Cavalier sur H</strong> sur chaque module : le relais colle quand le GPIO est à 3,3 V. En position L, les 3,3 V du Pi ne suffisent pas à relâcher un module alimenté en 5 V.</li>
-                    <li><strong>Côté commande (borne de droite)</strong> : <code>DC+</code> au + d'une alimentation 5 V séparée (≥ 2 A pour 15 modules, ~75 mA chacun ; pas la broche 5 V du Pi) ;
+                    <li><strong>Côté commande (borne de droite)</strong> : <code>DC+</code> au + d'une alimentation 5 V séparée (≥ 2 A pour {{ sockets|length }} modules, ~75 mA chacun ; pas la broche 5 V du Pi) ;
                         <code>DC−</code> au − de cette alimentation <strong>et</strong> à une masse du Pi (broche 39) ; <code>IN</code> au GPIO de la prise (tableau ci-dessous).
-                        Les 15 modules se câblent en parallèle sur un bornier + 5 V et un bornier masse.</li>
+                        Les {{ sockets|length }} modules se câblent en parallèle sur un bornier + 5 V et un bornier masse.</li>
                     <li><strong>Côté 230 V (borne de gauche)</strong> : la phase L de l'arrivée sur <code>COM</code> ; la borne <code>NC</code> (ou <code>NO</code> selon le tableau) vers la phase de la prise.
                         Le neutre et la terre vont directement à la prise, sans passer par le relais.</li>
-                    <li><strong>Rallonges</strong> : dans une multiprise, les 5 prises sont reliées entre elles. Il faut que la phase de chaque prise soit séparée
+                    <li><strong>Rallonges 1 et 2</strong> : dans une multiprise, les 5 prises sont reliées entre elles. Il faut que la phase de chaque prise soit séparée
                         (une phase par relais), sinon un relais commande toute la rallonge. Neutre et terre peuvent rester communs.</li>
                     <li><strong>Mise en service</strong> : avant de brancher le 230 V, vérifier chaque module à vide avec <code>make pi-gpio</code> / la page Relais (LED et « clic » du relais),
                         puis au multimètre que la prise est bien alimentée au repos pour une borne NC et coupée pour une borne NO.</li>
@@ -124,7 +124,7 @@
                     {% for s in sockets %}
                         <tr>
                             <td><span class="strip-number is-static">{{ s.n }}</span> rallonge {{ ((s.n - 1) // 5) + 1 }}</td>
-                            <td><i class="fa {{ s.icon }}"></i> {{ s.free ? 'Libre' : s.label }}{% if s.locked %} <i class="fa fa-lock" title="Non pilotable depuis l'interface"></i>{% endif %}</td>
+                            <td><i class="fa {{ s.icon }}"></i> {{ s.free ? 'Libre' : s.label }}</td>
                             <td>GPIO {{ s.bcm }} (broche {{ s.pin }})</td>
                             <td><span class="strip-contact is-{{ s.contact|lower }}">{{ s.contact }}</span></td>
                             <td>{{ s.contact == 'NC' ? 'Alimentée' : 'Coupée' }}</td>

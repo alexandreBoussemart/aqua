@@ -1,5 +1,5 @@
 {
-  "_doc": "Brochage GPIO (numérotation BCM) partagé par scripts/gpio_service.py et PHP (App\\Gpio). Toute modification doit aussi être reportée dans src/Domain/GpioWiring.php et src/Domain/Equipment.php (vérifié par tests/Unit/GpioWiringTest.php). Relais : n = numéro du relais / de la prise (IN1..IN15 de la carte), active_low = le module colle le relais quand l'entrée est à LOW (false : modules 1 relais SRD-05VDC-SL-C, cavalier sur H, déclenchement à l'état haut, seul mode fiable avec les 3,3 V du Pi), contact = borne utilisée (NO : prise alimentée quand le relais est collé ; NC : prise alimentée au repos, donc aussi quand le Pi ou le service GPIO est arrêté). Au démarrage et à l'arrêt du service, tous les relais sont mis au repos (bobine non alimentée).",
+  "_doc": "Brochage GPIO (numérotation BCM) partagé par scripts/gpio_service.py et PHP (App\\Gpio). Toute modification doit aussi être reportée dans src/Domain/GpioWiring.php et src/Domain/Equipment.php (vérifié par tests/Unit/GpioWiringTest.php). Relais : n = numéro du relais = numéro de la prise (rallonges 1 et 2 ; la rallonge 3 n'a pas de relais, cf. Equipment::DIRECT_SOCKETS), active_low = le module colle le relais quand l'entrée est à LOW (false : modules 1 relais SRD-05VDC-SL-C, cavalier sur H, déclenchement à l'état haut, seul mode fiable avec les 3,3 V du Pi), contact = borne utilisée (NO : prise alimentée quand le relais est collé ; NC : prise alimentée au repos, donc aussi quand le Pi ou le service GPIO est arrêté). Au démarrage et à l'arrêt du service, tous les relais sont mis au repos (bobine non alimentée). leds = LED branchées directement sur une broche (anode via résistance 330 Ω, cathode à la masse), allumées à l'état haut, éteintes au repos ; pilotées comme un relais (op set).",
   "inputs": {
     "ecumeur_godet": 18,
     "osmolateur_trop_haut": 23,
@@ -14,16 +14,14 @@
     "brassage_2": {"n": 2, "pin": 27, "active_low": false, "contact": "NC"},
     "brassage_3": {"n": 3, "pin": 10, "active_low": false, "contact": "NC"},
     "pompe_osmolateur": {"n": 4, "pin": 26, "active_low": false, "contact": "NO", "watchdog": 15},
-    "pompe_remontee": {"n": 5, "pin": 9, "active_low": false, "contact": "NC"},
+    "chauffage": {"n": 5, "pin": 16, "active_low": false, "contact": "NC"},
     "pompe_refuge": {"n": 6, "pin": 25, "active_low": false, "contact": "NC"},
     "ecumeur": {"n": 7, "pin": 11, "active_low": false, "contact": "NC"},
     "refuge_eclairage": {"n": 8, "pin": 21, "active_low": false, "contact": "NO"},
-    "eclairage_aquarium": {"n": 9, "pin": 12, "active_low": false, "contact": "NC"},
-    "eclairage_decante": {"n": 10, "pin": 19, "active_low": false, "contact": "NC"},
-    "chauffage": {"n": 11, "pin": 16, "active_low": false, "contact": "NC"},
-    "alimentation_raspberry": {"n": 12, "pin": 20, "active_low": false, "contact": "NC"},
-    "prise_13": {"n": 13, "pin": 5, "active_low": false, "contact": "NC"},
-    "prise_14": {"n": 14, "pin": 6, "active_low": false, "contact": "NC"},
-    "prise_15": {"n": 15, "pin": 7, "active_low": false, "contact": "NC"}
+    "prise_9": {"n": 9, "pin": 5, "active_low": false, "contact": "NC"},
+    "prise_10": {"n": 10, "pin": 6, "active_low": false, "contact": "NC"}
+  },
+  "leds": {
+    "led_urgence": {"pin": 12}
   }
 }

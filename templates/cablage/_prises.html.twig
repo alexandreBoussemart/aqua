@@ -1,9 +1,9 @@
-{# Onglet « Câblage prises » : 3 rallonges de 5 prises posées à l'horizontale (strips = GpioWiring::sockets() par 5). #}
+{# Onglet « Câblage prises » : 3 rallonges de 5 prises posées à l'horizontale (strips = GpioWiring::strips()). #}
 <div class="row">
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
             <div class="x_title">
-                <h2>Câblage prises <small>3 rallonges de 5 prises, posées à l'horizontale · prise n° = relais n° (IN1 à IN15 de la carte relais)</small></h2>
+                <h2>Câblage prises <small>3 rallonges de 5 prises, posées à l'horizontale · rallonges 1 et 2 sur relais (prise n° = relais n°), rallonge 3 sans relais</small></h2>
                 <div class="clearfix"></div>
             </div>
             <div class="x_content2">
@@ -11,7 +11,7 @@
                     <li><span class="strip-contact is-nc">NC</span> Alimentée au repos : reste allumée si le Pi est éteint ou planté</li>
                     <li><span class="strip-contact is-no">NO</span> Coupée au repos : éteinte si le Pi est éteint ou planté</li>
                     <li><span class="socket-auto">auto</span> Pilotée par un cron</li>
-                    <li><i class="fa fa-lock"></i> Non pilotable depuis l'interface</li>
+                    <li><span class="strip-contact is-direct">Direct</span> Sans relais : toujours alimentée</li>
                 </ul>
 
                 <div class="strips-scroll">
@@ -19,9 +19,9 @@
                         <div class="strip">
                             <div class="strip-title">
                                 <strong>Rallonge {{ loop.index }}</strong>
-                                <span>prises {{ strip|first.n }} à {{ strip|last.n }} · relais IN{{ strip|first.n }} à IN{{ strip|last.n }}</span>
+                                <span>prises {{ strip|first.n }} à {{ strip|last.n }} · {{ strip|first.relay ? 'relais ' ~ (strip|first.n) ~ ' à ' ~ (strip|last.n) : 'sans relais, branchée directement au secteur' }}</span>
                             </div>
-                            <div class="strip-body">
+                            <div class="strip-body{{ strip|first.relay ? '' : ' is-direct' }}">
                                 <span class="strip-cord" aria-hidden="true"></span>
                                 {% for s in strip %}
                                     <div class="strip-socket{{ s.free ? ' is-free' }}">
@@ -33,13 +33,17 @@
                                         <span class="strip-label">
                                             <i class="fa {{ s.icon }}" aria-hidden="true"></i>
                                             {{ s.free ? 'Libre' : s.label }}
-                                            {% if s.locked %}<i class="fa fa-lock" title="Non pilotable depuis l'interface"></i>{% endif %}
                                         </span>
-                                        <span class="strip-badges">
-                                            <span class="strip-contact is-{{ s.contact|lower }}" title="{{ s.contact == 'NC' ? 'Borne NC : alimentée au repos' : 'Borne NO : coupée au repos' }}">{{ s.contact }}</span>
-                                            {% if s.auto %}<span class="socket-auto" title="Pilotée automatiquement ({{ s.auto }})">auto</span>{% endif %}
-                                        </span>
-                                        <span class="strip-gpio">IN{{ s.n }} · GPIO {{ s.bcm }} · broche {{ s.pin }}</span>
+                                        {% if s.relay %}
+                                            <span class="strip-badges">
+                                                <span class="strip-contact is-{{ s.contact|lower }}" title="{{ s.contact == 'NC' ? 'Borne NC : alimentée au repos' : 'Borne NO : coupée au repos' }}">{{ s.contact }}</span>
+                                                {% if s.auto %}<span class="socket-auto" title="Pilotée automatiquement ({{ s.auto }})">auto</span>{% endif %}
+                                            </span>
+                                            <span class="strip-gpio">Relais {{ s.n }} · GPIO {{ s.bcm }} · broche {{ s.pin }}</span>
+                                        {% else %}
+                                            <span class="strip-badges"><span class="strip-contact is-direct" title="Sans relais : toujours alimentée">Direct</span></span>
+                                            <span class="strip-gpio">Toujours alimentée</span>
+                                        {% endif %}
                                     </div>
                                 {% endfor %}
                             </div>
@@ -49,8 +53,9 @@
 
                 <p class="info">
                     <i class="fa fa-info-circle"></i>
-                    Chaque prise passe par son relais : la <strong>phase</strong> du secteur arrive sur la borne <strong>COM</strong> du relais et repart vers la prise
+                    Rallonges 1 et 2 : chaque prise passe par son relais ; la <strong>phase</strong> du secteur arrive sur la borne <strong>COM</strong> du relais et repart vers la prise
                     par la borne <strong>NC</strong> ou <strong>NO</strong> indiquée ; le neutre et la terre vont directement aux prises.
+                    Rallonge 3 : multiprise ordinaire, sans relais (ses prises ne peuvent pas être coupées depuis l'appli).
                     La borne de chaque prise se règle dans <code>config/gpio.json</code> (<code>contact</code>) et doit correspondre au câblage réel.
                 </p>
                 <p class="info">

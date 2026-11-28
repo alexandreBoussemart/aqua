@@ -21,6 +21,44 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/configuration')]
 final class ConfigurationController extends AbstractController
 {
+    /** Sous-onglets de la page : id => [libellé, icône]. */
+    public const TABS = [
+        'interrupteurs' => ['Interrupteurs', 'fa-toggle-on'],
+        'reglages' => ['Réglages', 'fa-sliders'],
+        'entretien' => ['Entretien', 'fa-wrench'],
+        'notifications' => ['Notifications', 'fa-envelope'],
+    ];
+
+    /**
+     * Réglages (core_config_value) par onglet et par section, avec les interrupteurs liés affichés dans la même section ;
+     * un réglage absent d'ici va dans « Réglages › Autres ».
+     */
+    private const VALUE_SECTIONS = [
+        'reglages' => [
+            ["Température de l'eau", 'fa-sun-o', ['temperature_min', 'temperature_max']],
+            ['Éclairage du refuge', 'fa-leaf', ['eclairage_refuge_debut', 'eclairage_refuge_fin'], ['refuge_eclairage', 'force_turn_on_eclairage']],
+            ['Osmolateur', 'fa-tint', ['temps_coupure_pompe_osmolateur', 'temps_mini_pompe_osmolateur']],
+            ['Durées de pause', 'fa-clock-o', ['timer_ecumeur', 'timer_osmolateur']],
+        ],
+        'entretien' => [
+            ["Rappels d'entretien", 'fa-bell-o', ['check_changement_eau', 'check_analyse_eau', 'check_clean_refuge', 'check_clean_ecumeur', 'check_clean_pompes']],
+        ],
+        'notifications' => [
+            ['Relance des alertes', 'fa-repeat', ['temps_rappel_mail']],
+        ],
+    ];
+
+    /** Interrupteurs pilotés uniquement depuis l'accueil (Actions rapides), absents de la page Configuration. */
+    private const DASHBOARD_ONLY_STATUSES = ['on_off_osmolateur', 'on_off_ecumeur'];
+
+    /** Interrupteurs (core_config_status) : groupe => [onglet, section, icône]. */
+    private const STATUS_SECTIONS = [
+        1 => ['interrupteurs', 'Surveillance des équipements', 'fa-eye'],
+        2 => ['interrupteurs', 'Éclairage', 'fa-lightbulb-o'],
+        6 => ['interrupteurs', 'Actions immédiates', 'fa-bolt'],
+        3 => ['notifications', 'Alertes et contrôle des crons', 'fa-bell'],
+    ];
+
     public function __construct(private readonly Notifier $notifier)
     {
     }
@@ -37,8 +75,9 @@ final class ConfigurationController extends AbstractController
         $oldest = array_filter(array_map(fn(string $t) => $measures->oldestDate($t), MeasureRepository::PURGEABLE));
 
         return $this->render('configuration/index.html.twig', [
-            'config' => $values,
-            'statuses' => $status->all(),
+            'tabs' => self::TABS,
+            'value_sections' => self::valueSections($values, $statuses = $status->all()),
+            'status_sections' => self::statusSections($statuses),
             'oldest_data' => $oldest ? min($oldest) : null,
             'cleanings' => $this->cleanings($measures, $config),
             'water_temperature' => $sensors->display($sensors->waterFile()),
@@ -62,7 +101,7 @@ final class ConfigurationController extends AbstractController
             $this->addFlash('success', 'Réglages des notifications mail enregistrés.');
         }
 
-        return $this->redirectToRoute('configuration', ['_fragment' => 'notifications-mail']);
+        return $this->redirectToRoute('configuration', ['_fragment' => 'notifications']);
     }
 
     /** AJAX : envoie un mail de test avec les valeurs du formulaire (enregistrées ou non). */
@@ -111,6 +150,60 @@ final class ConfigurationController extends AbstractController
             $field('mail_from_name'),
             $field('mail_to_email'),
         );
+    }
+
+    /**
+     * @param list<array<string, mixed>> $values
+     * @param list<array<string, mixed>> $statuses
+     * @return array<string, list<array{title: string, icon: string, items: list<array<string, mixed>>, statuses: list<array<string, mixed>>}>> onglet => sections
+     */
+    public static function valueSections(array $values, array $statuses = []): array
+    {
+        $byName = array_column($values, null, 'name');
+        $statusByName = array_column($statuses, null, 'name');
+        $sections = [];
+        foreach (self::VALUE_SECTIONS as $tab => $tabSections) {
+            foreach ($tabSections as $section) {
+                [$title, $icon, $names] = $section;
+                $items = array_values(array_filter(array_map(fn(string $n) => $byName[$n] ?? null, $names)));
+                $linked = array_values(array_filter(array_map(fn(string $n) => $statusByName[$n] ?? null, $section[3] ?? [])));
+                foreach ($names as $name) {
+                    unset($byName[$name]);
+                }
+                if ($items || $linked) {
+                    $sections[$tab][] = ['title' => $title, 'icon' => $icon, 'items' => $items, 'statuses' => $linked];
+                }
+            }
+        }
+        if ($byName) {
+            $sections['reglages'][] = ['title' => 'Autres', 'icon' => 'fa-cog', 'items' => array_values($byName), 'statuses' => []];
+        }
+
+        return $sections;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $statuses
+     * @return array<string, list<array{title: string, icon: string, items: list<array<string, mixed>>}>> onglet => sections
+     */
+    public static function statusSections(array $statuses): array
+    {
+        // interrupteurs affichés avec leurs réglages (ex. éclairage du refuge) ou seulement sur l'accueil (marche / arrêt)
+        $linked = array_merge(self::DASHBOARD_ONLY_STATUSES, ...array_map(fn(array $s) => $s[3] ?? [], array_merge(...array_values(self::VALUE_SECTIONS))));
+        $statuses = array_values(array_filter($statuses, fn(array $s) => !in_array($s['name'], $linked, true)));
+        $sections = [];
+        foreach (self::STATUS_SECTIONS as $groupe => [$tab, $title, $icon]) {
+            $items = array_values(array_filter($statuses, fn(array $s) => (int)$s['groupe'] === $groupe));
+            if ($items) {
+                $sections[$tab][] = ['title' => $title, 'icon' => $icon, 'items' => $items];
+            }
+        }
+        $others = array_values(array_filter($statuses, fn(array $s) => !isset(self::STATUS_SECTIONS[(int)$s['groupe']])));
+        if ($others) {
+            $sections['interrupteurs'][] = ['title' => 'Autres', 'icon' => 'fa-cog', 'items' => $others];
+        }
+
+        return $sections;
     }
 
     /**
@@ -173,14 +266,16 @@ final class ConfigurationController extends AbstractController
         }
         $this->notify($errors ? 'Les autres configurations ont été sauvegardées.' : 'Les configurations ont été sauvegardées.');
 
-        return $this->redirectToRoute('configuration');
+        return $this->redirectToTab($request);
     }
 
     /** AJAX : interrupteurs de statut (cases cochées = actives). */
     #[Route('/statuts', name: 'configuration_status', methods: ['POST'])]
     public function saveStatus(Request $request, StatusRepository $status, Relay $relay): Response
     {
-        foreach ($status->names() as $name) {
+        // seuls les interrupteurs du formulaire envoyé (un formulaire par onglet) ; sans liste : tous (compatibilité)
+        $names = $request->request->all('names') ?: $status->names();
+        foreach (array_intersect($status->names(), $names) as $name) {
             $status->set($name, $request->request->has($name));
         }
         if ($request->request->has('force_turn_on_eclairage')) {
@@ -195,13 +290,20 @@ final class ConfigurationController extends AbstractController
         return new Response('ok');
     }
 
+    private function redirectToTab(Request $request, string $default = 'reglages'): Response
+    {
+        $tab = (string)$request->request->get('_tab', $default);
+
+        return $this->redirectToRoute('configuration', ['_fragment' => isset(self::TABS[$tab]) ? $tab : $default]);
+    }
+
     #[Route('/purge', name: 'configuration_purge', methods: ['POST'])]
     public function purge(MeasureRepository $measures): Response
     {
         $measures->purgeOlderThan(new \DateTimeImmutable('-30 days'));
         $this->notify('Les données de plus de 30 jours ont été supprimées.');
 
-        return $this->redirectToRoute('configuration');
+        return $this->redirectToRoute('configuration', ['_fragment' => 'entretien']);
     }
 
     #[Route('/nettoyage/{type}', name: 'configuration_clean', requirements: ['type' => 'refuge|ecumeur|pompes'], methods: ['POST'])]
@@ -214,7 +316,7 @@ final class ConfigurationController extends AbstractController
             'pompes' => 'Les pompes ont été marquées comme nettoyées.',
         ][$type]);
 
-        return $this->redirectToRoute('configuration');
+        return $this->redirectToRoute('configuration', ['_fragment' => 'entretien']);
     }
 
     /** AJAX : lecture instantanée d'une sonde. */
