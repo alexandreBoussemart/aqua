@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Command\Cron;
+
+use App\Repository\MeasureRepository;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+
+/**
+ * Purge automatique (chaque nuit, cron_task « 15 3 * * * ») : mesures de température et journaux de plus de RETENTION_DAYS jours,
+ * comme le bouton « Purger » de la page Configuration. Limite la taille de la base et l'usure de la carte SD.
+ */
+#[AsCommand('app:cron:purge', 'Purge automatique des mesures de température et des journaux de plus de 30 jours (chaque nuit)')]
+final class PurgeCommand extends Command
+{
+    public const RETENTION_DAYS = 30;
+
+    public function __construct(private readonly CronTools $t, private readonly MeasureRepository $measures)
+    {
+        parent::__construct();
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        try {
+            if ($this->t->allDisabled()) {
+                return Command::SUCCESS;
+            }
+            $this->measures->purgeOlderThan(new \DateTimeImmutable('-' . self::RETENTION_DAYS . ' days'));
+            $this->t->logs->log(sprintf('Purge automatique : mesures et journaux de plus de %d jours supprimés', self::RETENTION_DAYS));
+        } catch (\Throwable $e) {
+            $this->t->reportError('purge', $e);
+
+            return Command::FAILURE;
+        }
+
+        return Command::SUCCESS;
+    }
+}

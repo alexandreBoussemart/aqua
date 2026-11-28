@@ -103,6 +103,17 @@ final class DosingTest extends CronTestCase
         self::assertSame([], $this->dosing->due($this->at('08:01')), 'déjà versé aujourd\'hui');
     }
 
+    public function testCronErrorClearedButRefusedDoseKept(): void
+    {
+        $command = new DosageCommand($this->tools, $this->dosing, $this->repo);
+        $this->tools->states->set('dosage', 'state_1', true, 'Pompes doseuses - ERREUR - dose refusée');
+        $command->tick($this->at('12:00'));
+        self::assertSame('state_1', $this->state('dosage')['value'], 'une dose refusée reste signalée');
+        $this->tools->states->set('dosage', 'state_3', true, 'Pompes doseuses - ERREUR GPIO');
+        $command->tick($this->at('12:00'));
+        self::assertSame('state_2', $this->state('dosage')['value'], 'erreur GPIO levée au passage suivant');
+    }
+
     public function testScheduleFilters(): void
     {
         $this->dosing->calibrate(1, 10, 10);

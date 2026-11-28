@@ -105,6 +105,11 @@ for page in PAGES:
         st, rbody, h = fetch(urllib.parse.urljoin(BASE + page, f["action"]), dict(f["fields"]))
         check(f"POST {f['action']} (depuis {page})", st in (200, 302) and not errors(rbody), f"{st} {errors(rbody)[:2]}")
 
+# les formulaires Pause / Changement d'eau ont mis l'écumeur et l'osmolateur en pause : on la lève
+for t in ("ecumeur", "osmolateur"):
+    st, rbody, _ = fetch(f"/reprise/{t}", {"_token": app_token})
+    check(f"reprise {t}", st in (200, 302), str(st))
+
 # --- AJAX
 hdr = {"X-CSRF-TOKEN": app_token}
 # interrupteurs renvoyés tels qu'affichés (une liste figée désactiverait ceux ajoutés depuis)

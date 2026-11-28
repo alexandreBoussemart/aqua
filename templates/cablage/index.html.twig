@@ -42,22 +42,3 @@
         </div>
     </div>
 {% endblock %}
-
-{% block javascripts %}
-    <script>
-        // onglet ouvert d'après l'URL (#cablage-prises) et mémorisé dans l'URL
-        $(function () {
-            function showTabFromHash() {
-                var link = $('.cablage-tabs a[href="' + location.hash + '"]');
-                if (location.hash && link.length) {
-                    link.tab('show');
-                }
-            }
-            showTabFromHash();
-            $(window).on('hashchange', showTabFromHash);
-            $('.cablage-tabs a').on('shown.bs.tab', function (e) {
-                history.replaceState(null, '', $(e.target).attr('href'));
-            });
-        });
-    </script>
-{% endblock %}

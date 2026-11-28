@@ -13,7 +13,7 @@ URL     ?= http://localhost:8080/aqua
 
 .PHONY: certs
 .PHONY: help up start down stop restart reset build ps logs logs-web shell console migrate status-sync \
-        cron crons gpio logs-gpio composer cc test test-php test-python stan lint e2e css css-watch db pma mail \
+        cron crons gpio logs-gpio composer cc test test-php test-python stan lint e2e e2e-ci css css-watch db pma mail \
         pi-up pi-down pi-logs pi-migrate pi-shell pi-gpio
 
 help: ## Affiche cette aide
@@ -86,6 +86,16 @@ e2e: ## Test de bout en bout (pages, formulaires, CSRF…) puis suppression des 
 	python3 tests/E2E/smoke.py $(URL) || status=$$?; \
 	for t in $(E2E_TABLES); do docker exec aqua-db mariadb -uroot -proot aqua -e "DELETE FROM $$t WHERE created_at >= '$$since'" 2>/dev/null; done; \
 	echo "Données de test supprimées (créées depuis $$since)."; exit $$status
+
+CI_COMPOSE := docker compose -f docker-compose.ci.yml
+e2e-ci: ## Test de bout en bout dans un environnement neuf, comme la CI GitHub (base de test, port 8090), puis suppression
+	$(CI_COMPOSE) up -d --wait db
+	$(CI_COMPOSE) run --rm --no-deps web composer install --no-interaction --no-progress --prefer-dist
+	$(CI_COMPOSE) up -d --build
+	$(CI_COMPOSE) exec -T web php bin/console app:db:migrate
+	$(CI_COMPOSE) exec -T web php bin/console app:status:sync
+	@for i in $$(seq 1 30); do curl -fsS -o /dev/null http://localhost:8090/aqua/login && break; sleep 2; done
+	@status=0; python3 tests/E2E/smoke.py http://localhost:8090/aqua || status=$$?; $(CI_COMPOSE) down -v; exit $$status
 
 ##@ Front
 css: ## Compile le SCSS (public/build/css)

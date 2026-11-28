@@ -8,6 +8,8 @@ use App\Repository\FeedingRepository;
  * Nourrissage automatique : nourrisseur à moteur 12 V (relais « nourrisseur », watchdog 3 s).
  * Une portion = PORTION seconds de marche (réglable). Créneaux heure / jours / portions, versés une seule fois par jour,
  * rattrapés seulement dans les CATCH_UP_MINUTES ; « désactiver aujourd'hui » (accueil) saute les créneaux restants du jour.
+ * Mode nourrissage : à chaque repas (programmé ou manuel), les pompes de brassage qui tournent sont coupées pendant
+ * « pause_minutes » puis rallumées (cron du nourrissage) ; l'écumeur n'est pas touché.
  */
 class Feeding
 {
@@ -15,12 +17,53 @@ class Feeding
     public const MAX_PORTIONS = 10;
     public const MAX_SECONDS = 120.0;
     public const CATCH_UP_MINUTES = 5;
+    /** pompes coupées pendant un repas (mode nourrissage) */
+    public const PAUSED_RELAYS = ['brassage_1', 'brassage_2', 'brassage_3'];
 
     private readonly TimedRelay $timed;
 
-    public function __construct(private readonly FeedingRepository $repository, Relay $relay, ?\Closure $sleep = null)
+    public function __construct(private readonly FeedingRepository $repository, private readonly Relay $relay, ?\Closure $sleep = null)
     {
         $this->timed = new TimedRelay($relay, $sleep);
+    }
+
+    /**
+     * Mode nourrissage : coupe les pompes de brassage allumées pour « pause_minutes » (prolonge une pause en cours).
+     * @throws \App\Gpio\GpioException
+     */
+    public function pauseCirculation(\DateTimeInterface $now): void
+    {
+        $minutes = $this->repository->pauseMinutes();
+        if ($minutes <= 0) {
+            return;
+        }
+        $pause = $this->repository->pause();
+        $states = $this->relay->states() ?? [];
+        $toStop = array_values(array_filter(self::PAUSED_RELAYS, fn(string $r) => !empty($states[$r])));
+        foreach ($toStop as $relay) {
+            $this->relay->off($relay);
+        }
+        $relays = array_values(array_unique([...$pause['relays'], ...$toStop]));
+        $this->repository->setPause(\DateTimeImmutable::createFromInterface($now)->modify("+$minutes minutes")->format('Y-m-d H:i:s'), $relays);
+    }
+
+    /**
+     * Fin de la pause du brassage : rallume les pompes coupées par le mode nourrissage si l'heure est passée (ou tout de suite).
+     * @return bool true si les pompes ont été rallumées
+     * @throws \App\Gpio\GpioException
+     */
+    public function resumeCirculation(\DateTimeInterface $now, bool $force = false): bool
+    {
+        $pause = $this->repository->pause();
+        if ($pause['until'] === null || (!$force && $now->format('Y-m-d H:i:s') < $pause['until'])) {
+            return false;
+        }
+        foreach ($pause['relays'] as $relay) {
+            $this->relay->on($relay);
+        }
+        $this->repository->setPause(null, []);
+
+        return true;
     }
 
     /**
@@ -33,6 +76,9 @@ class Feeding
         $seconds = $portions * $this->repository->portionSeconds();
         if ($portions < 1 || $portions > self::MAX_PORTIONS || $seconds > self::MAX_SECONDS) {
             throw new \InvalidArgumentException(sprintf('De 1 à %d portions, %d s de marche au maximum.', self::MAX_PORTIONS, self::MAX_SECONDS));
+        }
+        if ($kind !== 'test') {
+            $this->pauseCirculation(new \DateTimeImmutable()); // mode nourrissage : brassage coupé avant de distribuer
         }
         try {
             $this->timed->run(self::RELAY, $seconds);

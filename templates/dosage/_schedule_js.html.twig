@@ -1,72 +1,72 @@
-{# Script commun des pages Pompes doseuses et Nourrissage : onglets mémorisés dans l'URL, créneaux (ajout, suppression, total, répartition). Variable : tabs (sélecteur des onglets). #}
+{# Script commun des pages Pompes doseuses et Nourrissage : créneaux (ajout, suppression, total, répartition). Onglets : app.js. #}
 <script>
-    $(function () {
-        var tabs = '{{ tabs }}';
-        function showTabFromHash() {
-            var link = $(tabs + ' a[href="' + location.hash + '"]');
-            if (location.hash && link.length) {
-                link.tab('show');
-            }
-        }
-        showTabFromHash();
-        $(window).on('hashchange', showTabFromHash);
-        $(tabs + ' a').on('shown.bs.tab', function (e) {
-            history.replaceState(null, '', $(e.target).attr('href'));
-        });
-        $(document).on('click', '.dose-goto-calib', function (e) {
-            e.preventDefault();
-            $(tabs + ' a[href="#dosage-calibrage"]').tab('show');
-        });
-
+    (function () {
         var counter = 1000;
+        function on(type, selector, handler) {
+            document.addEventListener(type, function (e) {
+                var el = e.target.closest && e.target.closest(selector);
+                if (el) { handler(e, el); }
+            });
+        }
         function total(form) {
             var sum = 0;
-            $(form).find('.dose-row').each(function () {
-                var qty = parseFloat(($(this).find('.dose-qty').val() || '').replace(',', '.'));
-                if (qty > 0 && $(this).find('input[name$="[enabled]"]').is(':checked')) {
+            form.querySelectorAll('.dose-row').forEach(function (row) {
+                var qty = parseFloat((row.querySelector('.dose-qty').value || '').replace(',', '.'));
+                var enabled = row.querySelector('input[name$="[enabled]"]');
+                if (qty > 0 && enabled && enabled.checked) {
                     sum += qty;
                 }
             });
-            $(form).find('.dose-total-value').text(sum.toFixed(1).replace('.', ','));
+            var out = form.querySelector('.dose-total-value');
+            if (out) { out.textContent = sum.toFixed(1).replace('.', ','); }
         }
         function addRow(form, time, qty) {
-            var html = $(form).find('.dose-row-template').html().replace(/__i__/g, counter++);
-            var row = $(html).appendTo($(form).find('.dose-table tbody'));
-            if (time) { row.find('input[type=time]').val(time); }
-            if (qty) { row.find('.dose-qty').val(qty); }
+            var tpl = form.querySelector('.dose-row-template');
+            var holder = document.createElement('tbody');
+            holder.innerHTML = tpl.innerHTML.replace(/__i__/g, String(counter++)).trim();
+            var row = holder.firstElementChild;
+            form.querySelector('.dose-table tbody').appendChild(row);
+            if (time) { row.querySelector('input[type=time]').value = time; }
+            if (qty) { row.querySelector('.dose-qty').value = qty; }
             return row;
         }
-        $(document).on('click', '.dose-row-add', function () {
-            var form = this.form;
-            addRow(form).find('input[type=time]').focus();
+
+        on('click', '.dose-goto-calib', function (e) {
+            e.preventDefault();
+            if (Aqua.showTab('#dosage-calibrage')) { history.replaceState(null, '', '#dosage-calibrage'); }
+        });
+        on('click', '.dose-row-add', function (e, btn) {
+            addRow(btn.form).querySelector('input[type=time]').focus();
+            total(btn.form);
+        });
+        on('click', '.dose-row-remove', function (e, btn) {
+            var form = btn.closest('form');
+            btn.closest('tr').remove();
             total(form);
         });
-        $(document).on('click', '.dose-row-remove', function () {
-            var form = $(this).closest('form')[0];
-            $(this).closest('tr').remove();
-            total(form);
+        on('input', '.dose-schedule-form input', function (e, input) { total(input.form); });
+        on('change', '.dose-schedule-form input', function (e, input) { total(input.form); });
+        on('click', '.dose-spread-toggle', function (e, btn) {
+            var box = btn.form.querySelector('.dose-spread');
+            box.hidden = !box.hidden;
         });
-        $(document).on('input change', '.dose-schedule-form input', function () { total(this.form); });
-        $(document).on('click', '.dose-spread-toggle', function () {
-            $(this.form).find('.dose-spread').prop('hidden', function (i, h) { return !h; });
-        });
-        $(document).on('click', '.dose-spread-apply', function () {
-            var form = this.form, f = $(form);
-            var totalQty = parseFloat(f.find('.spread-total').val()), n = parseInt(f.find('.spread-count').val(), 10);
-            var from = f.find('.spread-from').val().split(':'), to = f.find('.spread-to').val().split(':');
+        on('click', '.dose-spread-apply', function (e, btn) {
+            var form = btn.form, q = function (s) { return form.querySelector(s); };
+            var totalQty = parseFloat(q('.spread-total').value), n = parseInt(q('.spread-count').value, 10);
+            var from = q('.spread-from').value.split(':'), to = q('.spread-to').value.split(':');
             var start = (+from[0]) * 60 + (+from[1]), end = (+to[0]) * 60 + (+to[1]);
             if (!(totalQty > 0) || !(n >= 1) || end < start) {
                 alert('Indique un total, un nombre de doses et une plage « De » avant « À ».');
                 return;
             }
-            f.find('.dose-table tbody').empty();
+            q('.dose-table tbody').textContent = '';
             var each = Math.round(totalQty / n * 10) / 10, step = n > 1 ? (end - start) / (n - 1) : 0;
             for (var i = 0; i < n; i++) {
                 var m = Math.round(start + i * step);
                 addRow(form, ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2), each);
             }
-            f.find('.dose-spread').prop('hidden', true);
+            q('.dose-spread').hidden = true;
             total(form);
         });
-    });
+    })();
 </script>

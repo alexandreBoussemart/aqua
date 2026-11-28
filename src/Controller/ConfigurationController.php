@@ -201,7 +201,9 @@ final class ConfigurationController extends AbstractController
                     value_template: "{{ value_json.level }}"
                     json_attributes: [speech, errors, tasks, temperature]
 
-            script:
+            # clés nommées (« script aquarium: », « automation aquarium: ») : compatibles avec un
+            # « script: !include scripts.yaml » / « automation: !include automations.yaml » existant
+            script aquarium:
               etat_aquarium:
                 alias: "État aquarium"
                 icon: mdi:fishbowl
@@ -217,6 +219,33 @@ final class ConfigurationController extends AbstractController
                       media_player_entity_id: media_player.REMPLACER_PAR_TON_ENCEINTE
                       message: "{{ state_attr('sensor.aquarium_etat', 'speech') }}"
                       language: fr-FR
+
+            # surveillance extérieure : si le Pi de l'aquarium ne répond plus (coupure, carte SD…), Home Assistant prévient
+            automation aquarium:
+              - id: aquarium_injoignable
+                alias: "Aquarium injoignable"
+                triggers:
+                  - trigger: state
+                    entity_id: sensor.aquarium_etat
+                    to: "unavailable"
+                    for: "00:05:00"
+                actions:
+                  - action: notify.notify
+                    data:
+                      title: "Aquarium injoignable"
+                      message: "Le Raspberry de l'aquarium ne répond plus depuis 5 minutes : plus aucune surveillance ni alerte. Vérifier l'alimentation et le réseau."
+              - id: aquarium_de_retour
+                alias: "Aquarium de nouveau joignable"
+                triggers:
+                  - trigger: state
+                    entity_id: sensor.aquarium_etat
+                    from: "unavailable"
+                    for: "00:01:00"
+                actions:
+                  - action: notify.notify
+                    data:
+                      title: "Aquarium de nouveau joignable"
+                      message: "Le Raspberry de l'aquarium répond de nouveau."
             YAML;
     }
 

@@ -25,6 +25,34 @@ class FeedingRepository
         $this->db->update('feeding_settings', ['portion_seconds' => $seconds], ['id' => 1]);
     }
 
+    /** Mode nourrissage : durée de coupure du brassage (minutes, 0 = désactivé). */
+    public function pauseMinutes(): int
+    {
+        return (int)$this->db->fetchOne('SELECT `pause_minutes` FROM `feeding_settings` WHERE `id` = 1');
+    }
+
+    public function setPauseMinutes(int $minutes): void
+    {
+        $this->db->update('feeding_settings', ['pause_minutes' => $minutes], ['id' => 1]);
+    }
+
+    /** @return array{until: ?string, relays: list<string>} pause du brassage en cours (relais à rallumer) */
+    public function pause(): array
+    {
+        $row = $this->db->fetchAssociative('SELECT `pause_until`, `paused_relays` FROM `feeding_settings` WHERE `id` = 1') ?: [];
+
+        return [
+            'until' => $row['pause_until'] ?? null ? (string)$row['pause_until'] : null,
+            'relays' => array_values(array_filter(explode(',', (string)($row['paused_relays'] ?? '')))),
+        ];
+    }
+
+    /** @param list<string> $relays */
+    public function setPause(?string $until, array $relays): void
+    {
+        $this->db->update('feeding_settings', ['pause_until' => $until, 'paused_relays' => $relays ? implode(',', $relays) : null], ['id' => 1]);
+    }
+
     /** Jour dont les créneaux restants sont désactivés (Y-m-d), null sinon. */
     public function skipDate(): ?string
     {

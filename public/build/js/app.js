@@ -1,0 +1,272 @@
+/*
+ * Script commun de l'interface (sans dépendance, remplace jQuery, Bootstrap JS, Switchery, DataTables et Gentelella).
+ *   Aqua.post(url, données) : POST avec le jeton CSRF (<meta name="csrf-token">), données = FormData, formulaire ou objet
+ *   Aqua.showTab('#id')     : affiche un onglet (.nav-tabs a[data-toggle="tab"])
+ *   showLoader() / hideLoader() : aquarium « Enregistrement… »
+ * Menu latéral réduit (mémorisé), onglets mémorisés dans l'URL, interrupteurs enregistrés en AJAX, barres de progression,
+ * bouton Run des crons, horloge de la barre du haut, messages flash, tableaux triables / filtrables (table[data-table]).
+ */
+(function () {
+    'use strict';
+
+    var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+
+    function body(data) {
+        if (data instanceof HTMLFormElement) {
+            return new FormData(data);
+        }
+        if (data instanceof FormData || data == null) {
+            return data || new FormData();
+        }
+        var form = new FormData();
+        Object.keys(data).forEach(function (k) { form.append(k, data[k]); });
+        return form;
+    }
+
+    /** POST AJAX : renvoie une promesse de { ok, status, data } (data = JSON ou texte). */
+    function post(url, data) {
+        return fetch(url, {
+            method: 'POST',
+            body: body(data),
+            credentials: 'same-origin',
+            headers: {'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest'}
+        }).then(function (r) {
+            var type = r.headers.get('Content-Type') || '';
+            return (type.indexOf('json') >= 0 ? r.json() : r.text()).then(function (data) {
+                return {ok: r.ok, status: r.status, data: data};
+            });
+        });
+    }
+
+    function message(res) {
+        var d = res.data;
+        return (d && typeof d === 'object' ? d.message : d) || ('Erreur ' + res.status);
+    }
+
+    function showLoader() {
+        var mask = document.querySelector('.loading-mask');
+        if (mask) { mask.style.display = 'flex'; }
+    }
+
+    function hideLoader() {
+        var mask = document.querySelector('.loading-mask');
+        if (mask) { mask.style.display = ''; }
+    }
+
+    function on(type, selector, handler) {
+        document.addEventListener(type, function (e) {
+            var el = e.target.closest && e.target.closest(selector);
+            if (el) { handler.call(el, e, el); }
+        });
+    }
+
+    // ---- onglets : .nav-tabs a[data-toggle="tab"] + .tab-pane, onglet mémorisé dans l'URL (#id) ----
+    function showTab(target) {
+        var link = typeof target === 'string'
+            ? document.querySelector('.nav-tabs a[data-toggle="tab"][href="' + target + '"]')
+            : target;
+        if (!link) {
+            return false;
+        }
+        var pane = document.querySelector(link.getAttribute('href'));
+        var tabs = link.closest('.nav-tabs');
+        if (!pane || !tabs) {
+            return false;
+        }
+        tabs.querySelectorAll('li').forEach(function (li) { li.classList.remove('active'); });
+        tabs.querySelectorAll('a[data-toggle="tab"]').forEach(function (a) { a.setAttribute('aria-selected', 'false'); });
+        link.closest('li').classList.add('active');
+        link.setAttribute('aria-selected', 'true');
+        Array.prototype.forEach.call(pane.parentNode.children, function (p) {
+            if (p.classList.contains('tab-pane')) { p.classList.remove('active', 'in'); }
+        });
+        pane.classList.add('active', 'in');
+        link.dispatchEvent(new CustomEvent('tab:shown', {bubbles: true}));
+        return true;
+    }
+
+    on('click', '.nav-tabs a[data-toggle="tab"]', function (e, link) {
+        e.preventDefault();
+        if (showTab(link)) {
+            history.replaceState(null, '', link.getAttribute('href'));
+        }
+    });
+
+    function showTabFromHash() {
+        var shown = false;
+        if (location.hash.length > 1) {
+            try { shown = showTab(location.hash); } catch (err) { /* ancre qui n'est pas un sélecteur valide */ }
+        }
+        return shown;
+    }
+    window.addEventListener('hashchange', showTabFromHash);
+
+    // ---- interrupteurs enregistrés dès qu'on les bascule ----
+    function saveSwitch(form) {
+        showLoader();
+        post(form.action, form).then(function (res) {
+            if (!res.ok) { window.alert('Enregistrement impossible : ' + message(res)); }
+        }, function () {
+            window.alert('Impossible de joindre le serveur.');
+        }).then(hideLoader);
+    }
+    // Actions rapides de l'accueil, sections d'interrupteurs de la page Configuration
+    on('change', '#actions-rapides .js-switch, .status-form .js-switch', function (e, input) {
+        saveSwitch(input.form);
+    });
+
+    // ---- bouton Run (liste des crons) ----
+    on('click', '.btn-run', function (e, btn) {
+        e.preventDefault();
+        showLoader();
+        post(btn.getAttribute('data-url'), {file: btn.getAttribute('data-file')}).then(function (res) {
+            window.alert(message(res));
+        }, function () {
+            window.alert('Impossible de joindre le serveur.');
+        }).then(hideLoader);
+    });
+
+    // ---- menu latéral réduit / déplié, préférence mémorisée ----
+    on('click', '#menu_toggle', function (e) {
+        e.preventDefault();
+        var small = document.body.classList.toggle('nav-sm');
+        document.body.classList.toggle('nav-md', !small);
+        try { localStorage.setItem('aqua-nav', small ? 'sm' : 'md'); } catch (err) { /* stockage indisponible */ }
+        window.dispatchEvent(new Event('resize'));
+    });
+
+    // ---- horloge de la barre du haut : date, heure, secondes, jour / nuit (plage d'éclairage du refuge) ----
+    function clock() {
+        var el = document.getElementById('reef-clock');
+        if (!el) {
+            return;
+        }
+        var now = new Date();
+        var pad = function (v) { return ('0' + v).slice(-2); };
+        var hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+        var start = el.getAttribute('data-start') || '22:30', end = el.getAttribute('data-end') || '10:00';
+        var night = start === end ? false : (start < end ? (hm >= start && hm < end) : (hm >= start || hm < end));
+        document.getElementById('clock-date').textContent = now.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
+        document.getElementById('clock-hm').textContent = hm;
+        document.getElementById('clock-s').textContent = pad(now.getSeconds());
+        el.classList.toggle('is-night', night);
+        el.title = night ? 'Éclairage du refuge actif (' + start + ' → ' + end + ')' : 'Jour';
+        setTimeout(clock, 1000 - now.getMilliseconds());
+    }
+
+    // ---- barres de progression (data-transitiongoal = pourcentage) ----
+    function progressBars() {
+        document.querySelectorAll('.progress-bar[data-transitiongoal]').forEach(function (bar) {
+            var goal = Math.max(0, Math.min(100, parseFloat(bar.getAttribute('data-transitiongoal')) || 0));
+            requestAnimationFrame(function () { bar.style.width = goal + '%'; });
+        });
+    }
+
+    // ---- tableaux : recherche, tri par colonne, pagination (table[data-table], tri initial data-order="colonne,asc|desc") ----
+    function dataTable(table) {
+        var tbody = table.tBodies[0];
+        var rows = Array.prototype.slice.call(tbody.rows);
+        var heads = Array.prototype.slice.call(table.tHead.rows[0].cells);
+        var order = (table.getAttribute('data-order') || '0,desc').split(',');
+        var state = {col: +order[0], dir: order[1] === 'asc' ? 1 : -1, size: 10, page: 0, query: ''};
+        var top = document.createElement('div'), bottom = document.createElement('div');
+        top.className = 'dt-top';
+        bottom.className = 'dt-bottom';
+        top.innerHTML = '<label>Afficher <select class="form-control input-sm"><option selected>10</option><option>25</option>'
+            + '<option>50</option><option>100</option></select> lignes</label>'
+            + '<label>Rechercher <input type="search" class="form-control input-sm"></label>';
+        bottom.innerHTML = '<span class="dt-info"></span><span class="dt-pages"></span>';
+        table.parentNode.insertBefore(top, table);
+        table.parentNode.insertBefore(bottom, table.nextSibling);
+
+        function key(row) {
+            var text = row.cells[state.col] ? row.cells[state.col].textContent.trim() : '';
+            var n = parseFloat(text.replace(',', '.'));
+            return /^-?[\d.,]+$/.test(text) && !isNaN(n) ? n : text.toLowerCase();
+        }
+
+        function render() {
+            var q = state.query.toLowerCase();
+            var found = rows.filter(function (r) { return !q || r.textContent.toLowerCase().indexOf(q) >= 0; });
+            found.sort(function (a, b) {
+                var ka = key(a), kb = key(b);
+                return (ka < kb ? -1 : ka > kb ? 1 : 0) * state.dir;
+            });
+            var pages = Math.max(1, Math.ceil(found.length / state.size));
+            state.page = Math.min(state.page, pages - 1);
+            var from = state.page * state.size, shown = found.slice(from, from + state.size);
+            tbody.textContent = '';
+            shown.forEach(function (r) { tbody.appendChild(r); });
+            if (!shown.length) {
+                tbody.innerHTML = '<tr><td colspan="' + heads.length + '" class="dt-empty">Aucune donnée</td></tr>';
+            }
+            heads.forEach(function (th, i) {
+                th.classList.toggle('dt-asc', i === state.col && state.dir === 1);
+                th.classList.toggle('dt-desc', i === state.col && state.dir === -1);
+                th.setAttribute('aria-sort', i === state.col ? (state.dir === 1 ? 'ascending' : 'descending') : 'none');
+            });
+            bottom.querySelector('.dt-info').textContent = found.length
+                ? 'Lignes ' + (from + 1) + ' à ' + (from + shown.length) + ' sur ' + found.length + (q ? ' (filtrées sur ' + rows.length + ')' : '')
+                : (q ? '0 ligne sur ' + rows.length : '');
+            var nav = bottom.querySelector('.dt-pages');
+            nav.textContent = '';
+            if (pages > 1) {
+                var add = function (label, page, disabled, current) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'btn btn-default btn-xs' + (current ? ' active' : '');
+                    b.textContent = label;
+                    b.disabled = disabled;
+                    if (current) { b.setAttribute('aria-current', 'page'); }
+                    b.addEventListener('click', function () { state.page = page; render(); });
+                    nav.appendChild(b);
+                };
+                add('‹ Précédent', state.page - 1, state.page === 0);
+                for (var p = 0; p < pages; p++) {
+                    if (p === 0 || p === pages - 1 || Math.abs(p - state.page) <= 2) {
+                        add(String(p + 1), p, false, p === state.page);
+                    } else if (Math.abs(p - state.page) === 3) {
+                        nav.appendChild(document.createTextNode(' … '));
+                    }
+                }
+                add('Suivant ›', state.page + 1, state.page === pages - 1);
+            }
+        }
+
+        heads.forEach(function (th, i) {
+            th.classList.add('dt-sortable');
+            th.tabIndex = 0;
+            var sort = function () {
+                state.dir = state.col === i ? -state.dir : 1;
+                state.col = i;
+                render();
+            };
+            th.addEventListener('click', sort);
+            th.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sort(); }
+            });
+        });
+        top.querySelector('select').addEventListener('change', function () { state.size = +this.value; state.page = 0; render(); });
+        top.querySelector('input').addEventListener('input', function () { state.query = this.value.trim(); state.page = 0; render(); });
+        render();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // onglet ouvert par l'URL : la page reste en haut (sinon le navigateur saute à l'ancre et masque les onglets)
+        if (showTabFromHash()) {
+            window.addEventListener('load', function () { window.scrollTo(0, 0); });
+            requestAnimationFrame(function () { window.scrollTo(0, 0); });
+        }
+        clock();
+        progressBars();
+        document.querySelectorAll('table[data-table]').forEach(dataTable);
+        // messages flash : retirés au bout de 3,5 s
+        setTimeout(function () {
+            document.querySelectorAll('.right_col .messages').forEach(function (m) { m.remove(); });
+        }, 3500);
+    });
+
+    window.Aqua = {post: post, showTab: showTab, message: message, on: on};
+    window.showLoader = showLoader;
+    window.hideLoader = hideLoader;
+})();

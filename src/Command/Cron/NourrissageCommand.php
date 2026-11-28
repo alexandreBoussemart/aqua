@@ -31,6 +31,12 @@ final class NourrissageCommand extends Command
             }
             $this->t->activity->touch(E::CONTROLE_NOURRISSAGE);
             $this->tick(new \DateTimeImmutable());
+            // mode nourrissage en cours : rallumer le brassage à l'heure (vérifié toutes les 5 s jusqu'à la fin de la minute)
+            $this->t->untilEndOfMinute(function () {
+                if ($this->repository->pause()['until'] !== null) {
+                    $this->feeding->resumeCirculation(new \DateTimeImmutable());
+                }
+            }, 12, 5);
         } catch (\Throwable $e) {
             try {
                 $e instanceof GpioException
@@ -49,6 +55,7 @@ final class NourrissageCommand extends Command
     /** @throws GpioException */
     public function tick(\DateTimeInterface $now): void
     {
+        $this->feeding->resumeCirculation($now);
         foreach ($this->feeding->due($now) as $schedule) {
             if ($this->feeding->isSkippedOn($now)) {
                 $this->repository->log('saute', $schedule['portions'], 0, true, 'Créneau sauté (désactivé pour aujourd\'hui depuis l\'accueil)', $schedule['id']);
@@ -56,6 +63,10 @@ final class NourrissageCommand extends Command
             }
             $this->feeding->feed($schedule['portions'], 'auto', $schedule['id']);
             $this->t->states->set(E::NOURRISSAGE, 'state_2', false, sprintf('Nourrissage - OK (%d portion%s à %s)', $schedule['portions'], $schedule['portions'] > 1 ? 's' : '', $schedule['time']));
+        }
+        // erreur GPIO / cron d'un passage précédent : un passage complet la lève, sans attendre le prochain repas
+        if ($this->t->states->isIn(E::NOURRISSAGE, ['state_3', 'state_4'])) {
+            $this->t->states->set(E::NOURRISSAGE, 'state_2', false, 'Nourrissage - OK (cron rétabli)');
         }
     }
 }

@@ -1,0 +1,60 @@
+# Test de bout en bout dans la CI GitHub (et en local : make e2e-ci) : appli complète sans Traefik ni certificat,
+# base de test docker/ci/initdb (structure + configuration, sans données ni secrets), faux GPIO, Mailpit.
+name: aqua-ci
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: dev
+    ports:
+      - "8090:80"
+    volumes:
+      - ./:/var/www/html/aqua
+      - ./docker/config.docker.json:/var/www/html/aqua/config.json:ro
+      - ci_var:/var/www/html/aqua/var   # état et interrupteurs à part : n'interfère pas avec l'environnement local
+      - ./docker/sensors:/opt/sensors
+      - ./docker/gpio:/opt/gpio
+    environment:
+      TZ: Europe/Paris
+    depends_on:
+      db:
+        condition: service_healthy
+
+  gpio:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: dev
+    command: ["python3", "scripts/gpio_service.py"]
+    init: true
+    volumes:
+      - ./:/var/www/html/aqua
+      - ci_var:/var/www/html/aqua/var
+      - ./docker/gpio:/opt/gpio
+      - ./docker/python:/opt/fake_python:ro
+    environment:
+      TZ: Europe/Paris
+
+  db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: aqua
+      TZ: Europe/Paris
+    volumes:
+      - ./docker/ci/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  mailpit:
+    image: axllent/mailpit:latest
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+volumes:
+  ci_var:

@@ -153,7 +153,7 @@
         });
     });
 
-    // loader « poisson-clown » pendant l'envoi d'un formulaire (les AJAX l'affichent via showLoader() de custom.js)
+    // loader « poisson-clown » pendant l'envoi d'un formulaire (les AJAX l'affichent via showLoader() de app.js)
     document.addEventListener('submit', function (e) {
         var form = e.target;
         if (e.defaultPrevented || form.hasAttribute('data-no-loader') || (form.getAttribute('action') || '').indexOf('javascript:') === 0) {

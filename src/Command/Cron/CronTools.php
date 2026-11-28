@@ -65,7 +65,8 @@ final class CronTools
     {
         $end = (new \DateTimeImmutable())->format('Y-m-d H:i:57');
         for ($i = 0; $i <= $maxIterations; $i++) {
-            if (date('Y-m-d H:i:s') > $end) {
+            // toujours au moins un passage : lancée après :57 (retard du planificateur), la commande vérifie quand même une fois
+            if ($i > 0 && date('Y-m-d H:i:s') > $end) {
                 break;
             }
             $tick();

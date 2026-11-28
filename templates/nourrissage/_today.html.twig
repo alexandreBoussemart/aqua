@@ -1,9 +1,16 @@
-{# Créneaux de nourrissage du jour (accueil et page Nourrissage). Variables : today, skipped, auto. #}
+{# Créneaux de nourrissage du jour (accueil et page Nourrissage). Variables : today, skipped, auto, pause (mode nourrissage). #}
 {% set labels = {fait: 'Distribué', saute: 'Sauté', erreur: 'Erreur', desactive: 'Désactivé aujourd\'hui', manque: 'Manqué', a_venir: 'À venir'} %}
 {% if not auto %}
     <p class="feed-note is-off"><i class="fa fa-pause-circle"></i> Nourrissage automatique désactivé.</p>
 {% elseif skipped %}
     <p class="feed-note is-skipped"><i class="fa fa-ban"></i> Créneaux d'aujourd'hui désactivés : reprise automatique demain.</p>
+{% endif %}
+{% if pause.until %}
+    <form method="post" action="{{ path('nourrissage_resume') }}" class="feed-pause">
+        {{ include('_partials/csrf.html.twig') }}
+        <span><i class="fa fa-pause-circle"></i> Mode nourrissage : brassage coupé jusqu'à <strong>{{ pause.until|date('H:i') }}</strong></span>
+        <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-play"></i> Rallumer maintenant</button>
+    </form>
 {% endif %}
 {% if today %}
     <ul class="feed-today">

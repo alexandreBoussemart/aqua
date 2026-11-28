@@ -60,5 +60,9 @@ final class DosageCommand extends Command
                 $this->t->states->set(E::DOSAGE, 'state_1', true, 'Pompes doseuses - ERREUR - ' . $e->getMessage());
             }
         }
+        // erreur GPIO / cron d'un passage précédent : un passage complet la lève (une dose refusée reste signalée)
+        if ($this->t->states->isIn(E::DOSAGE, ['state_3', 'state_4'])) {
+            $this->t->states->set(E::DOSAGE, 'state_2', false, 'Pompes doseuses - OK (cron rétabli)');
+        }
     }
 }
