@@ -15,6 +15,14 @@
         zone: 'rgba(42, 157, 143, 0.10)', grid: 'rgba(72, 202, 228, 0.18)'
     };
 
+    // thème sombre (data-theme posé dans head_assets) : textes et quadrillage éclaircis
+    if (document.documentElement.getAttribute('data-theme') === 'dark') {
+        C.muted = '#9CC3D8';
+        C.grid = 'rgba(72, 202, 228, 0.12)';
+        C.zone = 'rgba(42, 157, 143, 0.16)';
+        C.below = '#6FA8DC';
+        C.ocean = '#48CAE4';
+    }
     Chart.defaults.font.family = 'Nunito, "Helvetica Neue", Arial, sans-serif';
     Chart.defaults.color = C.muted;
 
@@ -60,10 +68,12 @@
                     annotations.zone.yMin = L.min;
                 }
             }
-            if (L.max !== null) { annotations.max = limitLine(L.max, C.coral, 'max', [6, 4], unit); }
-            if (L.min !== null) { annotations.min = limitLine(L.min, C.below, 'min', [6, 4], unit); }
-            if (L.warn !== null) { annotations.warn = limitLine(L.warn, C.anemone, 'vigilance', [4, 4], unit); }
-            if (L.ideal !== null) { annotations.ideal = limitLine(L.ideal, C.seaweed, 'idéal', [2, 4], unit); }
+            // étiquettes des limites, remplaçables par graphique (cfg.limitLabels, ex. appoint : « habituel », « anormal »)
+            var names = Object.assign({max: 'max', min: 'min', warn: 'vigilance', ideal: 'idéal'}, cfg.limitLabels || {});
+            if (L.max !== null) { annotations.max = limitLine(L.max, C.coral, names.max, [6, 4], unit); }
+            if (L.min !== null) { annotations.min = limitLine(L.min, C.below, names.min, [6, 4], unit); }
+            if (L.warn !== null) { annotations.warn = limitLine(L.warn, C.anemone, names.warn, [4, 4], unit); }
+            if (L.ideal !== null) { annotations.ideal = limitLine(L.ideal, C.seaweed, names.ideal, [2, 4], unit); }
             // changements d'eau : trait vertical (étiquette seulement s'ils sont peu nombreux)
             var events = cfg.events || [], labelEvents = events.length <= 3;
             events.forEach(function (x, i) {

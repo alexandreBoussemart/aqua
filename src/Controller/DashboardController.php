@@ -116,6 +116,7 @@ final class DashboardController extends AbstractController
             'charts' => [
                 'water' => $charts->waterTemperature(),
                 'air' => $charts->airTemperature(),
+                'evaporation' => $charts->evaporation(),
             ],
             'last_change' => $lastChange ? $lastChange['value'] . ' litres ' . Dates::ago($lastChange['created_at']) : '',
         ]);

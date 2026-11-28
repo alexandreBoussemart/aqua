@@ -1,5 +1,5 @@
-{# Panneau graphique : title, chart (App\Service\ChartBuilder) #}
-<div class="col-md-6 col-sm-6 col-xs-12">
+{# Panneau graphique : title, chart (App\Service\ChartBuilder), cols (classes de colonne, défaut : demi-largeur), empty (texte sans donnée) #}
+<div class="{{ cols ?? 'col-md-6 col-sm-6' }} col-xs-12">
     <div class="x_panel reef-chart-panel{{ chart.outOfRange.summary ? ' has-alert' }}">
         <div class="x_title">
             <h2>{{ title }}</h2>
@@ -17,9 +17,13 @@
             </div>
             <div class="clearfix"></div>
         </div>
-        <div class="x_content2 reef-chart-box">
-            <canvas id="{{ chart.id }}"></canvas>
-        </div>
+        {% if chart.points is empty %}
+            <p class="reef-chart-empty"><i class="fa fa-info-circle"></i> {{ empty ?? 'Pas encore de mesure.' }}</p>
+        {% else %}
+            <div class="x_content2 reef-chart-box">
+                <canvas id="{{ chart.id }}"></canvas>
+            </div>
+        {% endif %}
     </div>
 </div>
-<script>document.addEventListener('DOMContentLoaded', function () { ReefChart.render({{ chart|json_encode|raw }}); });</script>
+{% if chart.points is not empty %}<script>document.addEventListener('DOMContentLoaded', function () { ReefChart.render({{ chart|json_encode|raw }}); });</script>{% endif %}

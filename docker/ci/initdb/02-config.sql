@@ -83,7 +83,7 @@ INSERT INTO `core_config_state` VALUES (17,'2026-11-28 12:57:11','fuite','state_
 INSERT INTO `core_config_state` VALUES (18,'2026-11-28 08:39:54','dosage','state_0',0,'Pompes doseuses - aucune dose',1,0,'Pompes doseuses');
 INSERT INTO `core_config_state` VALUES (19,'2026-11-28 12:19:28','controle_fuite','state_1',0,'Cron controle controle_fuite - OK',1,0,'Cron détecteur de fuite');
 INSERT INTO `core_config_state` VALUES (20,'2026-11-28 12:19:28','controle_dosage','state_1',0,'Cron controle controle_dosage - OK',1,0,'Cron pompes doseuses');
-INSERT INTO `core_config_state` VALUES (21,'2026-11-28 13:23:02','nourrissage','state_4',1,'Cron nourrissage - ERREUR - An exception occurred while executing a query: SQLSTATE[42S22]: Column not found: 1054 Unknown column \'pause_until\' in \'SELECT\'',1,0,'Nourrissage');
+INSERT INTO `core_config_state` VALUES (21,'2026-11-28 13:23:02','nourrissage','state_2',0,'Nourrissage - OK',1,0,'Nourrissage');
 INSERT INTO `core_config_state` VALUES (22,'2026-11-28 12:23:02','controle_nourrissage','state_1',0,'Cron controle controle_nourrissage - OK',1,0,'Cron nourrissage');
 /*!40000 ALTER TABLE `core_config_state` ENABLE KEYS */;
 UNLOCK TABLES;

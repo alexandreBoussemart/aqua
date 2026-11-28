@@ -135,6 +135,40 @@
         window.dispatchEvent(new Event('resize'));
     });
 
+    // ---- thème : Auto (réglage de l'appareil) → Sombre → Clair, mémorisé ----
+    var THEMES = {auto: 'automatique', dark: 'sombre', light: 'clair'};
+    function applyTheme(choice) {
+        var dark = choice === 'dark' || (choice === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        var before = document.documentElement.getAttribute('data-theme');
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme-choice', choice);
+        var btn = document.getElementById('reef-theme');
+        if (btn) {
+            btn.title = 'Thème : ' + THEMES[choice];
+            btn.setAttribute('aria-label', 'Thème : ' + THEMES[choice] + ' (changer)');
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) { meta.content = dark ? '#031D33' : '#0B5C80'; }
+        // graphiques : couleurs fixées au rendu, la page est rechargée si le thème change
+        if (before && before !== (dark ? 'dark' : 'light') && document.querySelector('.reef-chart-box canvas')) {
+            location.reload();
+        }
+    }
+    function themeChoice() {
+        try { return localStorage.getItem('aqua-theme') || 'auto'; } catch (e) { return 'auto'; }
+    }
+    on('click', '#reef-theme', function () {
+        var order = ['auto', 'dark', 'light'];
+        var next = order[(order.indexOf(themeChoice()) + 1) % order.length];
+        try { localStorage.setItem('aqua-theme', next); } catch (e) { /* stockage indisponible */ }
+        applyTheme(next);
+    });
+    if (window.matchMedia) {
+        matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+            if (themeChoice() === 'auto') { applyTheme('auto'); }
+        });
+    }
+
     // ---- horloge de la barre du haut : date, heure, secondes, jour / nuit (plage d'éclairage du refuge) ----
     function clock() {
         var el = document.getElementById('reef-clock');
@@ -252,6 +286,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        applyTheme(themeChoice());
         // onglet ouvert par l'URL : la page reste en haut (sinon le navigateur saute à l'ancre et masque les onglets)
         if (showTabFromHash()) {
             window.addEventListener('load', function () { window.scrollTo(0, 0); });

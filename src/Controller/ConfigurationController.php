@@ -42,7 +42,7 @@ final class ConfigurationController extends AbstractController
         'reglages' => [
             ["Température de l'eau", 'fa-sun-o', ['temperature_min', 'temperature_max']],
             ['Éclairage du refuge', 'fa-leaf', ['eclairage_refuge_debut', 'eclairage_refuge_fin'], ['refuge_eclairage', 'force_turn_on_eclairage']],
-            ['Osmolateur', 'fa-tint', ['temps_coupure_pompe_osmolateur', 'temps_mini_pompe_osmolateur']],
+            ['Osmolateur', 'fa-tint', ['temps_coupure_pompe_osmolateur', 'temps_mini_pompe_osmolateur', 'debit_pompe_osmolateur']],
             ['Durées de pause', 'fa-clock-o', ['timer_ecumeur', 'timer_osmolateur', 'timer_brassage', 'timer_remontee']],
         ],
         'entretien' => [
@@ -267,7 +267,7 @@ final class ConfigurationController extends AbstractController
 
     /**
      * Formulaire → réglages ntfy ; jeton laissé vide = jeton actuel conservé.
-     * @return array{0: array{enabled: bool, server: string, topic: string, token: string, min_level: string}, 1: list<string>}
+     * @return array{0: array{enabled: bool, server: string, topic: string, token: string, min_level: string, quiet_enabled: bool, quiet_start: string, quiet_end: string}, 1: list<string>}
      */
     private function pushSettingsFromRequest(Request $request, PushConfigRepository $pushConfig): array
     {
@@ -281,6 +281,9 @@ final class ConfigurationController extends AbstractController
             'topic' => trim((string)$request->request->get('push_topic', '')),
             'token' => $token,
             'min_level' => (string)$request->request->get('push_min_level', 'info'),
+            'quiet_enabled' => $request->request->has('push_quiet_enabled'),
+            'quiet_start' => (string)$request->request->get('push_quiet_start', '22:00'),
+            'quiet_end' => (string)$request->request->get('push_quiet_end', '08:00'),
         ];
         $errors = [];
         if (!preg_match('#^https?://[a-z0-9.-]+(:\d+)?(/[\w./-]*)?$#i', $settings['server'])) {
@@ -291,6 +294,11 @@ final class ConfigurationController extends AbstractController
         }
         if (!isset(AlertLevels::LEVELS[$settings['min_level']]) || $settings['min_level'] === 'aucune') {
             $errors[] = 'Seuil de criticité invalide.';
+        }
+        foreach (['quiet_start' => 'Début', 'quiet_end' => 'Fin'] as $key => $label) {
+            if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $settings[$key])) {
+                $errors[] = $label . ' des heures calmes invalide (HH:MM).';
+            }
         }
 
         return [$settings, $errors];
