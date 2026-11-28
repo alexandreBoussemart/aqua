@@ -1292,6 +1292,13 @@ tr.dose-refused td { color: $coral-dark; }
   small { color: $muted; }
 }
 
+// --- Configuration : Home Assistant ----------------------------------------------------------------
+.ha-grid { display: grid; grid-template-columns: 1fr; gap: 14px 28px; }
+@media (min-width: 992px) { .ha-grid { grid-template-columns: 1fr 1.2fr; } }
+.ha-token { font-family: monospace; }
+.ha-yaml-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; .btn { margin: 0; } }
+.ha-yaml { font-size: 12px; max-height: 460px; overflow: auto; background: #0F2233; color: #CDE7F5; border: 0; border-radius: 12px; padding: 12px 14px; white-space: pre; }
+
 // --- Page Capteurs ---------------------------------------------------------------------------------
 .sensors-table td { vertical-align: middle !important; }
 .sensors-table select { min-width: 260px; }

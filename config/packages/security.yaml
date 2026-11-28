@@ -33,6 +33,8 @@ security:
 
     access_control:
         - { path: ^/login$, roles: PUBLIC_ACCESS }
+        # Home Assistant : lecture seule, protégée par le jeton secret (ApiController)
+        - { path: ^/api/etat$, roles: PUBLIC_ACCESS }
         - { path: ^/, roles: ROLE_ADMIN }
 
 when@test:
