@@ -95,6 +95,7 @@ final class StateRepository
     /**
      * Erreurs actives suivies par les alertes (hors états exclus, ex. équipement volontairement arrêté).
      * @return list<array{label: string, message: string}>
+     * @phpstan-impure
      */
     public function activeErrors(): array
     {

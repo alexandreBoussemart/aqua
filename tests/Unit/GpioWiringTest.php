@@ -159,6 +159,17 @@ final class GpioWiringTest extends TestCase
         self::assertSame(25, GpioWiring::nearestGround(26), 'détecteur de fuite : masse broche 25');
     }
 
+    public function testProbeConnectorIsReservedAndFree(): void
+    {
+        $config = self::gpioConfig();
+        $used = [4, ...array_values($config['inputs']), ...array_column($config['relays'], 'pin')];
+        self::assertNotContains(2, $used, 'GPIO 2 (SDA) réservé aux sondes');
+        self::assertNotContains(3, $used, 'GPIO 3 (SCL) réservé aux sondes');
+        foreach (array_keys(GpioWiring::PROBE_CONNECTOR) as $pin) {
+            self::assertStringStartsWith('Connecteur sondes', GpioWiring::CONNECTIONS[$pin]['label'], "broche $pin sur le schéma");
+        }
+    }
+
     public function testHeaderHas40Pins(): void
     {
         self::assertCount(20, GpioWiring::rows());
