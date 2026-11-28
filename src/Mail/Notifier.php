@@ -4,24 +4,30 @@ namespace App\Mail;
 
 use App\Config\AppConfig;
 use App\Repository\LogRepository;
+use App\Repository\MailConfigRepository;
 use App\Repository\StatusRepository;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\Transport;
+use Symfony\Component\Mailer\Transport\Smtp\SmtpTransport;
+use Symfony\Component\Mailer\Transport\Smtp\Stream\SocketStream;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
 /**
  * Envoi des alertes par mail. Si le statut "mail" est désactivé, le mail est seulement
  * enregistré dans log_mail (sauf $force).
+ * SMTP : réglages de la page Configuration (core_config_mail), sinon ceux de config.json.
  */
 final class Notifier
 {
     private ?Mailer $mailer = null;
+    private ?string $mailerDsn = null;
 
     public function __construct(
         private readonly AppConfig $config,
         private readonly StatusRepository $status,
         private readonly LogRepository $logs,
+        private readonly MailConfigRepository $mailConfig,
     ) {
     }
 
@@ -33,17 +39,13 @@ final class Notifier
             return;
         }
 
-        $smtp = $this->config->smtp();
-        $email = (new Email())
-            ->from(new Address($smtp['mail'], $smtp['name'] ?? ''))
-            ->to($this->config->mailTo())
-            ->subject($subject)
-            ->html($html);
+        $settings = $this->settings();
+        $email = $this->email($settings, $subject, $html);
         if ($attachment !== null) {
             $email->attachFromPath($attachment);
         }
 
-        $this->mailer()->send($email);
+        $this->mailer($settings->dsn())->send($email);
         $this->logs->logMail($subject, $html);
     }
 
@@ -57,8 +59,64 @@ final class Notifier
         }
     }
 
-    private function mailer(): Mailer
+    /**
+     * Mail de test avec les réglages donnés (même non enregistrés), quel que soit l'interrupteur « mail ».
+     * @throws \Throwable erreur SMTP (connexion, authentification…)
+     */
+    public function sendTest(MailSettings $settings): void
     {
-        return $this->mailer ??= new Mailer(Transport::fromDsn($this->config->mailerDsn()));
+        $subject = 'AQUA - Test d\'envoi de mail';
+        $html = sprintf(
+            '<p>Ce mail de test a été envoyé le %s depuis la page Configuration de l\'aquarium.</p><p>Serveur : %s:%d (%s).</p>',
+            date('d/m/Y à H:i:s'),
+            htmlspecialchars($settings->host),
+            $settings->port,
+            htmlspecialchars(MailSettings::ENCRYPTIONS[$settings->encryption] ?? $settings->encryption),
+        );
+        $transport = Transport::fromDsn($settings->dsn());
+        if ($transport instanceof SmtpTransport && ($stream = $transport->getStream()) instanceof SocketStream) {
+            $stream->setTimeout(15); // ne pas bloquer la page une minute sur un serveur injoignable
+        }
+        (new Mailer($transport))->send($this->email($settings, $subject, $html));
+        $this->logs->logMail($subject, $html);
+    }
+
+    /** Réglages en vigueur : page Configuration si le serveur y est renseigné, sinon config.json. */
+    public function settings(): MailSettings
+    {
+        return $this->mailConfig->find() ?? $this->jsonSettings();
+    }
+
+    /** true si les réglages viennent de la page Configuration (false : config.json). */
+    public function isConfiguredInInterface(): bool
+    {
+        return $this->mailConfig->find() !== null;
+    }
+
+    private function jsonSettings(): MailSettings
+    {
+        $smtp = $this->config->smtp();
+
+        return MailSettings::fromJson($this->config->mailerDsn(), $smtp['mail'], $smtp['name'] ?? '', $this->config->mailTo());
+    }
+
+    private function email(MailSettings $settings, string $subject, string $html): Email
+    {
+        return (new Email())
+            ->from(new Address($settings->fromEmail, $settings->fromName))
+            ->to(...$settings->recipients())
+            ->subject($subject)
+            ->html($html);
+    }
+
+    /** Transport mis en cache tant que les réglages ne changent pas (les crons tournent longtemps). */
+    private function mailer(string $dsn): Mailer
+    {
+        if ($this->mailer === null || $this->mailerDsn !== $dsn) {
+            $this->mailer = new Mailer(Transport::fromDsn($dsn));
+            $this->mailerDsn = $dsn;
+        }
+
+        return $this->mailer;
     }
 }

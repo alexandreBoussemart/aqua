@@ -59,6 +59,94 @@
         </div>
     </div>
 
+    <div class="row" id="notifications-mail">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <div class="x_panel">
+                <div class="x_title">
+                    <h2>Notifications mail <small>serveur SMTP des alertes, rappels et rapport de 8 h</small></h2>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="x_content2">
+                    <p class="mail-source">
+                        {% if mail_from_interface %}
+                            <span class="mail-badge is-ok"><i class="fa fa-check"></i> Réglages de cette page</span>
+                        {% else %}
+                            <span class="mail-badge is-info"><i class="fa fa-file-code-o"></i> Réglages actuels lus dans config.json</span>
+                            Enregistrer ce formulaire les remplace.
+                        {% endif %}
+                        {% if not mail_enabled %}
+                            <span class="mail-badge is-warn"><i class="fa fa-bell-slash"></i> Interrupteur « mail » coupé</span>
+                            les alertes sont seulement journalisées (le mail de test part quand même).
+                        {% endif %}
+                    </p>
+                    <form id="form-mail" method="post" action="{{ path('configuration_mail') }}" class="form-horizontal form-label-left" autocomplete="off">
+                        {{ include('_partials/csrf.html.twig') }}
+                        <div class="mail-grid">
+                            <fieldset>
+                                <legend><i class="fa fa-server"></i> Serveur SMTP</legend>
+                                <div class="form-group">
+                                    <label class="control-label" for="mail_host">Serveur<span class="required">*</span></label>
+                                    <input id="mail_host" name="mail_host" class="form-control" required value="{{ mail.host ?? '' }}" placeholder="smtp.gmail.com" spellcheck="false">
+                                </div>
+                                <div class="mail-row">
+                                    <div class="form-group">
+                                        <label class="control-label" for="mail_port">Port<span class="required">*</span></label>
+                                        <input id="mail_port" name="mail_port" class="form-control" type="number" min="1" max="65535" step="1" inputmode="numeric" required value="{{ mail.port ?? 587 }}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="control-label" for="mail_encryption">Chiffrement</label>
+                                        <select id="mail_encryption" name="mail_encryption" class="form-control">
+                                            {% for value, label in encryptions %}
+                                                <option value="{{ value }}"{{ (mail.encryption ?? 'tls') == value ? ' selected' }}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label" for="mail_username">Identifiant</label>
+                                    <input id="mail_username" name="mail_username" class="form-control" value="{{ mail.username ?? '' }}" autocomplete="off" spellcheck="false">
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label" for="mail_password">Mot de passe</label>
+                                    <input id="mail_password" name="mail_password" class="form-control" type="password" autocomplete="new-password"
+                                           placeholder="{{ mail and mail.password ? '•••••••• (laisser vide pour conserver)' : 'aucun' }}">
+                                    {% if mail and mail.password %}
+                                        <label class="mail-clear"><input type="checkbox" name="mail_password_clear" value="1"> supprimer le mot de passe enregistré</label>
+                                    {% endif %}
+                                    <p class="help-block">Gmail : mot de passe d'application (compte Google › Sécurité › Validation en deux étapes).</p>
+                                </div>
+                            </fieldset>
+                            <fieldset>
+                                <legend><i class="fa fa-envelope-o"></i> Expéditeur et destinataires</legend>
+                                <div class="form-group">
+                                    <label class="control-label" for="mail_from_email">Adresse de l'expéditeur<span class="required">*</span></label>
+                                    <input id="mail_from_email" name="mail_from_email" class="form-control" type="email" required value="{{ mail.fromEmail ?? '' }}">
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label" for="mail_from_name">Nom de l'expéditeur</label>
+                                    <input id="mail_from_name" name="mail_from_name" class="form-control" value="{{ mail.fromName ?? '' }}" placeholder="Aquarium">
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label" for="mail_to_email">Destinataires<span class="required">*</span></label>
+                                    <input id="mail_to_email" name="mail_to_email" class="form-control" required value="{{ mail.toEmail ?? '' }}" placeholder="moi@exemple.fr, autre@exemple.fr">
+                                    <p class="help-block">Plusieurs adresses séparées par des virgules.</p>
+                                </div>
+                            </fieldset>
+                        </div>
+                        <div class="ln_solid"></div>
+                        <div class="mail-actions">
+                            <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
+                            <button type="button" class="btn btn-default" id="mail-test" data-url="{{ path('configuration_mail_test') }}">
+                                <i class="fa fa-paper-plane"></i> Envoyer un mail de test
+                            </button>
+                            <span class="mail-test-result" id="mail-test-result" role="status" aria-live="polite"></span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row">
         <div class="col-md-12 col-sm-12 col-xs-12">
             <div class="x_panel">
@@ -134,6 +222,23 @@
 {% block javascripts %}
     <script>
         var URL_SAVE_STATUS = '{{ path('configuration_status') }}';
+
+        // mail de test avec les valeurs du formulaire (même non enregistrées)
+        $('#mail-test').on('click', function () {
+            var $btn = $(this), $result = $('#mail-test-result'), form = document.getElementById('form-mail');
+            if (!form.reportValidity()) {
+                return;
+            }
+            $btn.prop('disabled', true).find('.fa').removeClass('fa-paper-plane').addClass('fa-spinner fa-spin');
+            $result.removeClass('is-ok is-error').text('Envoi en cours…');
+            $.post($btn.data('url'), $(form).serialize()).done(function (data) {
+                $result.addClass('is-ok').text(data.message);
+            }).fail(function (xhr) {
+                $result.addClass('is-error').text((xhr.responseJSON && xhr.responseJSON.message) || 'Erreur ' + xhr.status);
+            }).always(function () {
+                $btn.prop('disabled', false).find('.fa').removeClass('fa-spinner fa-spin').addClass('fa-paper-plane');
+            });
+        });
 
         // relecture d'une sonde : la valeur est mise à jour dans la carte
         $(document).on('click', '[data-sensor-refresh]', function () {
