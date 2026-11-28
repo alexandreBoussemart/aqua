@@ -14,6 +14,7 @@ final class Equipment
     public const CHAUFFAGE = 'chauffage';
     public const FILTRE_ROULEAU = 'filtre_rouleau';
     public const FUITE = 'fuite';
+    public const DISQUE = 'disque';
     public const DOSAGE = 'dosage';
     public const NOURRISSAGE = 'nourrissage';
     public const TEMPERATURE = 'temperature';

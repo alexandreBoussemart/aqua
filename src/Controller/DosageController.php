@@ -9,6 +9,7 @@ use App\Repository\DosingRepository;
 use App\Repository\LogRepository;
 use App\Repository\StateRepository;
 use App\Repository\StatusRepository;
+use App\Service\BallingAdvisor;
 use App\Service\Dosing;
 use App\Service\DosingException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -28,7 +29,7 @@ final class DosageController extends AbstractController
     }
 
     #[Route('', name: 'dosage', methods: ['GET'])]
-    public function index(Request $request, StatusRepository $status, StateRepository $states, #[Autowire('%kernel.project_dir%')] string $projectDir): Response
+    public function index(Request $request, StatusRepository $status, StateRepository $states, BallingAdvisor $advisor, #[Autowire('%kernel.project_dir%')] string $projectDir): Response
     {
         $relays = json_decode((string)file_get_contents($projectDir . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR)['relays'];
         $pumps = [];
@@ -52,11 +53,33 @@ final class DosageController extends AbstractController
             'state' => $states->find(E::DOSAGE),
             'history' => $this->repository->history(40),
             'totals' => $this->repository->dailyTotals(7),
+            'balling' => $this->repository->ballingSettings(),
+            'advice' => $advisor->advice(new \DateTimeImmutable()),
+            'advice_limits' => ['min' => BallingAdvisor::MIN_DAYS, 'max' => BallingAdvisor::MAX_DAYS, 'correction' => BallingAdvisor::CORRECTION_DAYS, 'rise' => BallingAdvisor::MAX_RISE],
             'days' => [1 => 'L', 2 => 'M', 3 => 'M', 4 => 'J', 5 => 'V', 6 => 'S', 7 => 'D'],
             'day_names' => [1 => 'lundi', 2 => 'mardi', 3 => 'mercredi', 4 => 'jeudi', 5 => 'vendredi', 6 => 'samedi', 7 => 'dimanche'],
             'calib' => ['pump' => $request->query->getInt('pompe'), 'seconds' => $request->query->get('duree')],
             'limits' => ['dose' => Dosing::MAX_DOSE_ML, 'run' => Dosing::MAX_RUN_SECONDS, 'test' => Dosing::MAX_TEST_SECONDS, 'check' => Dosing::CHECK_ML, 'catch_up' => Dosing::CATCH_UP_MINUTES],
         ]);
+    }
+
+    /** Réglages des conseils Balling : volume d'eau du bac, concentration des solutions. */
+    #[Route('/conseils', name: 'dosage_balling', methods: ['POST'])]
+    public function balling(Request $request): Response
+    {
+        $read = static fn(string $name): float => (float)str_replace(',', '.', (string)$request->request->get($name, '0'));
+        $settings = ['tank_liters' => $read('tank_liters'), 'ca_g_per_l' => $read('ca_g_per_l'), 'kh_g_per_l' => $read('kh_g_per_l')];
+        if ($settings['tank_liters'] < 10 || $settings['tank_liters'] > 5000) {
+            $this->addFlash('error', "Volume d'eau du bac : entre 10 et 5000 litres.");
+        } elseif ($settings['ca_g_per_l'] <= 0 || $settings['ca_g_per_l'] > 200 || $settings['kh_g_per_l'] <= 0 || $settings['kh_g_per_l'] > 200) {
+            $this->addFlash('error', 'Concentration des solutions : entre 0,1 et 200 g par litre.');
+        } else {
+            $this->repository->saveBallingSettings($settings);
+            $this->addFlash('success', 'Réglages des conseils Balling enregistrés.');
+            $this->logs->log(sprintf('Conseils Balling : bac %s L, Balling 1 %s g/L, Balling 2 %s g/L', $settings['tank_liters'], $settings['ca_g_per_l'], $settings['kh_g_per_l']));
+        }
+
+        return $this->redirect($this->generateUrl('dosage') . '#dosage-conseils');
     }
 
     #[Route('/auto', name: 'dosage_auto', methods: ['POST'])]

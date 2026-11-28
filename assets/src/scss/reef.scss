@@ -2386,3 +2386,28 @@ html[data-theme="dark"] {
   background: var(--pump);
   vertical-align: -1px;
 }
+
+// --- Pompes doseuses › Conseils Balling ---------------------------------------------------
+.balling-advice { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 12px; }
+.balling-card {
+  border: 1px solid rgba($aqua, 0.3);
+  border-top: 6px solid var(--pump);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: #fff;
+
+  .strip-number { background: var(--pump) !important; color: var(--pump-ink) !important; border-color: var(--pump) !important; }
+}
+.balling-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  small { display: block; color: $muted; } }
+.balling-value { margin: 4px 0; color: $muted; span { font-family: $font-title; font-size: 2em; color: $ink; } }
+.balling-now { color: $muted; .is-up { color: $anemone; } .is-down { color: $lagoon; } .is-ok { color: $seaweed; } }
+.balling-facts { padding-left: 18px; margin: 8px 0; color: $ink; font-size: 0.95em; }
+.balling-warn { color: $anemone; font-weight: 600; }
+.balling-missing { color: $muted; }
+.balling-form { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end;
+  label { font-weight: 600; display: flex; flex-direction: column; gap: 4px; } .form-control { width: 12em; } }
+html[data-theme="dark"] {
+  .balling-card { background: $d-surface-2 !important; }
+  .balling-value span, .balling-facts { color: $d-text !important; }
+}
