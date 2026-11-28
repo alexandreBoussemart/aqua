@@ -99,7 +99,7 @@ for page in PAGES:
     p = Forms()
     p.feed(body)
     for f in p.forms:
-        if f["method"] != "post" or f["action"].startswith("javascript") or "supprimer" in f["action"] or f["id"] in ("actions-rapides", "form-mail", "form-push") or f["action"].endswith("/configuration/statuts") or "/pompes-doseuses/" in f["action"] or "/nourrissage/" in f["action"]:
+        if f["method"] != "post" or f["action"].startswith("javascript") or "supprimer" in f["action"] or f["id"] in ("actions-rapides", "form-mail", "form-push") or f["action"].endswith("/configuration/statuts") or "/pompes-doseuses/" in f["action"] or "/nourrissage/" in f["action"] or "/home-assistant/" in f["action"]:
             continue
         st, rbody, h = fetch(urllib.parse.urljoin(BASE + page, f["action"]), dict(f["fields"]))
         check(f"POST {f['action']} (depuis {page})", st in (200, 302) and not errors(rbody), f"{st} {errors(rbody)[:2]}")
@@ -131,6 +131,14 @@ check("notification iPhone : sujet invalide refusé", st == 400 and "Sujet inval
 
 st, body, _ = fetch("/urgence")
 check("LED d'urgence : état JSON", st == 200 and '"level"' in body and '"tasks"' in body, body[:120])
+
+# Home Assistant : état en lecture seule protégé par le jeton
+st, body, _ = fetch("/configuration")
+ha = re.search(r'id="ha-token" class="form-control ha-token" readonly value="([0-9a-f]+)"', body)
+st, body, _ = fetch("/api/etat?token=mauvais")
+check("API Home Assistant : jeton invalide refusé", st == 401, f"{st}")
+st, body, _ = fetch("/api/etat", headers={"Authorization": "Bearer " + (ha.group(1) if ha else "")})
+check("API Home Assistant : état et phrase", st == 200 and '"speech"' in body, body[:160])
 
 # --- sécurité
 st, body, _ = fetch("/crons/run", {"file": "cache:clear"}, hdr)

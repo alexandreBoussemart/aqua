@@ -371,6 +371,43 @@
             </div>
         </div>
     </div>
+
+    <div class="row" id="home-assistant">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <div class="x_panel">
+                <div class="x_title"><h2><i class="fa fa-google"></i> Home Assistant · Google Home <small>« Ok Google, état aquarium » : problèmes en cours et choses à faire, lus par l'enceinte</small></h2><div class="clearfix"></div></div>
+                <div class="x_content2 ha-grid">
+                    <div>
+                        <ol class="push-steps">
+                            <li><strong>Home Assistant</strong> : copier la configuration ci-contre dans <code>configuration.yaml</code>, remplacer <code>media_player.REMPLACER_PAR_TON_ENCEINTE</code> par ton enceinte Google (Paramètres › Appareils et services › Entités), puis redémarrer.</li>
+                            <li>Tester : Outils de développement › Actions › <code>script.etat_aquarium</code> : l'enceinte doit lire l'état.</li>
+                            <li><strong>Exposer le script à Google</strong> : Paramètres › Assistants vocaux › Exposer › ajouter « État aquarium » (Google Assistant via Home Assistant Cloud). Il apparaît dans Google Home comme une scène.</li>
+                            <li><strong>Google Home</strong> : Automatisations › + › Personnel › Démarreur « Lorsque je dis à Google Assistant » : <em>état aquarium</em> › Action « Régler les appareils de la maison » › Scènes › « État aquarium ».</li>
+                            <li>Dire « <strong>Ok Google, état aquarium</strong> ».</li>
+                        </ol>
+                        <div class="form-group">
+                            <label for="ha-url">Adresse lue par Home Assistant</label>
+                            <input id="ha-url" class="form-control" readonly value="{{ ha_url }}">
+                            <p class="help-block">Sur le Raspberry : l'adresse du Pi vue par Home Assistant, par ex. <code>http://192.168.1.16/aqua/api/etat</code>.</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="ha-token">Jeton secret</label>
+                            <input id="ha-token" class="form-control ha-token" readonly value="{{ ha_token }}">
+                        </div>
+                        <form method="post" action="{{ path('configuration_ha_token') }}">
+                            {{ include('_partials/csrf.html.twig') }}
+                            <button type="submit" class="btn btn-default" onclick="return confirm('Créer un nouveau jeton ? L\'ancien ne fonctionnera plus dans Home Assistant.')"><i class="fa fa-refresh"></i> Nouveau jeton</button>
+                        </form>
+                    </div>
+                    <div>
+                        <div class="ha-yaml-head"><strong>Configuration Home Assistant</strong> <button type="button" class="btn btn-default btn-xs" id="ha-copy"><i class="fa fa-copy"></i> Copier</button></div>
+                        <pre class="ha-yaml" id="ha-yaml">{{ ha_yaml }}</pre>
+                        <p class="help-block">Exemple de phrase lue : « Eau à 25,6 degrés. Attention, 1 problème : cuve eau osmosée : niveau bas, cuve à remplir. 2 choses à faire : … »</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
         </div>
     </div>
 {% endblock %}
@@ -432,6 +469,18 @@
                 $result.addClass('is-error').text((xhr.responseJSON && xhr.responseJSON.message) || 'Erreur ' + xhr.status);
             }).always(function () {
                 $btn.prop('disabled', false).find('.fa').removeClass('fa-spinner fa-spin').addClass('fa-paper-plane');
+            });
+        });
+        // configuration Home Assistant : copie dans le presse-papiers
+        $('#ha-copy').on('click', function () {
+            var btn = this, text = document.getElementById('ha-yaml').textContent;
+            (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+                btn.innerHTML = '<i class="fa fa-check"></i> Copié';
+            }, function () {
+                var range = document.createRange();
+                range.selectNodeContents(document.getElementById('ha-yaml'));
+                window.getSelection().removeAllRanges();
+                window.getSelection().addRange(range);
             });
         });
         // le sujet affiché dans les étapes suit le champ

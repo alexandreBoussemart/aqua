@@ -7,6 +7,7 @@ use App\Mail\MailSettings;
 use App\Mail\PushNotifier;
 use App\Repository\PushConfigRepository;
 use App\Mail\Notifier;
+use App\Repository\ApiTokenRepository;
 use App\Repository\ConfigRepository;
 use App\Repository\LogRepository;
 use App\Repository\MailConfigRepository;
@@ -71,7 +72,7 @@ final class ConfigurationController extends AbstractController
     }
 
     #[Route('', name: 'configuration', methods: ['GET'])]
-    public function index(ConfigRepository $config, StatusRepository $status, Reminders $reminders, MeasureRepository $measures, SensorReader $sensors, PushConfigRepository $pushConfig): Response
+    public function index(ConfigRepository $config, StatusRepository $status, Reminders $reminders, MeasureRepository $measures, SensorReader $sensors, PushConfigRepository $pushConfig, ApiTokenRepository $apiTokens): Response
     {
         $values = $config->all();
         foreach ($values as &$value) {
@@ -99,6 +100,9 @@ final class ConfigurationController extends AbstractController
             'alert_levels' => $pushConfig->levels(),
             'alert_sources' => AlertLevels::SOURCES,
             'level_labels' => array_map(fn(array $l) => $l['label'], AlertLevels::LEVELS),
+            'ha_url' => $haUrl = $this->generateUrl('api_state', [], \Symfony\Component\Routing\Generator\UrlGeneratorInterface::ABSOLUTE_URL),
+            'ha_token' => $haToken = $apiTokens->token(),
+            'ha_yaml' => self::homeAssistantYaml($haUrl, $haToken),
         ]);
     }
 
@@ -167,6 +171,53 @@ final class ConfigurationController extends AbstractController
         }
 
         return $this->json(['ok' => true, 'message' => sprintf('Notification « %s » envoyée sur le sujet %s.', AlertLevels::LEVELS[$level]['label'], $settings['topic'])]);
+    }
+
+    /** Nouveau jeton Home Assistant (l'ancien cesse de fonctionner). */
+    #[Route('/home-assistant/jeton', name: 'configuration_ha_token', methods: ['POST'])]
+    public function regenerateHaToken(ApiTokenRepository $apiTokens): Response
+    {
+        $apiTokens->regenerate();
+        $this->notify('Nouveau jeton Home Assistant créé : mettre à jour la configuration de Home Assistant.');
+
+        return $this->redirectToRoute('configuration', ['_fragment' => 'notifications']);
+    }
+
+    /** Configuration Home Assistant prête à copier : capteur REST + script de lecture à voix haute. */
+    public static function homeAssistantYaml(string $url, string $token): string
+    {
+        $ssl = str_starts_with($url, 'https://') ? "\n    verify_ssl: false  # certificat local (mkcert) : à retirer avec un certificat reconnu" : '';
+
+        return <<<YAML
+            # configuration.yaml de Home Assistant (puis Outils de développement › Vérifier et redémarrer)
+            rest:
+              - resource: {$url}
+                headers:
+                  Authorization: "Bearer {$token}"
+                scan_interval: 60{$ssl}
+                sensor:
+                  - name: "Aquarium état"
+                    unique_id: aquarium_etat
+                    value_template: "{{ value_json.level }}"
+                    json_attributes: [speech, errors, tasks, temperature]
+
+            script:
+              etat_aquarium:
+                alias: "État aquarium"
+                icon: mdi:fishbowl
+                sequence:
+                  - action: homeassistant.update_entity
+                    target:
+                      entity_id: sensor.aquarium_etat
+                  - delay: 2
+                  - action: tts.speak
+                    target:
+                      entity_id: tts.home_assistant_cloud
+                    data:
+                      media_player_entity_id: media_player.REMPLACER_PAR_TON_ENCEINTE
+                      message: "{{ state_attr('sensor.aquarium_etat', 'speech') }}"
+                      language: fr-FR
+            YAML;
     }
 
     #[Route('/criticite', name: 'configuration_alert_levels', methods: ['POST'])]
