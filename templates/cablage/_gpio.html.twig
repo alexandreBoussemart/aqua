@@ -1,19 +1,6 @@
-{% extends 'base.html.twig' %}
-{% block title %}Câblage GPIO{% endblock %}
-
-{% macro pin_label(pin, side) %}
-    <div class="gpio-label gpio-label-{{ side }}{{ pin.connection ? ' is-used gpio-' ~ pin.type }}">
-        {% if pin.connection %}
-            <span class="gpio-label-title">{{ pin.connection.label }}</span>
-            <span class="gpio-label-sub">{{ pin.name }}</span>
-        {% else %}
-            <span class="gpio-label-free">{{ pin.name }}</span>
-        {% endif %}
-    </div>
-{% endmacro %}
-
-{% block body %}
-    <div class="row first-bloc">
+{# Onglet « Câblage GPIO » de la page Câblage. #}
+{% import 'cablage/_macros.html.twig' as gpio %}
+    <div class="row">
         <div class="col-md-12 col-sm-12 col-xs-12">
             <div class="x_panel">
                 <div class="x_title">
@@ -33,12 +20,12 @@
                             <div class="gpio-board-title"><i class="fa fa-plug"></i> Raspberry Pi 4 — GPIO</div>
                             {% for row in rows %}
                                 <div class="gpio-row">
-                                    {{ _self.pin_label(row.left, 'left') }}
+                                    {{ gpio.pin_label(row.left, 'left') }}
                                     <span class="gpio-wire{{ row.left.connection ? ' is-used gpio-' ~ row.left.type }}"></span>
                                     <span class="gpio-pin gpio-{{ row.left.type }}{{ row.left.connection ? ' is-used' }}" title="Broche {{ row.left.number }} · {{ row.left.name }}">{{ row.left.number }}</span>
                                     <span class="gpio-pin gpio-{{ row.right.type }}{{ row.right.connection ? ' is-used' }}" title="Broche {{ row.right.number }} · {{ row.right.name }}">{{ row.right.number }}</span>
                                     <span class="gpio-wire{{ row.right.connection ? ' is-used gpio-' ~ row.right.type }}"></span>
-                                    {{ _self.pin_label(row.right, 'right') }}
+                                    {{ gpio.pin_label(row.right, 'right') }}
                                 </div>
                             {% endfor %}
                         </div>
@@ -74,10 +61,21 @@
                         <i class="fa fa-info-circle"></i>
                         Les capteurs de niveau sont des contacts secs reliés entre la broche et la masse (résistance de tirage interne activée par le service GPIO).
                         Toutes les broches sont gérées par le service GPIO permanent <code>scripts/gpio_service.py</code> (brochage : <code>config/gpio.json</code>) ;
-                        au démarrage et à l'arrêt du service, tous les relais sont coupés (cf. page <a href="{{ path('relais') }}">Test relais</a>).
+                        au démarrage et à l'arrêt du service, tous les relais sont mis au repos (bobine non alimentée) : les prises câblées sur la borne <strong>NC</strong>
+                        restent alimentées (comme lorsque le Pi est éteint), celles sur la borne <strong>NO</strong> sont coupées (cf. page <a href="{{ path('relais') }}">Relais</a>).
+                    </p>
+                    <p class="info">
+                        <i class="fa fa-th"></i>
+                        Pour que les relais restent au repos pendant le démarrage du Pi (avant le service GPIO), ajouter dans <code>/boot/firmware/config.txt</code> :
+                    </p>
+                    <pre>{{ boot_config|join("\n") }}</pre>
+                    <p class="info">
+                        <i class="fa fa-exclamation-triangle"></i>
+                        Laisser le SPI et l'UART désactivés (broches 19, 21, 23, 26 utilisées par les relais). Modules relais avec le cavalier sur <strong>H</strong>
+                        (déclenchement à l'état haut) : tous les appareils sont sur des broches tirées à l'état bas dès la mise sous tension (GPIO 9 à 27),
+                        les GPIO 5, 6 et 7 (tirés à l'état haut) ne commandent que les prises libres 13 à 15.
                     </p>
                 </div>
             </div>
         </div>
     </div>
-{% endblock %}

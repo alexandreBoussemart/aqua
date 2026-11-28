@@ -35,12 +35,33 @@ final class Equipment
         self::OSMOLATEUR => "L'osmolateur",
     ];
 
-    /** relais pilotables (noms de config/gpio.json) => libellé */
+    /**
+     * Relais / prises (noms de config/gpio.json, dans l'ordre des prises) :
+     * label, icon (Font Awesome 4), auto = cron qui pilote la prise (un changement manuel peut être annulé au tour suivant),
+     * locked = non pilotable depuis l'interface.
+     */
     public const RELAYS = [
-        'ecumeur' => 'Relais alimentation écumeur',
-        'pompe_osmolateur' => 'Relais pompe osmolateur',
-        'refuge_eclairage' => 'Relais éclairage refuge',
+        'brassage_1' => ['label' => 'Pompe de brassage 1', 'icon' => 'fa-refresh'],
+        'brassage_2' => ['label' => 'Pompe de brassage 2', 'icon' => 'fa-refresh'],
+        'brassage_3' => ['label' => 'Pompe de brassage 3', 'icon' => 'fa-refresh'],
+        'pompe_osmolateur' => ['label' => 'Pompe osmolateur', 'icon' => 'fa-tint', 'auto' => 'cron osmolateur'],
+        'pompe_remontee' => ['label' => 'Pompe de remontée', 'icon' => 'fa-arrow-circle-up'],
+        'pompe_refuge' => ['label' => 'Pompe du refuge', 'icon' => 'fa-recycle'],
+        'ecumeur' => ['label' => 'Écumeur', 'icon' => 'fa-filter', 'auto' => 'cron écumeur'],
+        'refuge_eclairage' => ['label' => 'Éclairage refuge', 'icon' => 'fa-leaf', 'auto' => 'plage horaire du refuge'],
+        'eclairage_aquarium' => ['label' => 'Éclairage aquarium', 'icon' => 'fa-sun-o'],
+        'eclairage_decante' => ['label' => 'Éclairage décante', 'icon' => 'fa-lightbulb-o'],
+        'chauffage' => ['label' => 'Chauffage', 'icon' => 'fa-fire'],
+        'alimentation_raspberry' => ['label' => 'Alimentation Raspberry', 'icon' => 'fa-power-off', 'locked' => true],
+        'prise_13' => ['label' => 'Prise 13', 'icon' => 'fa-plug'],
+        'prise_14' => ['label' => 'Prise 14', 'icon' => 'fa-plug'],
+        'prise_15' => ['label' => 'Prise 15', 'icon' => 'fa-plug'],
     ];
+
+    public static function relayLabel(string $relay): string
+    {
+        return self::RELAYS[$relay]['label'] ?? $relay;
+    }
 
     /** Rappels hebdomadaires (mail quotidien + calendrier du dashboard) */
     public const WEEKLY_FEEDING = [

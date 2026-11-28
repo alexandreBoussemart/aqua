@@ -1,0 +1,64 @@
+{# Onglet « Câblage prises » : 3 rallonges de 5 prises posées à l'horizontale (strips = GpioWiring::sockets() par 5). #}
+<div class="row">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title">
+                <h2>Câblage prises <small>3 rallonges de 5 prises, posées à l'horizontale · prise n° = relais n° (IN1 à IN15 de la carte relais)</small></h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content2">
+                <ul class="gpio-legend strip-legend">
+                    <li><span class="strip-contact is-nc">NC</span> Alimentée au repos : reste allumée si le Pi est éteint ou planté</li>
+                    <li><span class="strip-contact is-no">NO</span> Coupée au repos : éteinte si le Pi est éteint ou planté</li>
+                    <li><span class="socket-auto">auto</span> Pilotée par un cron</li>
+                    <li><i class="fa fa-lock"></i> Non pilotable depuis l'interface</li>
+                </ul>
+
+                <div class="strips-scroll">
+                    {% for strip in strips %}
+                        <div class="strip">
+                            <div class="strip-title">
+                                <strong>Rallonge {{ loop.index }}</strong>
+                                <span>prises {{ strip|first.n }} à {{ strip|last.n }} · relais IN{{ strip|first.n }} à IN{{ strip|last.n }}</span>
+                            </div>
+                            <div class="strip-body">
+                                <span class="strip-cord" aria-hidden="true"></span>
+                                {% for s in strip %}
+                                    <div class="strip-socket{{ s.free ? ' is-free' }}">
+                                        <span class="strip-number">{{ s.n }}</span>
+                                        <span class="strip-face" aria-hidden="true">
+                                            <span class="strip-earth"></span>
+                                            <span class="strip-hole"></span><span class="strip-hole"></span>
+                                        </span>
+                                        <span class="strip-label">
+                                            <i class="fa {{ s.icon }}" aria-hidden="true"></i>
+                                            {{ s.free ? 'Libre' : s.label }}
+                                            {% if s.locked %}<i class="fa fa-lock" title="Non pilotable depuis l'interface"></i>{% endif %}
+                                        </span>
+                                        <span class="strip-badges">
+                                            <span class="strip-contact is-{{ s.contact|lower }}" title="{{ s.contact == 'NC' ? 'Borne NC : alimentée au repos' : 'Borne NO : coupée au repos' }}">{{ s.contact }}</span>
+                                            {% if s.auto %}<span class="socket-auto" title="Pilotée automatiquement ({{ s.auto }})">auto</span>{% endif %}
+                                        </span>
+                                        <span class="strip-gpio">IN{{ s.n }} · GPIO {{ s.bcm }} · broche {{ s.pin }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <p class="info">
+                    <i class="fa fa-info-circle"></i>
+                    Chaque prise passe par son relais : la <strong>phase</strong> du secteur arrive sur la borne <strong>COM</strong> du relais et repart vers la prise
+                    par la borne <strong>NC</strong> ou <strong>NO</strong> indiquée ; le neutre et la terre vont directement aux prises.
+                    La borne de chaque prise se règle dans <code>config/gpio.json</code> (<code>contact</code>) et doit correspondre au câblage réel.
+                </p>
+                <p class="info">
+                    <i class="fa fa-exclamation-triangle"></i>
+                    Partie 230 V : travailler hors tension, relais et borniers dans un boîtier fermé, rallonges protégées par un disjoncteur différentiel 30 mA.
+                    Vérifier que le pouvoir de coupure des relais (souvent 10 A) couvre le chauffage et les pompes.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

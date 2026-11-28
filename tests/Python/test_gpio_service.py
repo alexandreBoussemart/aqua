@@ -44,18 +44,40 @@ class BoardTest(unittest.TestCase):
         with open(os.path.join(self.pins.name, str(CONFIG['inputs'][name])), 'w') as f:
             f.write(str(value))
 
-    def test_all_relays_off_at_startup(self):
-        self.assertEqual({'ecumeur': False, 'pompe_osmolateur': False, 'refuge_eclairage': False}, self.board.status())
-        self.assertEqual(GPIO.HIGH, GPIO.outputs[self.pin('pompe_osmolateur')], 'active à l\'état bas : coupée = HIGH')
-        self.assertEqual(GPIO.LOW, GPIO.outputs[self.pin('ecumeur')], 'écumeur actif à l\'état haut : coupé = LOW')
+    def test_relays_at_rest_on_startup(self):
+        status = self.board.status()
+        self.assertEqual(set(CONFIG['relays']), set(status))
+        for name, spec in CONFIG['relays'].items():
+            self.assertEqual(spec['contact'] == 'NC', status[name], '%s : au repos, seule une prise NC est alimentée' % name)
+            self.assertEqual(GPIO.LOW, GPIO.outputs[spec['pin']], '%s : module déclenché à l\'état haut, bobine au repos = LOW' % name)
+        self.assertFalse(status['pompe_osmolateur'])
+        self.assertTrue(status['alimentation_raspberry'])
 
-    def test_relay_levels_follow_active_low(self):
-        self.board.set('pompe_osmolateur', True)
-        self.board.set('ecumeur', True)
-        self.assertEqual(GPIO.LOW, GPIO.outputs[self.pin('pompe_osmolateur')])
+    def test_relay_levels_follow_contact(self):
+        self.board.set('pompe_osmolateur', True)  # NO : on = bobine alimentée = HIGH
+        self.board.set('ecumeur', False)  # NC : off = bobine alimentée = HIGH
+        self.assertEqual(GPIO.HIGH, GPIO.outputs[self.pin('pompe_osmolateur')])
         self.assertEqual(GPIO.HIGH, GPIO.outputs[self.pin('ecumeur')])
         self.board.set('pompe_osmolateur', False)
-        self.assertEqual(GPIO.HIGH, GPIO.outputs[self.pin('pompe_osmolateur')])
+        self.board.set('ecumeur', True)
+        self.assertEqual(GPIO.LOW, GPIO.outputs[self.pin('pompe_osmolateur')])
+        self.assertEqual(GPIO.LOW, GPIO.outputs[self.pin('ecumeur')])
+
+    def test_active_low_board(self):
+        board = gpio_service.Board({'inputs': {}, 'relays': {'r': {'pin': 2, 'active_low': True, 'contact': 'NO'}}})
+        self.assertEqual(GPIO.HIGH, GPIO.outputs[2])
+        board.set('r', True)
+        self.assertEqual(GPIO.LOW, GPIO.outputs[2])
+
+    def test_active_high_board(self):
+        board = gpio_service.Board({'inputs': {}, 'relays': {'r': {'pin': 2, 'active_low': False, 'contact': 'NO'}}})
+        self.assertEqual(GPIO.LOW, GPIO.outputs[2])
+        board.set('r', True)
+        self.assertEqual(GPIO.HIGH, GPIO.outputs[2])
+
+    def test_invalid_contact_is_rejected(self):
+        with self.assertRaises(ValueError):
+            gpio_service.Board({'inputs': {}, 'relays': {'r': {'pin': 2, 'contact': 'XX'}}})
 
     def test_read_inputs(self):
         self.write_input('osmolateur_niveau_ok', 0)
@@ -81,17 +103,19 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(['pompe_osmolateur'], self.board.check_watchdogs())
         self.assertFalse(self.board.status()['pompe_osmolateur'])
         self.assertTrue(self.board.status()['refuge_eclairage'])
-        self.assertEqual(GPIO.HIGH, GPIO.outputs[self.pin('pompe_osmolateur')])
+        self.assertEqual(GPIO.LOW, GPIO.outputs[self.pin('pompe_osmolateur')])
 
-    def test_all_off(self):
+    def test_rest(self):
         self.board.set('refuge_eclairage', True)
-        self.board.all_off()
-        self.assertFalse(any(self.board.status().values()))
+        self.board.set('brassage_1', False)
+        self.board.rest()
+        self.assertEqual({n: s['contact'] == 'NC' for n, s in CONFIG['relays'].items()}, self.board.status())
+        self.assertTrue(all(GPIO.outputs[s['pin']] == GPIO.LOW for s in CONFIG['relays'].values()))
 
     def test_handle_requests(self):
         self.assertEqual({'ok': True}, gpio_service.handle(self.board, {'op': 'ping'}))
-        self.assertEqual({'ok': True, 'on': True}, gpio_service.handle(self.board, {'op': 'set', 'relay': 'ecumeur', 'on': True}))
-        self.assertTrue(gpio_service.handle(self.board, {'op': 'status'})['relays']['ecumeur'])
+        self.assertEqual({'ok': True, 'on': True}, gpio_service.handle(self.board, {'op': 'set', 'relay': 'refuge_eclairage', 'on': True}))
+        self.assertTrue(gpio_service.handle(self.board, {'op': 'status'})['relays']['refuge_eclairage'])
         self.assertFalse(gpio_service.handle(self.board, {'op': 'read', 'inputs': ['x']})['ok'])
         self.assertFalse(gpio_service.handle(self.board, {'op': 'reboot'})['ok'])
 

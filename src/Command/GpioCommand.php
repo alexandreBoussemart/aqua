@@ -38,7 +38,7 @@ final class GpioCommand extends Command
                 return Command::INVALID;
             }
             $this->gpio->setRelay($relay, $action === 'on');
-            $io->success(sprintf('%s : %s', Equipment::RELAYS[$relay], strtoupper($action)));
+            $io->success(sprintf('%s : %s', Equipment::relayLabel($relay), strtoupper($action)));
 
             return Command::SUCCESS;
         }
@@ -47,9 +47,10 @@ final class GpioCommand extends Command
         $io->section('Relais');
         $rows = [];
         foreach ($this->gpio->relays() as $name => $on) {
-            $rows[] = [$name, 'GPIO ' . $config['relays'][$name]['pin'], $on ? '<info>ON</info>' : 'OFF'];
+            $spec = $config['relays'][$name];
+            $rows[] = [$spec['n'] ?? '', $name, Equipment::relayLabel($name), 'GPIO ' . $spec['pin'], $spec['contact'] ?? 'NO', $on ? '<info>ON</info>' : 'OFF'];
         }
-        $io->table(['Relais', 'Broche', 'État'], $rows);
+        $io->table(['Prise', 'Relais', 'Libellé', 'Broche', 'Contact', 'État'], $rows);
 
         $io->section('Capteurs (1 = contact ouvert)');
         $rows = [];

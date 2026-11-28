@@ -9,10 +9,11 @@ use App\Repository\MeasureRepository;
 use App\Repository\StateRepository;
 use App\Service\Charts;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** Pages de consultation : logs, monitoring, schéma, câblage GPIO. */
+/** Pages de consultation : logs, monitoring, schéma, câblage (GPIO et prises). */
 final class PageController extends AbstractController
 {
     #[Route('/logs', name: 'logs', methods: ['GET'])]
@@ -45,16 +46,27 @@ final class PageController extends AbstractController
         ]);
     }
 
-    #[Route('/cablage-gpio', name: 'gpio', methods: ['GET'])]
-    public function gpio(): Response
+    #[Route('/cablage-gpio', name: 'gpio_legacy', methods: ['GET'])]
+    public function gpioLegacy(): Response
     {
+        return $this->redirectToRoute('cablage', [], Response::HTTP_MOVED_PERMANENTLY);
+    }
+
+    /** Câblage : onglets « Câblage GPIO » (connecteur du Pi), « Câblage prises » (3 rallonges de 5 prises) et « Câblage relais » (modules 1 relais). */
+    #[Route('/cablage', name: 'cablage', methods: ['GET'])]
+    public function cablage(#[Autowire('%kernel.project_dir%')] string $projectDir): Response
+    {
+        $config = json_decode((string)file_get_contents($projectDir . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR);
         $connections = GpioWiring::CONNECTIONS;
         ksort($connections);
 
-        return $this->render('gpio/index.html.twig', [
+        return $this->render('cablage/index.html.twig', [
+            'sockets' => $sockets = GpioWiring::sockets($config['relays']),
+            'strips' => array_chunk($sockets, GpioWiring::SOCKETS_PER_STRIP),
             'rows' => GpioWiring::rows(),
             'connections' => $connections,
             'type_labels' => GpioWiring::TYPE_LABELS,
+            'boot_config' => GpioWiring::bootConfig($config['relays']),
         ]);
     }
 

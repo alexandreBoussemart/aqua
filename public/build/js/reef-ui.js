@@ -80,6 +80,41 @@
     window.addEventListener('scroll', close, true);
     window.addEventListener('resize', close);
 
+    // prises (_partials/sockets.html.twig) : bascule en AJAX, état réel relu auprès du service GPIO
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form.classList || !form.classList.contains('socket-form') || !window.fetch) {
+            return;
+        }
+        e.preventDefault();
+        var socket = form.closest('.socket'), button = form.querySelector('.socket-toggle');
+        socket.classList.add('is-busy');
+        fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'},
+            credentials: 'same-origin'
+        }).then(function (r) {
+            return r.json();
+        }).then(function (data) {
+            var state = data.on === true ? 'on' : (data.on === false ? 'off' : 'unknown');
+            socket.classList.remove('is-on', 'is-off', 'is-unknown');
+            socket.classList.add('is-' + state);
+            socket.querySelector('.socket-state').textContent = {on: 'Allumée', off: 'Éteinte', unknown: 'Inconnu'}[state];
+            button.setAttribute('aria-checked', state === 'on' ? 'true' : 'false');
+            button.setAttribute('aria-label', socket.querySelector('.socket-label').textContent + ' : ' + (state === 'on' ? 'éteindre' : 'allumer'));
+            button.disabled = state === 'unknown';
+            form.action = state === 'on' ? form.getAttribute('data-url-off') : form.getAttribute('data-url-on');
+            if (!data.ok) {
+                window.alert(data.message);
+            }
+        }).catch(function () {
+            window.alert('Impossible de joindre le serveur.');
+        }).then(function () {
+            socket.classList.remove('is-busy');
+        });
+    });
+
     // loader « poisson-clown » pendant l'envoi d'un formulaire (les AJAX l'affichent via showLoader() de custom.js)
     document.addEventListener('submit', function (e) {
         var form = e.target;

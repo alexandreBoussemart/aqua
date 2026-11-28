@@ -381,6 +381,108 @@ ul.to_do li {
 .title-relais.off h2::after { background: $coral !important; }
 .title-relais.unknown h2::after { background: #9AA9B5 !important; }
 
+// --- Prises (accueil + page Relais, _partials/sockets.html.twig) ---------------------------
+.sockets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.socket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 10px 12px;
+  border-radius: 14px;
+  background: #fff;
+  border: 2px solid rgba($muted, 0.25);
+  text-align: center;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+
+  &.is-on {
+    border-color: $seaweed;
+    background: linear-gradient(180deg, rgba($seaweed, 0.10), #fff 70%);
+    box-shadow: 0 6px 16px rgba($seaweed, 0.18);
+    .socket-icon { color: $seaweed; }
+  }
+  &.is-off .socket-icon { color: $muted; opacity: 0.7; }
+  &.is-unknown { opacity: 0.6; }
+  &.is-busy { opacity: 0.6; pointer-events: none; }
+}
+
+.socket-number {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-family: $font-title;
+  font-size: 12px;
+  color: $muted;
+}
+
+.socket-auto {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgba($lagoon, 0.12);
+  color: $ocean;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: help;
+}
+
+.socket-icon { font-size: 26px; margin-top: 6px; }
+.socket-label { font-family: $font-title; font-weight: 600; color: $ink; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; }
+.socket-state { font-size: 12px; font-weight: 700; color: $muted; }
+.socket.is-on .socket-state { color: $seaweed; }
+.socket-locked-info { font-size: 11px; color: $muted; }
+.socket-form { margin: 0; }
+
+.socket-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  padding: 2px 8px;
+  cursor: pointer;
+
+  &:disabled { cursor: not-allowed; }
+  &:focus-visible { outline: 2px solid $lagoon; outline-offset: 2px; border-radius: 8px; }
+}
+
+.socket-switch {
+  position: relative;
+  width: 46px;
+  height: 24px;
+  border-radius: 12px;
+  background: rgba($muted, 0.35);
+  transition: background 0.2s;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba($abyss, 0.3);
+    transition: transform 0.2s;
+  }
+}
+.socket.is-on .socket-switch { background: $seaweed; }
+.socket.is-on .socket-switch::after { transform: translateX(22px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .socket, .socket-switch, .socket-switch::after { transition: none; }
+}
+
 // --- Pied de page : sable --------------------------------------------------------------------
 .footer {
   background: transparent !important;
@@ -980,6 +1082,166 @@ body.login .reef-decor .shrimp { bottom: 18px; }
 
 // libellé court : uniquement en mode réduit
 .menu-short { display: none; }
+
+// --- Page « Câblage » : onglets + rallonges (templates/cablage/) ------------------------------
+.cablage-tabs {
+  border-bottom: 2px solid rgba($lagoon, 0.25);
+  margin-bottom: 12px;
+
+  > li > a {
+    font-family: $font-title;
+    font-weight: 600;
+    color: $ocean;
+    border-radius: 12px 12px 0 0;
+    margin-right: 4px;
+    background: rgba(#fff, 0.6);
+  }
+  > li.active > a,
+  > li.active > a:hover,
+  > li.active > a:focus {
+    color: #fff;
+    background: linear-gradient(180deg, $lagoon, $ocean);
+    border-color: transparent;
+  }
+}
+
+.strips-scroll { overflow-x: auto; padding-bottom: 6px; }
+
+.strip { min-width: 760px; margin: 0 0 22px 0; }
+
+.strip-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 8px 34px;
+  color: $muted;
+  strong { font-family: $font-title; font-size: 16px; color: $ink; }
+}
+
+.strip-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-left: 34px;
+  padding: 16px 18px 14px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #EEF2F5 100%);
+  border: 2px solid #D5DEE5;
+  box-shadow: 0 8px 20px rgba($deep, 0.12), inset 0 -3px 0 rgba($deep, 0.06);
+}
+
+// cordon d'alimentation qui sort à gauche de la rallonge
+.strip-cord {
+  position: absolute;
+  left: -34px;
+  top: 50%;
+  width: 34px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 4px 0 0 4px;
+  background: #3D4A55;
+}
+
+.strip-socket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+  text-align: center;
+
+  &.is-free { opacity: 0.55; }
+}
+
+.strip-number {
+  position: absolute;
+  top: -6px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  line-height: 22px;
+  border-radius: 50%;
+  background: $ocean;
+  color: #fff;
+  font-family: $font-title;
+  font-size: 12px;
+}
+
+// prise française : 2 trous + broche de terre
+.strip-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #FFFFFF, #E3E9EE 75%);
+  border: 2px solid #CBD5DD;
+  box-shadow: inset 0 3px 6px rgba($deep, 0.15);
+}
+.strip-hole { width: 10px; height: 10px; border-radius: 50%; background: #2B3640; }
+.strip-earth {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 6px;
+  height: 11px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: #B0BCC6;
+}
+
+.strip-label {
+  font-family: $font-title;
+  font-weight: 600;
+  color: $ink;
+  line-height: 1.2;
+  min-height: 2.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  .fa { color: $lagoon; }
+  .fa-lock { color: $muted; }
+}
+
+.strip-badges { display: flex; gap: 4px; align-items: center; }
+.strip-badges .socket-auto, .strip-legend .socket-auto { position: static; }
+
+.strip-contact {
+  padding: 0 7px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  &.is-nc { background: $seaweed; }
+  &.is-no { background: $anemone; }
+}
+
+.strip-gpio { font-size: 11px; color: $muted; white-space: nowrap; }
+
+.strip-legend li { display: flex; align-items: center; gap: 6px; }
+
+// onglet « Câblage relais »
+.relay-diagram-scroll { overflow-x: auto; }
+.relay-diagram { display: block; width: 100%; min-width: 760px; max-width: 1000px; margin: 0 auto 10px; font-family: $font; }
+.rd-box { fill: #fff; stroke: #CBD5DD; stroke-width: 2; }
+.rd-pi { fill: #E6F4EA; stroke: #2F9E44; }
+.rd-psu { fill: #FFF4E6; stroke: $anemone; }
+.rd-title { font-family: $font-title; font-weight: 600; font-size: 16px; fill: $ink; }
+.rd-sub { font-size: 12px; fill: $muted; }
+.rd-term { font-size: 14px; font-weight: 700; fill: $ink; }
+.rd-pcb { font-size: 14px; font-weight: 700; fill: #fff; }
+.rd-relay { font-size: 13px; font-weight: 700; fill: #fff; }
+.rd-jumper { font-size: 14px; font-weight: 700; fill: #212529; }
+.rd-note { font-size: 13px; font-weight: 700; fill: $coral-dark; }
+.rd-legend text { font-size: 13px; fill: $ink; }
+.relay-steps { padding-left: 20px; li { margin-bottom: 6px; } }
+.relay-table { margin-top: 12px; }
+.strip-number.is-static { position: static; display: inline-block; text-align: center; margin-right: 4px; }
 
 // --- Page « Câblage GPIO » ---------------------------------------------------------------------------------
 $gpio-colors: (

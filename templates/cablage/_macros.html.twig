@@ -1,0 +1,10 @@
+{% macro pin_label(pin, side) %}
+    <div class="gpio-label gpio-label-{{ side }}{{ pin.connection ? ' is-used gpio-' ~ pin.type }}">
+        {% if pin.connection %}
+            <span class="gpio-label-title">{{ pin.connection.label }}</span>
+            <span class="gpio-label-sub">{{ pin.name }}</span>
+        {% else %}
+            <span class="gpio-label-free">{{ pin.name }}</span>
+        {% endif %}
+    </div>
+{% endmacro %}

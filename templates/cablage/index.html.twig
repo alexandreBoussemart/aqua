@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+{% block title %}Câblage{% endblock %}
+
+{% block body %}
+    <div class="row first-bloc">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <ul class="nav nav-tabs cablage-tabs" role="tablist">
+                <li role="presentation" class="active">
+                    <a href="#cablage-gpio" aria-controls="cablage-gpio" role="tab" data-toggle="tab"><i class="fa fa-th"></i> Câblage GPIO</a>
+                </li>
+                <li role="presentation">
+                    <a href="#cablage-prises" aria-controls="cablage-prises" role="tab" data-toggle="tab"><i class="fa fa-plug"></i> Câblage prises</a>
+                </li>
+                <li role="presentation">
+                    <a href="#cablage-relais" aria-controls="cablage-relais" role="tab" data-toggle="tab"><i class="fa fa-toggle-on"></i> Câblage relais</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="tab-content">
+        <div role="tabpanel" class="tab-pane active" id="cablage-gpio">
+            {{ include('cablage/_gpio.html.twig') }}
+        </div>
+        <div role="tabpanel" class="tab-pane" id="cablage-prises">
+            {{ include('cablage/_prises.html.twig') }}
+        </div>
+        <div role="tabpanel" class="tab-pane" id="cablage-relais">
+            {{ include('cablage/_relais.html.twig') }}
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        // onglet ouvert d'après l'URL (#cablage-prises) et mémorisé dans l'URL
+        $(function () {
+            if (location.hash) {
+                $('.cablage-tabs a[href="' + location.hash + '"]').tab('show');
+            }
+            $('.cablage-tabs a').on('shown.bs.tab', function (e) {
+                history.replaceState(null, '', $(e.target).attr('href'));
+            });
+        });
+    </script>
+{% endblock %}
