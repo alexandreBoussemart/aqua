@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Tests\Unit\Cron;
+
+use App\Command\Cron\DosageCommand;
+use App\Repository\DosingRepository;
+use App\Service\Dosing;
+use App\Service\DosingException;
+
+/** Pompes doseuses : calibrage, durée de marche, bornes par dose, créneaux (une seule fois, rattrapage limité). */
+final class DosingTest extends CronTestCase
+{
+    private DosingRepository $repo;
+    private Dosing $dosing;
+    /** @var list<float> */
+    private array $slept = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        foreach ([1, 2, 3] as $id) {
+            $this->db->insert('dosing_pump', ['id' => $id, 'relay' => 'dose_' . $id, 'name' => 'Pompe doseuse ' . $id]);
+        }
+        $this->repo = new DosingRepository($this->db);
+        $this->dosing = new Dosing($this->repo, $this->tools->relay, $this->varDir . '/lock', function (float $s) {
+            $this->slept[] = $s;
+        });
+    }
+
+    private function at(string $time): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable('today ' . $time);
+    }
+
+    public function testUncalibratedPumpNeverDoses(): void
+    {
+        try {
+            $this->dosing->dose(1, 5);
+            self::fail('dose sans calibrage');
+        } catch (DosingException $e) {
+            self::assertStringContainsString('non calibrée', $e->getMessage());
+        }
+        self::assertSame([], $this->gpio->commands);
+        self::assertSame(0, (int)$this->db->fetchOne('SELECT ok FROM dosing_log'), 'refus journalisé');
+    }
+
+    public function testCalibrationGivesRunningTime(): void
+    {
+        $flow = $this->dosing->calibrate(1, 30, 15); // 15 ml en 30 s
+        self::assertEqualsWithDelta(0.5, $flow, 0.0001);
+        $pump = $this->repo->find(1);
+        self::assertNotNull($pump);
+        self::assertSame(100.0, Dosing::secondsFor($pump, Dosing::CHECK_ML), '50 ml : 100 s');
+        self::assertNotNull($pump['calibrated_at']);
+    }
+
+    public function testDoseRunsPumpForComputedTimeThenStops(): void
+    {
+        $this->dosing->calibrate(2, 30, 15);
+        self::assertSame(10.0, $this->dosing->dose(2, 5));
+        self::assertEqualsWithDelta(10.0, array_sum($this->slept), 0.01);
+        self::assertFalse($this->gpio->relays['dose_2']);
+        self::assertSame('dose_2:off', end($this->gpio->commands));
+        self::assertEqualsWithDelta(5.0, $this->repo->dosedOn(2, new \DateTimeImmutable()), 0.01);
+    }
+
+    public function testNoDailyCapButPrimingIsNotCounted(): void
+    {
+        $this->dosing->calibrate(1, 10, 10); // 1 ml/s
+        $this->dosing->dose(1, 60);
+        $this->dosing->dose(1, 60); // pas de plafond journalier
+        $this->dosing->run(1, 5, 'amorcage'); // l'amorçage ne va pas dans le bac
+        self::assertEqualsWithDelta(120.0, $this->repo->dosedOn(1, new \DateTimeImmutable()), 0.01);
+    }
+
+    public function testBoundsOnQuantityAndDuration(): void
+    {
+        $this->dosing->calibrate(1, 100, 10); // 0,1 ml/s
+        $this->repo->savePump(1, 'KH', true);
+        foreach ([0.0, 101.0, 80.0] as $ml) { // 80 ml = 800 s > 600 s
+            try {
+                $this->dosing->dose(1, $ml);
+                self::fail("$ml ml accepté");
+            } catch (DosingException) {
+            }
+        }
+        $this->expectException(DosingException::class);
+        $this->dosing->run(1, 500, 'amorcage');
+    }
+
+    public function testScheduleIsDueOnlyOnceAndWithinCatchUp(): void
+    {
+        $this->dosing->calibrate(1, 10, 10);
+        $this->repo->replaceSchedules(1, [['time' => '08:00', 'ml' => 2.0, 'days' => '1234567', 'enabled' => true]]);
+        self::assertSame([], $this->dosing->due($this->at('07:59')), 'pas avant l\'heure');
+        self::assertCount(1, $this->dosing->due($this->at('08:03')), 'rattrapage dans les 5 min');
+        self::assertSame([], $this->dosing->due($this->at('08:05')), 'trop tard : jamais versé en retard');
+
+        $command = new DosageCommand($this->tools, $this->dosing, $this->repo);
+        $command->tick($this->at('08:00'));
+        self::assertSame('state_2', $this->state('dosage')['value']);
+        self::assertEqualsWithDelta(2.0, array_sum($this->slept), 0.01);
+        self::assertSame([], $this->dosing->due($this->at('08:01')), 'déjà versé aujourd\'hui');
+    }
+
+    public function testScheduleFilters(): void
+    {
+        $this->dosing->calibrate(1, 10, 10);
+        $otherDay = (string)(((int)$this->at('08:00')->format('N')) % 7 + 1);
+        $this->repo->replaceSchedules(1, [
+            ['time' => '08:00', 'ml' => 1.0, 'days' => $otherDay, 'enabled' => true],
+            ['time' => '08:00', 'ml' => 1.0, 'days' => '1234567', 'enabled' => false],
+        ]);
+        $this->repo->replaceSchedules(2, [['time' => '08:00', 'ml' => 1.0, 'days' => '1234567', 'enabled' => true]]); // pompe 2 non calibrée
+        self::assertSame([], $this->dosing->due($this->at('08:00')));
+        $this->repo->replaceSchedules(1, [['time' => '08:00', 'ml' => 1.0, 'days' => '1234567', 'enabled' => true]]);
+        $this->repo->savePump(1, 'Pompe doseuse 1', false);
+        self::assertSame([], $this->dosing->due($this->at('08:00')), 'pompe désactivée');
+    }
+
+    public function testRefusedScheduledDoseRaisesCriticalStateOnce(): void
+    {
+        $this->dosing->calibrate(1, 100, 0.1); // 0,001 ml/s : 5 ml demanderaient 5000 s
+        $this->repo->savePump(1, 'Magnésium', true);
+        $this->repo->replaceSchedules(1, [['time' => '08:00', 'ml' => 5.0, 'days' => '1234567', 'enabled' => true]]);
+        $command = new DosageCommand($this->tools, $this->dosing, $this->repo);
+        $command->tick($this->at('08:00'));
+        self::assertSame(['state_1', 1], [$this->state('dosage')['value'], $this->state('dosage')['error']]);
+        self::assertStringContainsString('Magnésium : 5 ml demanderaient', $this->state('dosage')['message']);
+        self::assertSame([], $this->dosing->due($this->at('08:01')), 'refus = créneau traité, pas de nouvel essai');
+        self::assertSame([], $this->slept);
+    }
+}

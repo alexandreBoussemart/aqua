@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 /** Le schéma de câblage (page Câblage GPIO) doit correspondre au brochage du service GPIO (config/gpio.json). */
 final class GpioWiringTest extends TestCase
 {
-    /** @return array{inputs: array<string, int>, relays: array<string, array{n: int, pin: int, active_low?: bool, contact: string, watchdog?: int, circuit?: string}>, leds: array<string, array{pin: int}>} */
+    /** @return array{inputs: array<string, int>, relays: array<string, array{n: int, pin: int, active_low?: bool, contact: string, watchdog?: int, circuit?: string}>} */
     private static function gpioConfig(): array
     {
         return json_decode((string)file_get_contents(dirname(__DIR__, 2) . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -27,7 +27,6 @@ final class GpioWiringTest extends TestCase
             $name = $connection['gpio'];
             $bcm = match ($connection['type']) {
                 GpioWiring::TYPE_RELAY => $config['relays'][$name]['pin'] ?? null,
-                GpioWiring::TYPE_LED => $config['leds'][$name]['pin'] ?? null,
                 default => $config['inputs'][$name] ?? null,
             };
             self::assertSame($connection['bcm'], $bcm, "Broche $pin ($name) : config/gpio.json déclare GPIO " . var_export($bcm, true));
@@ -35,7 +34,7 @@ final class GpioWiringTest extends TestCase
             $declared[] = $name;
         }
         sort($declared);
-        $expected = [...array_keys($config['inputs']), ...array_keys($config['relays']), ...array_keys($config['leds'])];
+        $expected = [...array_keys($config['inputs']), ...array_keys($config['relays'])];
         sort($expected);
         self::assertSame($expected, $declared, 'Chaque entrée / relais de config/gpio.json doit figurer sur le schéma');
     }
@@ -61,7 +60,7 @@ final class GpioWiringTest extends TestCase
     public function testNoPinUsedTwice(): void
     {
         $config = self::gpioConfig();
-        $pins = [...array_values($config['inputs']), ...array_column($config['relays'], 'pin'), ...array_column($config['leds'], 'pin'), 4];
+        $pins = [...array_values($config['inputs']), ...array_column($config['relays'], 'pin'), 4];
         self::assertCount(count($pins), array_unique($pins));
     }
 
@@ -73,7 +72,7 @@ final class GpioWiringTest extends TestCase
     public function testRelaysAreNumberedSocketsWithKnownContact(): void
     {
         $relays = self::gpioConfig()['relays'];
-        self::assertSame(range(1, 10), array_column($relays, 'n'), 'relais numérotés 1 à 10, dans l\'ordre (prises 1 à 7, puis 12 V)');
+        self::assertSame(range(1, 14), array_column($relays, 'n'), 'relais numérotés 1 à 14, dans l\'ordre (prises 1 à 7, puis 12 V)');
         self::assertSame(array_keys(Equipment::RELAYS), array_keys($relays), 'même ordre que Equipment::RELAYS (accueil)');
         foreach ($relays as $name => $relay) {
             self::assertContains($relay['contact'], ['NO', 'NC'], $name);
@@ -87,7 +86,12 @@ final class GpioWiringTest extends TestCase
             self::assertSame('12v', $relays[$name]['circuit'] ?? null, "$name : alimentation 12 V commune, hors rallonges");
             self::assertSame('NO', $relays[$name]['contact'], "$name : coupé si le Pi est éteint");
         }
-        self::assertSame(['pompe_osmolateur', 'refuge_eclairage', 'moteur_filtre_rouleau'], array_column(GpioWiring::sockets($relays, true), 'name'));
+        self::assertSame(['pompe_osmolateur', 'refuge_eclairage', 'moteur_filtre_rouleau', 'dose_1', 'dose_2', 'dose_3', 'nourrisseur'], array_column(GpioWiring::sockets($relays, true), 'name'));
+        foreach (['dose_1', 'dose_2', 'dose_3', 'nourrisseur'] as $name) {
+            self::assertSame('NO', $relays[$name]['contact'], "$name : pompe doseuse arrêtée si le Pi est éteint");
+            self::assertSame(3, $relays[$name]['watchdog'] ?? 0, "$name : coupée si l'appli ne la confirme plus");
+            self::assertGreaterThanOrEqual(9, $relays[$name]['pin'], "$name : broche tirée à l'état bas au démarrage (pas de dose au boot)");
+        }
         self::assertSame('NO', $relays['moteur_filtre_rouleau']['contact']);
         self::assertLessThanOrEqual(5, $relays['moteur_filtre_rouleau']['watchdog'] ?? 0, 'moteur coupé par le service GPIO s\'il n\'est plus confirmé');
         self::assertGreaterThan(0, $relays['moteur_filtre_rouleau']['watchdog'] ?? 0);
@@ -141,9 +145,18 @@ final class GpioWiringTest extends TestCase
         }
     }
 
-    public function testEmergencyLedIsDeclared(): void
+    public function testSensorWiringTable(): void
     {
-        self::assertArrayHasKey(\App\Domain\Equipment::LED_URGENCE, self::gpioConfig()['leds']);
+        $inputs = self::gpioConfig()['inputs'];
+        $sensors = array_column(GpioWiring::sensors($inputs, ['bailling_1' => true]), null, 'name');
+        self::assertEqualsCanonicalizing(array_keys($inputs), array_keys($sensors), 'tous les capteurs de config/gpio.json');
+        foreach ($sensors as $s) {
+            self::assertSame('GND', GpioWiring::HEADER[$s['ground']][0], "{$s['name']} : la masse conseillée est une broche GND");
+            self::assertLessThanOrEqual(6, abs($s['ground'] - $s['pin']), "{$s['name']} : masse proche");
+        }
+        self::assertSame(['Niveau bas', 'Niveau OK'], [$sensors['bailling_2']['closed_means'], $sensors['bailling_2']['open_means']], 'sens par défaut');
+        self::assertSame(['Niveau OK', 'Niveau bas'], [$sensors['bailling_1']['closed_means'], $sensors['bailling_1']['open_means']], 'sens inversé');
+        self::assertSame(25, GpioWiring::nearestGround(26), 'détecteur de fuite : masse broche 25');
     }
 
     public function testHeaderHas40Pins(): void

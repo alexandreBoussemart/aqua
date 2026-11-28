@@ -22,7 +22,7 @@ final class GpioCommand extends Command
     protected function configure(): void
     {
         $this->addArgument('action', InputArgument::OPTIONAL, 'status | on | off', 'status')
-            ->addArgument('relay', InputArgument::OPTIONAL, 'relais : ' . implode(', ', array_keys(Equipment::RELAYS)) . ', ' . Equipment::LED_URGENCE);
+            ->addArgument('relay', InputArgument::OPTIONAL, 'relais : ' . implode(', ', array_keys(Equipment::RELAYS)));
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -32,7 +32,7 @@ final class GpioCommand extends Command
 
         if (in_array($action, ['on', 'off'], true)) {
             $relay = (string)$input->getArgument('relay');
-            if (!isset(Equipment::RELAYS[$relay]) && $relay !== Equipment::LED_URGENCE) {
+            if (!isset(Equipment::RELAYS[$relay])) {
                 $io->error('Relais inconnu. Choix : ' . implode(', ', array_keys(Equipment::RELAYS)));
 
                 return Command::INVALID;
@@ -47,7 +47,7 @@ final class GpioCommand extends Command
         $io->section('Relais');
         $rows = [];
         foreach ($this->gpio->relays() as $name => $on) {
-            $spec = $config['relays'][$name] ?? (($config['leds'][$name] ?? []) + ['n' => 'LED', 'contact' => '—']);
+            $spec = $config['relays'][$name];
             $rows[] = [$spec['n'] ?? '', $name, Equipment::relayLabel($name), 'GPIO ' . $spec['pin'], $spec['contact'] ?? 'NO', $on ? '<info>ON</info>' : 'OFF'];
         }
         $io->table(['Prise', 'Relais', 'Libellé', 'Broche', 'Contact', 'État'], $rows);

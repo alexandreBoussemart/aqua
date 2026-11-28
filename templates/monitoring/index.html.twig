@@ -2,7 +2,8 @@
 {% block title %}Monitoring{% endblock %}
 
 {% block body %}
-    <div class="row first-bloc">
+    {{ include('_partials/system_tabs.html.twig') }}
+    <div class="row">
         {{ include('_partials/panel_chart.html.twig', {title: 'Température raspberry (°C)', chart: chart}) }}
         <div class="col-md-6 col-sm-6 col-xs-12">
             <div class="x_panel">

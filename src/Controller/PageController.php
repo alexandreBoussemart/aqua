@@ -6,8 +6,10 @@ use App\Domain\GpioWiring;
 use App\Repository\ActivityRepository;
 use App\Repository\LogRepository;
 use App\Repository\MeasureRepository;
+use App\Repository\SensorConfigRepository;
 use App\Repository\StateRepository;
 use App\Service\Charts;
+use App\Service\Urgency;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
@@ -54,7 +56,7 @@ final class PageController extends AbstractController
 
     /** Câblage : onglets « Câblage GPIO » (connecteur du Pi), « Câblage prises » (3 rallonges de 5 prises) et « Câblage relais » (modules 1 relais). */
     #[Route('/cablage', name: 'cablage', methods: ['GET'])]
-    public function cablage(#[Autowire('%kernel.project_dir%')] string $projectDir): Response
+    public function cablage(#[Autowire('%kernel.project_dir%')] string $projectDir, SensorConfigRepository $sensorConfig): Response
     {
         $config = json_decode((string)file_get_contents($projectDir . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR);
         $connections = GpioWiring::CONNECTIONS;
@@ -68,7 +70,15 @@ final class PageController extends AbstractController
             'connections' => $connections,
             'type_labels' => GpioWiring::TYPE_LABELS,
             'boot_config' => GpioWiring::bootConfig($config['relays']),
+            'sensors' => GpioWiring::sensors($config['inputs'], $sensorConfig->inversions()),
         ]);
+    }
+
+    /** LED d'urgence virtuelle : état relu par la barre du haut toutes les 60 s. */
+    #[Route('/urgence', name: 'urgency', methods: ['GET'])]
+    public function urgency(Urgency $urgency): Response
+    {
+        return $this->json($urgency->status());
     }
 
     #[Route('/schema', name: 'schema', methods: ['GET'])]

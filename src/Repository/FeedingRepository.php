@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Repository;
+
+use Doctrine\DBAL\Connection;
+
+/**
+ * Nourrissage : feeding_settings (une ligne : durée d'une portion, jour désactivé depuis l'accueil),
+ * feeding_schedule (créneaux) et feeding_log (historique).
+ * @phpstan-type FeedingSchedule array{id: int, time: string, portions: int, days: string, enabled: bool}
+ */
+class FeedingRepository
+{
+    public function __construct(private readonly Connection $db)
+    {
+    }
+
+    public function portionSeconds(): float
+    {
+        return (float)($this->db->fetchOne('SELECT `portion_seconds` FROM `feeding_settings` WHERE `id` = 1') ?: 3.0);
+    }
+
+    public function setPortionSeconds(float $seconds): void
+    {
+        $this->db->update('feeding_settings', ['portion_seconds' => $seconds], ['id' => 1]);
+    }
+
+    /** Jour dont les créneaux restants sont désactivés (Y-m-d), null sinon. */
+    public function skipDate(): ?string
+    {
+        $date = $this->db->fetchOne('SELECT `skip_date` FROM `feeding_settings` WHERE `id` = 1');
+
+        return $date ? substr((string)$date, 0, 10) : null;
+    }
+
+    public function setSkipDate(?string $date): void
+    {
+        $this->db->update('feeding_settings', ['skip_date' => $date], ['id' => 1]);
+    }
+
+    /** @return list<FeedingSchedule> créneaux par heure */
+    public function schedules(): array
+    {
+        return array_map(static fn(array $r) => [
+            'id' => (int)$r['id'],
+            'time' => (string)$r['time'],
+            'portions' => (int)$r['portions'],
+            'days' => (string)$r['days'],
+            'enabled' => (bool)$r['enabled'],
+        ], $this->db->fetchAllAssociative('SELECT * FROM `feeding_schedule` ORDER BY `time`'));
+    }
+
+    /** @param list<array{time: string, portions: int, days: string, enabled: bool}> $schedules */
+    public function replaceSchedules(array $schedules): void
+    {
+        $this->db->transactional(function (Connection $db) use ($schedules) {
+            $db->executeStatement('DELETE FROM `feeding_schedule`');
+            foreach ($schedules as $s) {
+                $db->insert('feeding_schedule', ['time' => $s['time'], 'portions' => $s['portions'], 'days' => $s['days'], 'enabled' => (int)$s['enabled']]);
+            }
+        });
+    }
+
+    public function log(string $kind, int $portions, float $seconds, bool $ok, string $message = '', ?int $scheduleId = null): void
+    {
+        $this->db->insert('feeding_log', [
+            'schedule_id' => $scheduleId,
+            'created_at' => date('Y-m-d H:i:s'),
+            'kind' => $kind,
+            'portions' => $portions,
+            'seconds' => round($seconds, 1),
+            'ok' => (int)$ok,
+            'message' => mb_substr($message, 0, 255),
+        ]);
+    }
+
+    /**
+     * Ce qui s'est passé pour chaque créneau ce jour-là.
+     * @return array<int, string> créneau => auto (distribué), saute ou erreur
+     */
+    public function handledOn(\DateTimeInterface $day): array
+    {
+        return array_map('strval', $this->db->fetchAllKeyValue(
+            "SELECT `schedule_id`, CASE WHEN `ok` = 1 THEN `kind` ELSE 'erreur' END FROM `feeding_log` WHERE `schedule_id` IS NOT NULL AND `created_at` >= ? AND `created_at` <= ?",
+            [$day->format('Y-m-d 00:00:00'), $day->format('Y-m-d 23:59:59')]
+        ));
+    }
+
+    /** @return list<array<string, mixed>> dernières opérations */
+    public function history(int $limit = 40): array
+    {
+        return $this->db->fetchAllAssociative('SELECT * FROM `feeding_log` ORDER BY `id` DESC LIMIT ' . max(1, $limit));
+    }
+}

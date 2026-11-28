@@ -80,6 +80,44 @@
     window.addEventListener('scroll', close, true);
     window.addEventListener('resize', close);
 
+    // LED d'urgence virtuelle (barre du haut) : relue toutes les 60 s
+    (function () {
+        var led = document.getElementById('reef-led');
+        if (!led || !window.fetch) {
+            return;
+        }
+        var titles = {error: 'Erreur en cours', task: 'Tâche à faire', ok: 'Tout va bien'};
+        function item(text, cls) {
+            var li = document.createElement('li');
+            li.className = cls;
+            li.textContent = text;
+            return li;
+        }
+        function refresh() {
+            fetch(led.getAttribute('data-url'), {credentials: 'same-origin', headers: {'Accept': 'application/json'}})
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (data) {
+                    if (!data) {
+                        return;
+                    }
+                    var count = data.errors.length + data.tasks.length;
+                    led.className = 'reef-led is-' + data.level;
+                    led.querySelector('.reef-led-count').textContent = count || '';
+                    led.querySelector('.reef-led-title').textContent = titles[data.level];
+                    led.querySelector('.reef-led-button').setAttribute('aria-label', titles[data.level] + ' : ' + data.errors.length + ' erreur(s), ' + data.tasks.length + ' tâche(s)');
+                    var list = led.querySelector('.reef-led-list');
+                    list.innerHTML = '';
+                    data.errors.slice(0, 6).forEach(function (t) { list.appendChild(item(t, 'is-error')); });
+                    data.tasks.slice(0, 6).forEach(function (t) { list.appendChild(item(t, 'is-task')); });
+                    if (!count) {
+                        list.appendChild(item('Aucune erreur, rien à faire.', 'is-ok'));
+                    }
+                })
+                .catch(function () {});
+        }
+        setInterval(refresh, 60000);
+    })();
+
     // prises (_partials/sockets.html.twig) : bascule en AJAX, état réel relu auprès du service GPIO
     document.addEventListener('submit', function (e) {
         var form = e.target;

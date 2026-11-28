@@ -93,12 +93,15 @@ final class StateRepository
     }
 
     /**
-     * Messages des erreurs actives suivies par les alertes (hors états exclus, ex. équipement mis sur « off »).
-     * @return list<string>
+     * Erreurs actives suivies par les alertes (hors états exclus, ex. équipement volontairement arrêté).
+     * @return list<array{label: string, message: string}>
      */
-    public function activeErrorMessages(): array
+    public function activeErrors(): array
     {
-        return array_map('strval', $this->db->fetchFirstColumn('SELECT `message` FROM `core_config_state` WHERE `error` = 1 AND `exclude_check` = 0 ORDER BY `id`'));
+        return array_map(
+            static fn(array $r) => ['label' => (string)$r['label'], 'message' => (string)$r['message']],
+            $this->db->fetchAllAssociative('SELECT `label`, `message` FROM `core_config_state` WHERE `error` = 1 AND `exclude_check` = 0 ORDER BY `id`')
+        );
     }
 
     /**

@@ -46,7 +46,7 @@ class BoardTest(unittest.TestCase):
 
     def test_relays_at_rest_on_startup(self):
         status = self.board.status()
-        self.assertEqual(set(CONFIG['relays']) | set(CONFIG['leds']), set(status))
+        self.assertEqual(set(CONFIG['relays']), set(status))
         for name, spec in CONFIG['relays'].items():
             self.assertEqual(spec['contact'] == 'NC', status[name], '%s : au repos, seule une prise NC est alimentée' % name)
             self.assertEqual(GPIO.LOW, GPIO.outputs[spec['pin']], '%s : module déclenché à l\'état haut, bobine au repos = LOW' % name)
@@ -62,15 +62,6 @@ class BoardTest(unittest.TestCase):
         self.board.set('ecumeur', True)
         self.assertEqual(GPIO.LOW, GPIO.outputs[self.pin('pompe_osmolateur')])
         self.assertEqual(GPIO.LOW, GPIO.outputs[self.pin('ecumeur')])
-
-    def test_led_off_at_rest_and_lit_when_high(self):
-        pin = CONFIG['leds']['led_urgence']['pin']
-        self.assertFalse(self.board.status()['led_urgence'])
-        self.assertEqual(GPIO.LOW, GPIO.outputs[pin])
-        self.board.set('led_urgence', True)
-        self.assertEqual(GPIO.HIGH, GPIO.outputs[pin])
-        self.board.rest()
-        self.assertEqual(GPIO.LOW, GPIO.outputs[pin])
 
     def test_active_low_board(self):
         board = gpio_service.Board({'inputs': {}, 'relays': {'r': {'pin': 2, 'active_low': True, 'contact': 'NO'}}})
@@ -119,7 +110,6 @@ class BoardTest(unittest.TestCase):
         self.board.set('brassage_1', False)
         self.board.rest()
         expected = {n: s['contact'] == 'NC' for n, s in CONFIG['relays'].items()}
-        expected.update({n: False for n in CONFIG['leds']})
         self.assertEqual(expected, self.board.status())
         self.assertTrue(all(GPIO.outputs[s['pin']] == GPIO.LOW for s in CONFIG['relays'].values()))
 

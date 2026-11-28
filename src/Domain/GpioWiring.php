@@ -16,7 +16,6 @@ final class GpioWiring
     public const TYPE_ONEWIRE = 'onewire';
     public const TYPE_SENSOR = 'sensor';
     public const TYPE_RELAY = 'relay';
-    public const TYPE_LED = 'led';
 
     /** broche physique => [nom, numéro BCM ou null] */
     public const HEADER = [
@@ -51,6 +50,7 @@ final class GpioWiring
         6 => ['type' => self::TYPE_GROUND, 'label' => 'Masse commune', 'detail' => 'GND sondes et capteurs de niveau'],
         7 => ['type' => self::TYPE_ONEWIRE, 'bcm' => 4, 'label' => 'Sondes DS18B20 (eau + air)', 'detail' => 'Bus 1-Wire (dtoverlay=w1-gpio), les deux sondes en parallèle', 'gpio' => null],
         8 => ['type' => self::TYPE_SENSOR, 'bcm' => 14, 'label' => "Cuve d'eau osmosée : niveau", 'detail' => 'Entrée pull-up ; 0 = niveau bas (sens réglable, page Capteurs). Port série désactivé (enable_uart=0, pas de console série)', 'gpio' => 'cuve_osmose'],
+        10 => ['type' => self::TYPE_RELAY, 'bcm' => 15, 'label' => 'Relais 12 (12 V) : Pompe doseuse 2', 'detail' => 'Entrée IN du module relais 12, borne NO : + 12 V coupé au repos (Pi éteint) ; watchdog 3 s', 'gpio' => 'dose_2'],
         11 => ['type' => self::TYPE_RELAY, 'bcm' => 17, 'label' => 'Prise 1 : Pompe de brassage 1', 'detail' => 'Entrée IN du module relais 1, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_1'],
         12 => ['type' => self::TYPE_SENSOR, 'bcm' => 18, 'label' => 'Écumeur : niveau du godet', 'detail' => 'Entrée pull-up ; 0 = godet trop plein', 'gpio' => 'ecumeur_godet'],
         13 => ['type' => self::TYPE_RELAY, 'bcm' => 27, 'label' => 'Prise 2 : Pompe de brassage 2', 'detail' => 'Entrée IN du module relais 2, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_2'],
@@ -62,15 +62,18 @@ final class GpioWiring
         22 => ['type' => self::TYPE_RELAY, 'bcm' => 25, 'label' => 'Prise 5 : Chauffage', 'detail' => 'Entrée IN du module relais 5, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'chauffage'],
         23 => ['type' => self::TYPE_RELAY, 'bcm' => 11, 'label' => 'Prise 6 : Écumeur', 'detail' => 'Entrée IN du module relais 6, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'ecumeur'],
         24 => ['type' => self::TYPE_SENSOR, 'bcm' => 8, 'label' => 'Bailling : capteur 1', 'detail' => 'Entrée pull-up ; 0 = niveau bas', 'gpio' => 'bailling_1'],
+        25 => ['type' => self::TYPE_GROUND, 'label' => 'Masse détecteur de fuite', 'detail' => 'Deuxième fil du détecteur de fuite (broche 26)'],
+        26 => ['type' => self::TYPE_SENSOR, 'bcm' => 7, 'label' => 'Détecteur de fuite', 'detail' => 'Contact sec entre la broche et la masse (broche 25) ; 0 = fuite détectée (sens réglable, page Capteurs)', 'gpio' => 'fuite'],
         29 => ['type' => self::TYPE_SENSOR, 'bcm' => 5, 'label' => 'Filtre à rouleau : niveau', 'detail' => 'Entrée pull-up ; 0 = niveau trop haut, papier encrassé (sens réglable, page Capteurs)', 'gpio' => 'filtre_rouleau'],
         30 => ['type' => self::TYPE_GROUND, 'label' => 'Masse capteur filtre à rouleau', 'detail' => 'Deuxième fil du flotteur du filtre à rouleau (broche 29)'],
-        32 => ['type' => self::TYPE_LED, 'bcm' => 12, 'label' => "LED d'urgence", 'detail' => "LED rouge : anode (patte longue) via une résistance de 330 Ω, cathode (patte courte) sur la masse broche 34. Allumée si une erreur est active ou si la To Do list n'est pas vide", 'gpio' => 'led_urgence'],
-        33 => ['type' => self::TYPE_SENSOR, 'bcm' => 13, 'label' => 'Bailling : capteur 2', 'detail' => 'Entrée pull-up ; 0 = niveau bas', 'gpio' => 'bailling_2'],
-        34 => ['type' => self::TYPE_GROUND, 'label' => "Masse LED d'urgence", 'detail' => "Cathode (patte courte) de la LED d'urgence"],
+        31 => ['type' => self::TYPE_SENSOR, 'bcm' => 6, 'label' => 'Bailling : capteur 2', 'detail' => 'Entrée pull-up ; 0 = niveau bas', 'gpio' => 'bailling_2'],
+        32 => ['type' => self::TYPE_RELAY, 'bcm' => 12, 'label' => 'Relais 14 (12 V) : Nourrisseur', 'detail' => 'Entrée IN du module relais 14, borne NO : + 12 V coupé au repos (Pi éteint) ; watchdog 3 s', 'gpio' => 'nourrisseur'],
+        33 => ['type' => self::TYPE_RELAY, 'bcm' => 13, 'label' => 'Relais 13 (12 V) : Pompe doseuse 3', 'detail' => 'Entrée IN du module relais 13, borne NO : + 12 V coupé au repos (Pi éteint) ; watchdog 3 s', 'gpio' => 'dose_3'],
         35 => ['type' => self::TYPE_RELAY, 'bcm' => 19, 'label' => 'Relais 10 (12 V) : Moteur filtre à rouleau', 'detail' => 'Entrée IN du module relais 10, borne NO : + 12 V coupé au repos (Pi éteint) ; watchdog 3 s', 'gpio' => 'moteur_filtre_rouleau'],
         36 => ['type' => self::TYPE_RELAY, 'bcm' => 16, 'label' => 'Prise 4 : Pompe du refuge', 'detail' => 'Entrée IN du module relais 4, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'pompe_refuge'],
         37 => ['type' => self::TYPE_RELAY, 'bcm' => 26, 'label' => 'Relais 8 (12 V) : Pompe osmolateur', 'detail' => 'Entrée IN du module relais 8, borne NO : + 12 V coupé au repos (Pi éteint) ; watchdog 15 s', 'gpio' => 'pompe_osmolateur'],
-        39 => ['type' => self::TYPE_GROUND, 'label' => 'Masse des modules relais', 'detail' => 'Reliée au GND des 10 modules relais et au − de l\'alimentation 5 V (masse commune obligatoire)'],
+        38 => ['type' => self::TYPE_RELAY, 'bcm' => 20, 'label' => 'Relais 11 (12 V) : Pompe doseuse 1', 'detail' => 'Entrée IN du module relais 11, borne NO : + 12 V coupé au repos (Pi éteint) ; watchdog 3 s', 'gpio' => 'dose_1'],
+        39 => ['type' => self::TYPE_GROUND, 'label' => 'Masse des modules relais', 'detail' => 'Reliée au GND des 14 modules relais et au − de l\'alimentation 5 V (masse commune obligatoire)'],
         40 => ['type' => self::TYPE_RELAY, 'bcm' => 21, 'label' => 'Relais 9 (12 V) : Éclairage refuge', 'detail' => 'Entrée IN du module relais 9, borne NO : + 12 V coupé au repos (Pi éteint)', 'gpio' => 'refuge_eclairage'],
     ];
 
@@ -81,7 +84,6 @@ final class GpioWiring
         self::TYPE_ONEWIRE => 'Bus 1-Wire (températures)',
         self::TYPE_SENSOR => 'Capteur de niveau (entrée)',
         self::TYPE_RELAY => 'Relais / prise (sortie)',
-        self::TYPE_LED => 'LED (sortie)',
     ];
 
     /** rallonges posées à l'horizontale, 5 prises chacune */
@@ -155,6 +157,46 @@ final class GpioWiring
         }
 
         return $strips;
+    }
+
+    /** Broche de masse (GND) la plus proche d'une broche physique (fil le plus court). */
+    public static function nearestGround(int $pin): int
+    {
+        $grounds = array_keys(array_filter(self::HEADER, fn(array $h) => $h[0] === 'GND'));
+        usort($grounds, fn(int $a, int $b) => [abs($a - $pin), $a] <=> [abs($b - $pin), $b]);
+
+        return $grounds[0];
+    }
+
+    /**
+     * Capteurs de niveau / contacts (onglet « Câblage capteurs ») : broche du signal, masse conseillée, sens réglé.
+     * @param array<string, int> $inputs entrées de config/gpio.json
+     * @param array<string, bool> $inversions sens inversé par capteur (page Capteurs)
+     * @return list<array{name: string, label: string, alert: string, bcm: int, pin: int, ground: int, closed_means: string, open_means: string}>
+     */
+    public static function sensors(array $inputs, array $inversions): array
+    {
+        $sensors = [];
+        foreach (Levels::SENSORS as $name => $sensor) {
+            if (!isset($inputs[$name])) {
+                continue;
+            }
+            $pin = self::physicalPin($inputs[$name]);
+            // valeur brute qui signale l'alerte : 0 = contact fermé
+            $alertRaw = !empty($inversions[$name]) ? 1 - $sensor['alert_raw'] : $sensor['alert_raw'];
+            $sensors[] = [
+                'name' => $name,
+                'label' => $sensor['label'],
+                'alert' => $sensor['alert'],
+                'bcm' => $inputs[$name],
+                'pin' => $pin,
+                'ground' => self::nearestGround($pin),
+                'closed_means' => $alertRaw === 0 ? $sensor['alert'] : $sensor['ok'],
+                'open_means' => $alertRaw === 0 ? $sensor['ok'] : $sensor['alert'],
+            ];
+        }
+
+        return $sensors;
     }
 
     /** Broche physique (1 à 40) d'un numéro BCM. */

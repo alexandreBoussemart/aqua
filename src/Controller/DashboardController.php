@@ -10,6 +10,7 @@ use App\Repository\StatusRepository;
 use App\Repository\TimerRepository;
 use App\Service\Charts;
 use App\Service\Dates;
+use App\Service\Feeding;
 use App\Service\Relay;
 use App\Service\Reminders;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,12 +26,21 @@ final class DashboardController extends AbstractController
         3 => ['state_3', 'state_4', 'state_5', 'state_7', 'state_9', 'state_10'],
     ];
 
+    /** équipements arrêtables depuis les Actions rapides => rappel affiché sur la tuile quand ils sont arrêtés */
+    private const STOP_SWITCHES = [
+        E::OSMOLATEUR => '« Activer l\'osmolateur » désactivé',
+        E::ECUMEUR => '« Écumeur en marche » coupé',
+    ];
+
     private const ICONS = [
         E::OSMOLATEUR => 'fa-tint',
         E::ECUMEUR => 'fa-filter',
         E::TEMPERATURE => 'fa-thermometer-half',
         E::CUVE_OSMOSE => 'fa-database',
         E::FILTRE_ROULEAU => 'fa-film',
+        E::FUITE => 'fa-umbrella',
+        E::DOSAGE => 'fa-eyedropper',
+        E::NOURRISSAGE => 'fa-cutlery',
     ];
 
     #[Route('/', name: 'dashboard', methods: ['GET'])]
@@ -43,20 +53,33 @@ final class DashboardController extends AbstractController
         AlertMailer $alerts,
         Charts $charts,
         Relay $relay,
+        Feeding $feeding,
     ): Response {
         $equipments = [];
-        foreach ($states->findByPaths([E::OSMOLATEUR, E::ECUMEUR, E::TEMPERATURE, E::CUVE_OSMOSE, E::FILTRE_ROULEAU]) as $state) {
-            $equipments[] = $state + ['icon' => self::ICONS[$state['path']] ?? 'fa-power-off', 'detail' => match (true) {
-                $state['path'] === E::TEMPERATURE && !$state['error'] => $alerts->lastValue(MeasureRepository::WATER_TEMPERATURE, ' °C'),
-                default => self::lastPart($state['message']),
-            }];
+        foreach ($states->findByPaths([E::OSMOLATEUR, E::ECUMEUR, E::TEMPERATURE, E::CUVE_OSMOSE, E::FILTRE_ROULEAU, E::FUITE, E::DOSAGE, E::NOURRISSAGE]) as $state) {
+            // arrêt volontaire (interrupteur d'activation coupé) : état exclu des alertes, affiché « arrêté » et non en erreur
+            $stopped = $state['error'] && $state['exclude_check'] && isset(self::STOP_SWITCHES[$state['path']]);
+            // pause minutée (bouton Pause écumeur / osmolateur ou changement d'eau) : affichée en orange
+            $paused = $state['value'] === 'state_97';
+            $until = $paused && isset(E::PAUSABLE[$state['path']]) ? $timers->get($state['path']) : null;
+            $equipments[] = $state + [
+                'icon' => self::ICONS[$state['path']] ?? 'fa-power-off',
+                'stopped' => $stopped,
+                'paused' => $paused,
+                'detail' => match (true) {
+                    $stopped => self::STOP_SWITCHES[$state['path']],
+                    $paused => $until ? "jusqu'à " . $until->format('H:i') : 'pause terminée',
+                    $state['path'] === E::TEMPERATURE && !$state['error'] => $alerts->lastValue(MeasureRepository::WATER_TEMPERATURE, ' °C'),
+                    default => self::lastPart($state['message']),
+                },
+            ];
         }
 
         $bailling = $states->find(E::BAILLING);
         $baillingTiles = [];
         foreach (self::BAILLING_ERRORS as $n => $errorStates) {
             $baillingTiles[] = [
-                'label' => 'Bailling ' . $n,
+                'label' => 'Niveau bailling ' . $n,
                 'error' => $bailling && in_array($bailling['value'], $errorStates, true),
                 'detail' => $bailling && $bailling['value'] === 'state_99' ? self::lastPart($bailling['message']) : '',
                 'date' => $bailling['created_at'] ?? null,
@@ -73,6 +96,9 @@ final class DashboardController extends AbstractController
         return $this->render('dashboard/index.html.twig', [
             'overdue' => $reminders->todo(),
             'sockets' => $relay->sockets(),
+            'feeding_today' => $feeding->today(new \DateTimeImmutable()),
+            'feeding_skipped' => $feeding->isSkippedOn(new \DateTimeImmutable()),
+            'feeding_auto' => $status->isEnabled(E::NOURRISSAGE),
             'quick_statuses' => $status->findByNames(['on_off_osmolateur', 'on_off_ecumeur']),
             'timers' => $timersByType,
             'progress' => $reminders->progress(),

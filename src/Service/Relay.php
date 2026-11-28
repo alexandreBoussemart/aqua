@@ -53,6 +53,9 @@ final class Relay
         $states = $this->states();
         $sockets = [];
         foreach (Equipment::RELAYS as $name => $relay) {
+            if (($relay['dashboard'] ?? true) === false) {
+                continue; // pompes doseuses : pilotées depuis leur page
+            }
             $sockets[] = [
                 'name' => $name,
                 'label' => $relay['label'],
