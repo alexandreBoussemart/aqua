@@ -11,12 +11,25 @@ final class TimerRepository
     {
     }
 
-    public function pauseUntil(string $type, \DateTimeInterface $until): void
+    /** @param list<string>|null $relays prises coupées par la pause (null : pause sans prise, ex. écumeur) */
+    public function pauseUntil(string $type, \DateTimeInterface $until, ?array $relays = null): void
     {
-        $this->db->executeStatement(
-            'INSERT INTO `timer` (`type`, `off_until`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `off_until` = VALUES(`off_until`)',
-            [$type, $until->format('Y-m-d H:i:s')]
-        );
+        $this->db->executeStatement('DELETE FROM `timer` WHERE `type` = ?', [$type]);
+        $this->db->insert('timer', ['type' => $type, 'off_until' => $until->format('Y-m-d H:i:s'), 'relays' => $relays === null ? null : implode(',', $relays)]);
+    }
+
+    /** @return list<string> prises coupées par la pause en cours de ce type */
+    public function relays(string $type): array
+    {
+        $value = $this->db->fetchOne('SELECT `relays` FROM `timer` WHERE `type` = ?', [$type]);
+
+        return $value ? explode(',', (string)$value) : [];
+    }
+
+    /** @return list<string> types dont la pause est échue */
+    public function expired(\DateTimeInterface $now): array
+    {
+        return array_map('strval', $this->db->fetchFirstColumn('SELECT `type` FROM `timer` WHERE `off_until` <= ?', [$now->format('Y-m-d H:i:s')]));
     }
 
     public function get(string $type): ?\DateTimeImmutable
@@ -34,11 +47,5 @@ final class TimerRepository
     public function remove(string $type): void
     {
         $this->db->executeStatement('DELETE FROM `timer` WHERE `type` = ?', [$type]);
-    }
-
-    /** Supprime les pauses expirées. @return int nombre supprimé */
-    public function removeExpired(): int
-    {
-        return (int)$this->db->executeStatement('DELETE FROM `timer` WHERE `off_until` <= now()');
     }
 }

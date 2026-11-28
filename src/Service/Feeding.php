@@ -2,7 +2,9 @@
 
 namespace App\Service;
 
+use App\Domain\Equipment as E;
 use App\Repository\FeedingRepository;
+use App\Repository\TimerRepository;
 
 /**
  * Nourrissage automatique : nourrisseur à moteur 12 V (relais « nourrisseur », watchdog 3 s).
@@ -22,7 +24,12 @@ class Feeding
 
     private readonly TimedRelay $timed;
 
-    public function __construct(private readonly FeedingRepository $repository, private readonly Relay $relay, ?\Closure $sleep = null)
+    public function __construct(
+        private readonly FeedingRepository $repository,
+        private readonly Relay $relay,
+        private readonly TimerRepository $timers,
+        ?\Closure $sleep = null,
+    )
     {
         $this->timed = new TimedRelay($relay, $sleep);
     }
@@ -58,7 +65,14 @@ class Feeding
         if ($pause['until'] === null || (!$force && $now->format('Y-m-d H:i:s') < $pause['until'])) {
             return false;
         }
-        foreach ($pause['relays'] as $relay) {
+        // pompes tenues coupées par une « Pause brassage » / un changement d'eau en cours : cette pause les rallumera
+        $held = [];
+        foreach (E::PAUSE_RELAYS as $type => $relays) {
+            if ($this->timers->has($type)) {
+                $held = [...$held, ...$relays];
+            }
+        }
+        foreach (array_diff($pause['relays'], $held) as $relay) {
             $this->relay->on($relay);
         }
         $this->repository->setPause(null, []);

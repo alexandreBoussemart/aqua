@@ -46,17 +46,29 @@ final class Equipment
     public const DISABLE_ALL_CRON = 'disable_all_cron';
 
 
-    /** équipements pouvant être mis en pause (timer) => libellé */
+    public const BRASSAGE = 'brassage';
+    public const REMONTEE = 'remontee';
+
+    /** équipements pouvant être mis en pause (timer, durée : réglage timer_<type>) => libellé ; tous mis en pause par « Changement d'eau » */
     public const PAUSABLE = [
         self::ECUMEUR => "L'écumeur",
         self::OSMOLATEUR => "L'osmolateur",
+        self::BRASSAGE => 'Le brassage',
+        self::REMONTEE => 'La pompe de remontée',
+    ];
+
+    /** pauses qui coupent directement des prises (sans cron d'équipement) : type => relais coupés s'ils sont allumés, rallumés à la fin */
+    public const PAUSE_RELAYS = [
+        self::BRASSAGE => ['brassage_1', 'brassage_2', 'brassage_3'],
+        self::REMONTEE => ['pompe_remontee'],
     ];
 
     /**
      * Relais (noms de config/gpio.json, dans l'ordre des relais) : prises 1 à 7 des rallonges (relais 1 à 7) puis
      * appareils 12 V sur l'alimentation commune (relais 8 à 14, circuit « 12v » dans gpio.json).
      * dashboard = false : pas de bouton sur l'accueil ni la page Relais (pompes doseuses, nourrisseur : pages dédiées).
-     * label, icon (Font Awesome 4), auto = ce qui pilote la prise automatiquement (un changement manuel peut être annulé).
+     * label, icon (Font Awesome 4), auto = ce qui pilote la prise automatiquement (un changement manuel peut être annulé),
+     * switch = interrupteur que le bouton de la prise bascule à la place du relais (le cron allume / coupe selon lui).
      */
     public const RELAYS = [
         'brassage_1' => ['label' => 'Pompe de brassage 1', 'icon' => 'fa-refresh'],
@@ -64,7 +76,7 @@ final class Equipment
         'brassage_3' => ['label' => 'Pompe de brassage 3', 'icon' => 'fa-refresh'],
         'pompe_refuge' => ['label' => 'Pompe du refuge', 'icon' => 'fa-recycle'],
         'chauffage' => ['label' => 'Chauffage', 'icon' => 'fa-fire', 'auto' => 'coupé si l\'eau dépasse la température max.'],
-        'ecumeur' => ['label' => 'Écumeur', 'icon' => 'fa-filter', 'auto' => 'cron écumeur'],
+        'ecumeur' => ['label' => 'Écumeur', 'icon' => 'fa-filter', 'auto' => 'cron écumeur', 'switch' => 'on_off_ecumeur'],
         'pompe_remontee' => ['label' => 'Pompe de remontée', 'icon' => 'fa-arrow-circle-up'],
         'pompe_osmolateur' => ['label' => 'Pompe osmolateur', 'icon' => 'fa-tint', 'auto' => 'cron osmolateur', 'dc12v' => true],
         'refuge_eclairage' => ['label' => 'Éclairage refuge', 'icon' => 'fa-leaf', 'auto' => 'plage horaire du refuge', 'dc12v' => true],

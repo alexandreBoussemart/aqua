@@ -3,11 +3,11 @@
 namespace App\Controller;
 
 use App\Domain\Equipment as E;
-use App\Repository\ConfigRepository;
+use App\Gpio\GpioException;
 use App\Repository\LogRepository;
 use App\Repository\MeasureRepository;
 use App\Repository\StatusRepository;
-use App\Repository\TimerRepository;
+use App\Service\Pauses;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,47 +20,46 @@ final class ActionController extends AbstractController
     {
     }
 
-    /** AJAX : interrupteurs on/off osmolateur et écumeur. */
+    /** AJAX : interrupteur « Activer l'osmolateur » (l'écumeur se met en marche / s'arrête depuis sa prise). */
     #[Route('/actions-rapides', name: 'quick_actions', methods: ['POST'])]
     public function quickActions(Request $request, StatusRepository $status): Response
     {
-        foreach (['on_off_osmolateur', 'on_off_ecumeur'] as $name) {
-            $status->set($name, $request->request->has($name));
-        }
-        $this->logs->log(sprintf(
-            'Actions rapides : osmolateur %s, écumeur %s',
-            $request->request->has('on_off_osmolateur') ? 'en marche' : 'arrêté',
-            $request->request->has('on_off_ecumeur') ? 'en marche' : 'arrêté',
-        ));
+        $status->set('on_off_osmolateur', $request->request->has('on_off_osmolateur'));
+        $this->logs->log('Actions rapides : osmolateur ' . ($request->request->has('on_off_osmolateur') ? 'en marche' : 'arrêté'));
 
         return new Response('ok');
     }
 
-    #[Route('/pause/{type}', name: 'timer_pause', requirements: ['type' => 'ecumeur|osmolateur'], methods: ['POST'])]
-    public function pause(string $type, TimerRepository $timers, ConfigRepository $config): Response
+    #[Route('/pause/{type}', name: 'timer_pause', requirements: ['type' => 'ecumeur|osmolateur|brassage|remontee'], methods: ['POST'])]
+    public function pause(string $type, Pauses $pauses): Response
     {
-        $this->notify($this->pauseOne($type, $timers, $config));
+        $this->pauseOne($type, $pauses);
 
         return $this->redirectToRoute('dashboard');
     }
 
-    #[Route('/reprise/{type}', name: 'timer_resume', requirements: ['type' => 'ecumeur|osmolateur'], methods: ['POST'])]
-    public function resume(string $type, TimerRepository $timers): Response
+    #[Route('/reprise/{type}', name: 'timer_resume', requirements: ['type' => 'ecumeur|osmolateur|brassage|remontee'], methods: ['POST'])]
+    public function resume(string $type, Pauses $pauses): Response
     {
-        $timers->remove($type);
-        $this->notify(E::PAUSABLE[$type] . " n'est plus en pause.");
+        try {
+            $pauses->resume($type);
+            $this->notify(E::PAUSABLE[$type] . " n'est plus en pause.");
+        } catch (GpioException $e) {
+            $this->addFlash('error', E::PAUSABLE[$type] . ' : reprise impossible, service GPIO injoignable (' . $e->getMessage() . '). Nouvel essai automatique à la fin de la pause.');
+        }
 
         return $this->redirectToRoute('dashboard');
     }
 
-    /** Changement d'eau : pause de tous les équipements concernés. */
+    /** Changement d'eau : pause de tous les équipements (écumeur, osmolateur, brassage, pompe de remontée). */
     #[Route('/pause-changement-eau', name: 'timer_water_change', methods: ['POST'])]
-    public function waterChangePause(TimerRepository $timers, ConfigRepository $config): Response
+    public function waterChangePause(Pauses $pauses): Response
     {
         $messages = [];
         foreach (array_keys(E::PAUSABLE) as $type) {
-            $messages[] = $message = $this->pauseOne($type, $timers, $config);
-            $this->addFlash('success', $message);
+            if ($message = $this->pauseOne($type, $pauses, false)) {
+                $messages[] = $message;
+            }
         }
         $this->logs->log("Timer changement d'eau activé : " . implode(' ', $messages));
 
@@ -91,12 +90,24 @@ final class ActionController extends AbstractController
         return $this->redirectToRoute('logs');
     }
 
-    private function pauseOne(string $type, TimerRepository $timers, ConfigRepository $config): string
+    /** Met $type en pause ; message affiché (et journalisé si $log), null si la prise n'a pas pu être coupée. */
+    private function pauseOne(string $type, Pauses $pauses, bool $log = true): ?string
     {
-        $until = new \DateTimeImmutable((string)$config->getRaw('timer_' . $type));
-        $timers->pauseUntil($type, $until);
+        try {
+            $until = $pauses->pause($type, new \DateTimeImmutable());
+        } catch (GpioException $e) {
+            $this->addFlash('error', E::PAUSABLE[$type] . ' : pause impossible, service GPIO injoignable (' . $e->getMessage() . ').');
 
-        return E::PAUSABLE[$type] . " a été mis en pause jusqu'à " . $until->format('H:i') . '.';
+            return null;
+        }
+        $message = E::PAUSABLE[$type] . match ($type) {
+            E::BRASSAGE => ' est coupé',
+            E::REMONTEE => ' est coupée',
+            default => ' a été mis en pause',
+        } . " jusqu'à " . $until->format('H:i') . '.';
+        $log ? $this->notify($message) : $this->addFlash('success', $message);
+
+        return $message;
     }
 
     /** Confirmation à l'écran et dans le journal (pas de mail : réservé aux alertes, rappels et rapport). */

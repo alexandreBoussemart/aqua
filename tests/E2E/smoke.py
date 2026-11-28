@@ -105,8 +105,8 @@ for page in PAGES:
         st, rbody, h = fetch(urllib.parse.urljoin(BASE + page, f["action"]), dict(f["fields"]))
         check(f"POST {f['action']} (depuis {page})", st in (200, 302) and not errors(rbody), f"{st} {errors(rbody)[:2]}")
 
-# les formulaires Pause / Changement d'eau ont mis l'écumeur et l'osmolateur en pause : on la lève
-for t in ("ecumeur", "osmolateur"):
+# les formulaires Pause / Changement d'eau ont mis écumeur, osmolateur, brassage et remontée en pause : on la lève (prises rallumées)
+for t in ("ecumeur", "osmolateur", "brassage", "remontee"):
     st, rbody, _ = fetch(f"/reprise/{t}", {"_token": app_token})
     check(f"reprise {t}", st in (200, 302), str(st))
 
@@ -119,7 +119,12 @@ p.feed(body)
 statuses = [field for f in p.forms if f["action"].endswith("/configuration/statuts") for field in f["fields"]]
 st, body, _ = fetch("/configuration/statuts", statuses, hdr)
 check("AJAX statuts", st == 200 and body == "ok", f"{st} {body[:80]}")
-st, body, _ = fetch("/actions-rapides", {"on_off_ecumeur": "on"}, hdr)
+# actions rapides renvoyées telles qu'affichées (sinon l'osmolateur, absent de la liste, était désactivé)
+st, body, _ = fetch("/")
+p = Forms()
+p.feed(body)
+quick = [field for f in p.forms if f["id"] == "actions-rapides" for field in f["fields"]]
+st, body, _ = fetch("/actions-rapides", quick, hdr)
 check("AJAX actions rapides", st == 200, f"{st}")
 st, body, _ = fetch("/configuration/temperature/eau", {}, hdr)
 check("AJAX température eau", st == 200 and "°C" in body, body[:60])
