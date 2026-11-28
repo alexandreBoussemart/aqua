@@ -28,6 +28,7 @@ final class RappelCommand extends Command
                 $body .= sprintf('<p style="color: %s">%s</p>', Equipment::FEEDING_COLORS[$key], $label);
             }
             $this->t->notifier->send('Rappel - ajout à faire', $body);
+            $this->t->push->notify('rappels', 'Rappel de 19 h', 'À ajouter aujourd\'hui : ' . implode(', ', Equipment::WEEKLY_FEEDING[date('D')]));
             $this->reminders->notifyOverdue();
         } catch (\Throwable $e) {
             $this->t->reportError('rappel', $e);

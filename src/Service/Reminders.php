@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Domain\Equipment;
 use App\Mail\Notifier;
+use App\Mail\PushNotifier;
 use App\Repository\ConfigRepository;
 use App\Repository\LogRepository;
 use App\Repository\MeasureRepository as M;
@@ -45,6 +46,7 @@ final class Reminders
         private readonly LogRepository $logs,
         private readonly Notifier $notifier,
         private readonly StateRepository $states,
+        private readonly PushNotifier $push,
     ) {
     }
 
@@ -105,6 +107,7 @@ final class Reminders
         $overdue = $this->allOverdue();
         foreach ($overdue as $key => $message) {
             $this->notifier->send(self::CHECKS[$key][5], '<p style="color: red;">' . htmlspecialchars($message) . '</p>');
+            $this->push->notify('rappels', self::CHECKS[$key][5], $message);
             $this->logs->log($message);
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Domain\AlertLevels;
 use App\Domain\Equipment;
 use App\Repository\LogRepository;
 use App\Repository\MeasureRepository;
@@ -19,6 +20,7 @@ final class AlertMailer
         private readonly MeasureRepository $measures,
         private readonly Notifier $notifier,
         private readonly Reminders $reminders,
+        private readonly PushNotifier $push,
     ) {
     }
 
@@ -28,6 +30,7 @@ final class AlertMailer
         foreach ($this->states->pendingNotifications() as $state) {
             $color = $state['error'] ? "color: red; text-transform: uppercase" : 'color: green;';
             $this->notifier->trySend($state['message'], sprintf("<p style='%s'>%s</p>", $color, htmlspecialchars($state['message'])));
+            $this->push->notify(AlertLevels::sourceForPath((string)$state['path']), (string)($state['label'] ?: 'Aquarium'), (string)$state['message'], !$state['error']);
             $this->states->markNotified((int)$state['id']);
         }
     }
@@ -43,6 +46,7 @@ final class AlertMailer
                 $parts[] = $this->lastValue(MeasureRepository::WATER_TEMPERATURE, '°C');
                 $message = implode(' - ', $parts);
             }
+            $this->push->notify(AlertLevels::sourceForPath((string)$state['path']), (string)($state['label'] ?: 'Aquarium') . ' - rappel', $message);
             try {
                 $this->notifier->send($message, "<p style='color: red; text-transform: uppercase'>" . htmlspecialchars($message) . '</p>');
                 $this->logs->log($message);
@@ -67,6 +71,7 @@ final class AlertMailer
             $content .= '</ul>';
         }
         $this->notifier->send('Cron - contrôle 8h - OK', $content);
+        $this->push->notify('rapport', 'Rapport de 8 h', $overdue ? count($overdue) . ' tâche(s) à faire : ' . implode(' ; ', $overdue) : 'Tout est OK, rien à faire.');
     }
 
     /** Coupe l'envoi de mails si plus de 10 mails en 2 minutes. */
@@ -76,6 +81,7 @@ final class AlertMailer
         if ($count > 10 && $this->status->isEnabled('mail')) {
             $this->status->set('mail', false);
             $message = sprintf('Spam Mail, %d mails envoyés depuis le %s. Envoi des mails désactivé.', $count, date('d/m/Y à H:i:s'));
+            $this->push->notify('systeme', 'Anti-spam des mails', $message);
             $this->notifier->send('Erreur - Spam mail', '<p style="color: red;">' . $message . '</p>', true);
             $this->logs->log($message);
         }

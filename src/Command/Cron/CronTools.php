@@ -4,6 +4,7 @@ namespace App\Command\Cron;
 
 use App\Domain\Equipment;
 use App\Mail\Notifier;
+use App\Mail\PushNotifier;
 use App\Repository\ActivityRepository;
 use App\Repository\ConfigRepository;
 use App\Repository\LogRepository;
@@ -24,6 +25,7 @@ final class CronTools
         public readonly LogRepository $logs,
         public readonly Notifier $notifier,
         public readonly Relay $relay,
+        public readonly PushNotifier $push,
     ) {
     }
 
@@ -83,5 +85,6 @@ final class CronTools
     {
         $this->logs->log($e->getMessage());
         $this->notifier->trySend('Erreur script ' . $script, htmlspecialchars($e->getMessage()));
+        $this->push->notify('systeme', 'Erreur script ' . $script, $e->getMessage());
     }
 }

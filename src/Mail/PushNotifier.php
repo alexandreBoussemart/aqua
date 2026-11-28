@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Mail;
+
+use App\Domain\AlertLevels;
+use App\Repository\LogRepository;
+use App\Repository\PushConfigRepository;
+
+/**
+ * Notifications iPhone via ntfy (appli ntfy abonnée au sujet), en plus des mails et indépendamment de l'interrupteur « mail ».
+ * Envoi selon la criticité de la source (AlertLevels) et le seuil réglé ; un échec est journalisé, jamais propagé.
+ */
+class PushNotifier
+{
+    /** @var \Closure(string, array<string, string>, string): array{0: int, 1: string} */
+    private readonly \Closure $transport;
+
+    /** @param (\Closure(string, array<string, string>, string): array{0: int, 1: string})|null $transport */
+    public function __construct(
+        private readonly PushConfigRepository $config,
+        private readonly LogRepository $logs,
+        ?\Closure $transport = null,
+    ) {
+        $this->transport = $transport ?? self::httpPost(...);
+    }
+
+    /**
+     * Envoie une alerte si les notifications sont activées et que la criticité de la source atteint le seuil.
+     * @return bool true si une notification est partie
+     */
+    public function notify(string $source, string $title, string $message, bool $recovery = false): bool
+    {
+        $settings = $this->config->settings();
+        if (!$settings['enabled'] || $settings['topic'] === '') {
+            return false;
+        }
+        $level = $this->config->levels()[$source] ?? 'importante';
+        if ($level === 'aucune' || AlertLevels::rank($level) < AlertLevels::rank($settings['min_level'])) {
+            return false;
+        }
+        try {
+            $this->publish($settings, $title, $message, $level, $recovery);
+
+            return true;
+        } catch (\Throwable $e) {
+            $this->logs->log('Notification iPhone - ERREUR - ' . $e->getMessage());
+
+            return false;
+        }
+    }
+
+    /**
+     * Notification de test avec les réglages donnés (même non enregistrés) et la criticité choisie.
+     * @param array{enabled: bool, server: string, topic: string, token: string, min_level: string} $settings
+     * @throws \RuntimeException
+     */
+    public function test(array $settings, string $level): void
+    {
+        $this->publish($settings, 'AQUA - Test de notification', sprintf(
+            'Notification de test envoyée le %s (criticité : %s).',
+            date('d/m/Y à H:i:s'),
+            AlertLevels::LEVELS[$level]['label'] ?? $level,
+        ), $level, false);
+    }
+
+    /** @param array{enabled: bool, server: string, topic: string, token: string, min_level: string} $settings */
+    private function publish(array $settings, string $title, string $message, string $level, bool $recovery): void
+    {
+        $info = AlertLevels::LEVELS[$level] ?? AlertLevels::LEVELS['importante'];
+        $payload = [
+            'topic' => $settings['topic'],
+            'title' => $title,
+            'message' => $message,
+            'priority' => $recovery ? AlertLevels::RECOVERY_PRIORITY : max(1, $info['priority']),
+            'tags' => array_values(array_filter([$recovery ? AlertLevels::RECOVERY_TAG : $info['tag'], 'aquarium'])),
+        ];
+        $headers = ['Content-Type' => 'application/json'];
+        if ($settings['token'] !== '') {
+            $headers['Authorization'] = 'Bearer ' . $settings['token'];
+        }
+        [$status, $body] = ($this->transport)(rtrim($settings['server'], '/'), $headers, json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+        if ($status < 200 || $status >= 300) {
+            throw new \RuntimeException(sprintf('ntfy a répondu %d : %s', $status, mb_substr(trim($body), 0, 200)));
+        }
+    }
+
+    /**
+     * POST HTTP (sans dépendance), délai 8 s.
+     * @param array<string, string> $headers
+     * @return array{0: int, 1: string}
+     */
+    private static function httpPost(string $url, array $headers, string $body): array
+    {
+        $context = stream_context_create(['http' => [
+            'method' => 'POST',
+            'header' => implode("\r\n", array_map(fn($k, $v) => "$k: $v", array_keys($headers), $headers)),
+            'content' => $body,
+            'timeout' => 8,
+            'ignore_errors' => true,
+        ]]);
+        $response = @file_get_contents($url, false, $context);
+        if ($response === false) {
+            throw new \RuntimeException('serveur ntfy injoignable (' . $url . ')');
+        }
+        $status = 0;
+        foreach (http_get_last_response_headers() ?? [] as $line) {
+            if (preg_match('#^HTTP/\S+ (\d{3})#', $line, $m)) {
+                $status = (int)$m[1];
+            }
+        }
+
+        return [$status, $response];
+    }
+}
