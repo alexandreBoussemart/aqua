@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 /** Le schéma de câblage (page Câblage GPIO) doit correspondre au brochage du service GPIO (config/gpio.json). */
 final class GpioWiringTest extends TestCase
 {
-    /** @return array{inputs: array<string, int>, relays: array<string, array{n: int, pin: int, active_low?: bool, contact: string, watchdog?: int}>, leds: array<string, array{pin: int}>} */
+    /** @return array{inputs: array<string, int>, relays: array<string, array{n: int, pin: int, active_low?: bool, contact: string, watchdog?: int, circuit?: string}>, leds: array<string, array{pin: int}>} */
     private static function gpioConfig(): array
     {
         return json_decode((string)file_get_contents(dirname(__DIR__, 2) . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -44,7 +44,7 @@ final class GpioWiringTest extends TestCase
     {
         $config = self::gpioConfig();
         self::assertSame(array_keys(Equipment::RELAYS), array_keys($config['relays']));
-        foreach ([...Levels::ECUMEUR_INPUTS, ...Levels::OSMOLATEUR_INPUTS, ...Levels::BAILLING_INPUTS, ...Levels::CUVE_OSMOSE_INPUTS] as $input) {
+        foreach ([...Levels::ECUMEUR_INPUTS, ...Levels::OSMOLATEUR_INPUTS, ...Levels::BAILLING_INPUTS, ...Levels::CUVE_OSMOSE_INPUTS, ...Levels::FILTRE_ROULEAU_INPUTS] as $input) {
             self::assertArrayHasKey($input, $config['inputs']);
         }
     }
@@ -52,7 +52,7 @@ final class GpioWiringTest extends TestCase
     public function testEverySensorHasSettings(): void
     {
         self::assertEqualsCanonicalizing(array_keys(self::gpioConfig()['inputs']), array_keys(Levels::SENSORS), 'page Capteurs : un réglage par entrée de config/gpio.json');
-        $migration = (string)file_get_contents(dirname(__DIR__, 2) . '/migrations/2026_11_28_012_cuve_osmose_et_sens_capteurs.sql');
+        $migration = implode("\n", array_map(fn(string $f) => (string)file_get_contents($f), glob(dirname(__DIR__, 2) . '/migrations/*.sql') ?: []));
         foreach (array_keys(Levels::SENSORS) as $name) {
             self::assertStringContainsString("('$name')", $migration, "$name : ligne de core_config_sensor");
         }
@@ -73,10 +73,24 @@ final class GpioWiringTest extends TestCase
     public function testRelaysAreNumberedSocketsWithKnownContact(): void
     {
         $relays = self::gpioConfig()['relays'];
-        self::assertSame(range(1, 10), array_column($relays, 'n'), 'prises sur relais numérotées 1 à 10, dans l\'ordre');
+        self::assertSame(range(1, 10), array_column($relays, 'n'), 'relais numérotés 1 à 10, dans l\'ordre (prises 1 à 7, puis 12 V)');
+        self::assertSame(array_keys(Equipment::RELAYS), array_keys($relays), 'même ordre que Equipment::RELAYS (accueil)');
         foreach ($relays as $name => $relay) {
             self::assertContains($relay['contact'], ['NO', 'NC'], $name);
         }
+    }
+
+    public function testTwelveVoltRelays(): void
+    {
+        $relays = self::gpioConfig()['relays'];
+        foreach (['pompe_osmolateur', 'refuge_eclairage'] as $name) {
+            self::assertSame('12v', $relays[$name]['circuit'] ?? null, "$name : alimentation 12 V commune, hors rallonges");
+            self::assertSame('NO', $relays[$name]['contact'], "$name : coupé si le Pi est éteint");
+        }
+        self::assertSame(['pompe_osmolateur', 'refuge_eclairage', 'moteur_filtre_rouleau'], array_column(GpioWiring::sockets($relays, true), 'name'));
+        self::assertSame('NO', $relays['moteur_filtre_rouleau']['contact']);
+        self::assertLessThanOrEqual(5, $relays['moteur_filtre_rouleau']['watchdog'] ?? 0, 'moteur coupé par le service GPIO s\'il n\'est plus confirmé');
+        self::assertGreaterThan(0, $relays['moteur_filtre_rouleau']['watchdog'] ?? 0);
     }
 
     public function testFailSafeWiring(): void
@@ -84,14 +98,15 @@ final class GpioWiringTest extends TestCase
         $relays = self::gpioConfig()['relays'];
         self::assertSame('NO', $relays['pompe_osmolateur']['contact'], 'pompe de l\'osmolateur coupée si le Pi est éteint');
         self::assertSame('NC', $relays['chauffage']['contact'], 'chauffage alimenté si le Pi est éteint (son thermostat reste actif)');
-        foreach (['pompe_remontee', 'eclairage_aquarium', 'eclairage_decante', 'alimentation_raspberry'] as $name) {
+        self::assertSame('NC', $relays['pompe_remontee']['contact'], 'pompe de remontée alimentée si le Pi est éteint');
+        foreach (['eclairage_aquarium', 'eclairage_decante', 'alimentation_raspberry'] as $name) {
             self::assertArrayNotHasKey($name, $relays, "$name : rallonge 3, sans relais (toujours alimentée)");
-            self::assertArrayHasKey($name, Equipment::DIRECT_SOCKETS);
+            self::assertContains($name, array_column(array_filter(Equipment::DIRECT_SOCKETS), 'name'));
         }
-        // modules déclenchés à l'état haut (cavalier H) : les GPIO 9 à 27, tirés à l'état bas à la mise sous tension,
+        // modules relais 5 V actifs à l'état haut (VCC / GND / IN) : les GPIO 9 à 27, tirés à l'état bas à la mise sous tension,
         // gardent les relais au repos pendant le démarrage ; les GPIO 0 à 8 (tirés à l'état haut) sont réservés aux prises libres
         foreach ($relays as $name => $relay) {
-            self::assertFalse($relay['active_low'] ?? true, "$name : module 1 relais, cavalier sur H");
+            self::assertFalse($relay['active_low'] ?? true, "$name : module relais 5 V actif à l'état haut");
             if (!str_starts_with($name, 'prise_')) {
                 self::assertGreaterThanOrEqual(9, $relay['pin'], "$name : broche tirée à l'état bas au démarrage");
             }
@@ -110,13 +125,17 @@ final class GpioWiringTest extends TestCase
 
     public function testSocketsFillThreeStripsOfFive(): void
     {
-        $strips = GpioWiring::strips(self::gpioConfig()['relays']);
-        self::assertCount(3, $strips);
-        self::assertSame([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15]], array_map(fn(array $s) => array_column($s, 'n'), $strips));
-        self::assertSame(['brassage_1', 'brassage_2', 'brassage_3', 'pompe_osmolateur', 'chauffage'], array_column($strips[0], 'name'), 'rallonge 1');
-        self::assertSame([false], array_values(array_unique(array_column($strips[2], 'relay'))), 'rallonge 3 sans relais');
-        self::assertSame(['pompe_remontee', 'eclairage_aquarium', 'eclairage_decante'], array_slice(array_column($strips[2], 'name'), 0, 3));
-        foreach (GpioWiring::sockets(self::gpioConfig()['relays']) as $socket) {
+        $relays = self::gpioConfig()['relays'];
+        $strips = GpioWiring::strips($relays);
+        $names = array_map(fn(array $strip) => array_column($strip['sockets'], 'name'), $strips);
+        self::assertSame([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15]], array_map(fn(array $s) => array_column($s['sockets'], 'n'), $strips));
+        self::assertSame(['brassage_1', 'brassage_2', 'brassage_3', 'pompe_refuge', 'chauffage'], $names[0], 'rallonge 1');
+        self::assertSame(['ecumeur', 'pompe_remontee', 'libre_8', 'libre_9', 'libre_10'], $names[1], 'rallonge 2');
+        self::assertSame([true, true, false, false, false], array_column($strips[1]['sockets'], 'relay'), 'prises 8 à 10 sans relais');
+        self::assertSame('prises 6 à 10 · relais 6 à 7 · prises 8, 9 et 10 sans relais', $strips[1]['summary']);
+        self::assertTrue($strips[2]['direct'], 'rallonge 3 sans relais');
+        self::assertSame(['eclairage_aquarium', 'eclairage_decante', 'alimentation_raspberry', 'libre_14', 'libre_15'], $names[2]);
+        foreach ([...GpioWiring::sockets(self::gpioConfig()['relays']), ...GpioWiring::sockets(self::gpioConfig()['relays'], true)] as $socket) {
             self::assertSame($socket['bcm'], GpioWiring::HEADER[$socket['pin']][1], "prise {$socket['n']} : broche physique");
             self::assertSame($socket['name'], GpioWiring::CONNECTIONS[$socket['pin']]['gpio'] ?? null, "prise {$socket['n']} : schéma GPIO");
         }

@@ -62,6 +62,7 @@ final class PageController extends AbstractController
 
         return $this->render('cablage/index.html.twig', [
             'sockets' => GpioWiring::sockets($config['relays']),
+            'dc12v' => GpioWiring::sockets($config['relays'], true),
             'strips' => GpioWiring::strips($config['relays']),
             'rows' => GpioWiring::rows(),
             'connections' => $connections,

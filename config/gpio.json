@@ -1,5 +1,5 @@
 {
-  "_doc": "Brochage GPIO (numérotation BCM) partagé par scripts/gpio_service.py et PHP (App\\Gpio). Toute modification doit aussi être reportée dans src/Domain/GpioWiring.php et src/Domain/Equipment.php (vérifié par tests/Unit/GpioWiringTest.php). Relais : n = numéro du relais = numéro de la prise (rallonges 1 et 2 ; la rallonge 3 n'a pas de relais, cf. Equipment::DIRECT_SOCKETS), active_low = le module colle le relais quand l'entrée est à LOW (false : modules 1 relais SRD-05VDC-SL-C, cavalier sur H, déclenchement à l'état haut, seul mode fiable avec les 3,3 V du Pi), contact = borne utilisée (NO : prise alimentée quand le relais est collé ; NC : prise alimentée au repos, donc aussi quand le Pi ou le service GPIO est arrêté). Au démarrage et à l'arrêt du service, tous les relais sont mis au repos (bobine non alimentée). leds = LED branchées directement sur une broche (anode via résistance 330 Ω, cathode à la masse), allumées à l'état haut, éteintes au repos ; pilotées comme un relais (op set).",
+  "_doc": "Brochage GPIO (numérotation BCM) partagé par scripts/gpio_service.py et PHP (App\\Gpio). Toute modification doit aussi être reportée dans src/Domain/GpioWiring.php et src/Domain/Equipment.php (vérifié par tests/Unit/GpioWiringTest.php). Relais : n = numéro du module relais = numéro de la prise pour les prises 1 à 7 (les prises 8 à 15 n'ont pas de relais, cf. Equipment::DIRECT_SOCKETS) ; circuit 12v = relais 8 à 10 sur l'alimentation 12 V commune (pompe de l'osmolateur, éclairage du refuge, moteur du filtre à rouleau), hors rallonges, active_low = le module colle le relais quand l'entrée est à LOW (false : modules 1 relais 5 V JQC3F-05VDC-C, broches VCC / GND / IN, actifs à l'état haut, commandés directement par les 3,3 V du GPIO), contact = borne utilisée (NO : prise alimentée quand le relais est collé ; NC : prise alimentée au repos, donc aussi quand le Pi ou le service GPIO est arrêté). Au démarrage et à l'arrêt du service, tous les relais sont mis au repos (bobine non alimentée). leds = LED branchées directement sur une broche (anode via résistance 330 Ω, cathode à la masse), allumées à l'état haut, éteintes au repos ; pilotées comme un relais (op set).",
   "inputs": {
     "ecumeur_godet": 18,
     "osmolateur_trop_haut": 23,
@@ -7,19 +7,20 @@
     "bailling_1": 8,
     "bailling_2": 13,
     "bailling_3": 22,
-    "cuve_osmose": 14
+    "cuve_osmose": 14,
+    "filtre_rouleau": 5
   },
   "relays": {
     "brassage_1": {"n": 1, "pin": 17, "active_low": false, "contact": "NC"},
     "brassage_2": {"n": 2, "pin": 27, "active_low": false, "contact": "NC"},
     "brassage_3": {"n": 3, "pin": 10, "active_low": false, "contact": "NC"},
-    "pompe_osmolateur": {"n": 4, "pin": 26, "active_low": false, "contact": "NO", "watchdog": 15},
-    "chauffage": {"n": 5, "pin": 16, "active_low": false, "contact": "NC"},
-    "pompe_refuge": {"n": 6, "pin": 25, "active_low": false, "contact": "NC"},
-    "ecumeur": {"n": 7, "pin": 11, "active_low": false, "contact": "NC"},
-    "refuge_eclairage": {"n": 8, "pin": 21, "active_low": false, "contact": "NO"},
-    "prise_9": {"n": 9, "pin": 5, "active_low": false, "contact": "NC"},
-    "prise_10": {"n": 10, "pin": 6, "active_low": false, "contact": "NC"}
+    "pompe_refuge": {"n": 4, "pin": 16, "active_low": false, "contact": "NC"},
+    "chauffage": {"n": 5, "pin": 25, "active_low": false, "contact": "NC"},
+    "ecumeur": {"n": 6, "pin": 11, "active_low": false, "contact": "NC"},
+    "pompe_remontee": {"n": 7, "pin": 9, "active_low": false, "contact": "NC"},
+    "pompe_osmolateur": {"n": 8, "pin": 26, "active_low": false, "contact": "NO", "watchdog": 15, "circuit": "12v"},
+    "refuge_eclairage": {"n": 9, "pin": 21, "active_low": false, "contact": "NO", "circuit": "12v"},
+    "moteur_filtre_rouleau": {"n": 10, "pin": 19, "active_low": false, "contact": "NO", "watchdog": 3, "circuit": "12v"}
   },
   "leds": {
     "led_urgence": {"pin": 12}

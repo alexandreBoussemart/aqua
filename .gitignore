@@ -32,3 +32,6 @@ __pycache__/
 .idea/
 /docker/pi/pi.env
 /docker/certs/*.pem
+
+# modèle 3D source du filtre à rouleau (80 Mo) : version allégée dans public/build/models/
+/Assembly_all.stl

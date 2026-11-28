@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Mail\MailSettings;
 use App\Mail\Notifier;
 use App\Repository\ConfigRepository;
+use App\Repository\LogRepository;
 use App\Repository\MailConfigRepository;
 use App\Repository\MeasureRepository;
 use App\Repository\StatusRepository;
@@ -48,8 +49,11 @@ final class ConfigurationController extends AbstractController
         ],
     ];
 
-    /** Interrupteurs pilotés uniquement depuis l'accueil (Actions rapides), absents de la page Configuration. */
-    private const DASHBOARD_ONLY_STATUSES = ['on_off_osmolateur', 'on_off_ecumeur'];
+    /** Interrupteurs réglés sur une autre page (accueil : Actions rapides ; page Filtre à rouleau), absents d'ici. */
+    private const ELSEWHERE_STATUSES = ['on_off_osmolateur', 'on_off_ecumeur', 'filtre_rouleau'];
+
+    /** Réglages réglés sur une autre page (page Filtre à rouleau), absents d'ici. */
+    private const ELSEWHERE_VALUES = ['temps_moteur_filtre_rouleau'];
 
     /** Interrupteurs (core_config_status) : groupe => [onglet, section, icône]. */
     private const STATUS_SECTIONS = [
@@ -59,7 +63,7 @@ final class ConfigurationController extends AbstractController
         3 => ['notifications', 'Alertes et contrôle des crons', 'fa-bell'],
     ];
 
-    public function __construct(private readonly Notifier $notifier)
+    public function __construct(private readonly Notifier $notifier, private readonly LogRepository $logs)
     {
     }
 
@@ -159,7 +163,7 @@ final class ConfigurationController extends AbstractController
      */
     public static function valueSections(array $values, array $statuses = []): array
     {
-        $byName = array_column($values, null, 'name');
+        $byName = array_diff_key(array_column($values, null, 'name'), array_flip(self::ELSEWHERE_VALUES));
         $statusByName = array_column($statuses, null, 'name');
         $sections = [];
         foreach (self::VALUE_SECTIONS as $tab => $tabSections) {
@@ -189,7 +193,7 @@ final class ConfigurationController extends AbstractController
     public static function statusSections(array $statuses): array
     {
         // interrupteurs affichés avec leurs réglages (ex. éclairage du refuge) ou seulement sur l'accueil (marche / arrêt)
-        $linked = array_merge(self::DASHBOARD_ONLY_STATUSES, ...array_map(fn(array $s) => $s[3] ?? [], array_merge(...array_values(self::VALUE_SECTIONS))));
+        $linked = array_merge(self::ELSEWHERE_STATUSES, ...array_map(fn(array $s) => $s[3] ?? [], array_merge(...array_values(self::VALUE_SECTIONS))));
         $statuses = array_values(array_filter($statuses, fn(array $s) => !in_array($s['name'], $linked, true)));
         $sections = [];
         foreach (self::STATUS_SECTIONS as $groupe => [$tab, $title, $icon]) {
@@ -285,7 +289,10 @@ final class ConfigurationController extends AbstractController
                 return new Response($e->getMessage(), Response::HTTP_SERVICE_UNAVAILABLE);
             }
         }
-        $this->notifier->trySend('Validation du formulaire de changement de statut.', 'Validation du formulaire de changement de statut.');
+        $this->logs->log('Interrupteurs enregistrés : ' . implode(', ', array_map(
+            fn(string $name) => $name . ($request->request->has($name) ? ' oui' : ' non'),
+            array_values(array_intersect($status->names(), $names))
+        )));
 
         return new Response('ok');
     }
@@ -326,9 +333,10 @@ final class ConfigurationController extends AbstractController
         return new Response($sensors->display($sensor === 'eau' ? $sensors->waterFile() : $sensors->airFile()));
     }
 
+    /** Confirmation à l'écran et dans le journal (pas de mail : réservé aux alertes, rappels et rapport). */
     private function notify(string $message): void
     {
         $this->addFlash('success', $message);
-        $this->notifier->trySend($message, $message);
+        $this->logs->log($message);
     }
 }

@@ -12,6 +12,7 @@ final class Equipment
     public const BAILLING = 'bailling';
     public const CUVE_OSMOSE = 'cuve_osmose';
     public const CHAUFFAGE = 'chauffage';
+    public const FILTRE_ROULEAU = 'filtre_rouleau';
     public const TEMPERATURE = 'temperature';
     public const TEMPERATURE_AIR = 'temperature_air';
     public const TEMPERATURE_RPI = 'temperature_rpi';
@@ -21,6 +22,7 @@ final class Equipment
     public const CONTROLE_OSMOLATEUR = 'controle_osmolateur';
     public const CONTROLE_TEMPERATURE = 'controle_temperature';
     public const CONTROLE_CUVE_OSMOSE = 'controle_cuve_osmose';
+    public const CONTROLE_FILTRE_ROULEAU = 'controle_filtre_rouleau';
 
     /** contrôle => message d'erreur si l'équipement ne s'est pas manifesté depuis 1 minute */
     public const CONTROLES = [
@@ -29,6 +31,7 @@ final class Equipment
         self::CONTROLE_OSMOLATEUR => 'Cron - ERREUR - script osmolateur',
         self::CONTROLE_TEMPERATURE => 'Cron - ERREUR - script température',
         self::CONTROLE_CUVE_OSMOSE => 'Cron - ERREUR - script cuve eau osmosée',
+        self::CONTROLE_FILTRE_ROULEAU => 'Cron - ERREUR - script filtre à rouleau',
     ];
 
     public const DISABLE_ALL_CRON = 'disable_all_cron';
@@ -43,29 +46,33 @@ final class Equipment
     ];
 
     /**
-     * Relais / prises des rallonges 1 et 2 (noms de config/gpio.json, dans l'ordre des prises) :
+     * Relais (noms de config/gpio.json, dans l'ordre des relais) : prises 1 à 7 des rallonges (relais 1 à 7) puis
+     * appareils 12 V sur l'alimentation commune (relais 8 à 10, circuit « 12v » dans gpio.json).
      * label, icon (Font Awesome 4), auto = ce qui pilote la prise automatiquement (un changement manuel peut être annulé).
      */
     public const RELAYS = [
         'brassage_1' => ['label' => 'Pompe de brassage 1', 'icon' => 'fa-refresh'],
         'brassage_2' => ['label' => 'Pompe de brassage 2', 'icon' => 'fa-refresh'],
         'brassage_3' => ['label' => 'Pompe de brassage 3', 'icon' => 'fa-refresh'],
-        'pompe_osmolateur' => ['label' => 'Pompe osmolateur', 'icon' => 'fa-tint', 'auto' => 'cron osmolateur'],
-        'chauffage' => ['label' => 'Chauffage', 'icon' => 'fa-fire', 'auto' => 'coupé si l\'eau dépasse la température max.'],
         'pompe_refuge' => ['label' => 'Pompe du refuge', 'icon' => 'fa-recycle'],
+        'chauffage' => ['label' => 'Chauffage', 'icon' => 'fa-fire', 'auto' => 'coupé si l\'eau dépasse la température max.'],
         'ecumeur' => ['label' => 'Écumeur', 'icon' => 'fa-filter', 'auto' => 'cron écumeur'],
-        'refuge_eclairage' => ['label' => 'Éclairage refuge', 'icon' => 'fa-leaf', 'auto' => 'plage horaire du refuge'],
-        'prise_9' => ['label' => 'Prise 9', 'icon' => 'fa-plug'],
-        'prise_10' => ['label' => 'Prise 10', 'icon' => 'fa-plug'],
+        'pompe_remontee' => ['label' => 'Pompe de remontée', 'icon' => 'fa-arrow-circle-up'],
+        'pompe_osmolateur' => ['label' => 'Pompe osmolateur', 'icon' => 'fa-tint', 'auto' => 'cron osmolateur', 'dc12v' => true],
+        'refuge_eclairage' => ['label' => 'Éclairage refuge', 'icon' => 'fa-leaf', 'auto' => 'plage horaire du refuge', 'dc12v' => true],
+        'moteur_filtre_rouleau' => ['label' => 'Moteur filtre à rouleau', 'icon' => 'fa-film', 'auto' => 'avance du papier quand le niveau monte ; allumé à la main, coupé au bout de 3 s', 'dc12v' => true],
     ];
 
-    /** Rallonge 3 : prises toujours alimentées, sans relais (prises 11 à 15). null = prise libre. */
+    /** Prises sans relais, toujours alimentées : n° de prise => appareil (null = prise libre). */
     public const DIRECT_SOCKETS = [
-        'pompe_remontee' => ['label' => 'Pompe de remontée', 'icon' => 'fa-arrow-circle-up'],
-        'eclairage_aquarium' => ['label' => 'Éclairage aquarium', 'icon' => 'fa-sun-o'],
-        'eclairage_decante' => ['label' => 'Éclairage décante', 'icon' => 'fa-lightbulb-o'],
-        'alimentation_raspberry' => ['label' => 'Alimentation Raspberry', 'icon' => 'fa-power-off'],
-        'libre_15' => null,
+        8 => null,
+        9 => null,
+        10 => null,
+        11 => ['name' => 'eclairage_aquarium', 'label' => 'Éclairage aquarium', 'icon' => 'fa-sun-o'],
+        12 => ['name' => 'eclairage_decante', 'label' => 'Éclairage décante', 'icon' => 'fa-lightbulb-o'],
+        13 => ['name' => 'alimentation_raspberry', 'label' => 'Alimentation Raspberry', 'icon' => 'fa-power-off'],
+        14 => null,
+        15 => null,
     ];
 
     public static function relayLabel(string $relay): string

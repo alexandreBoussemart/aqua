@@ -9,9 +9,9 @@ use App\Gpio\GpioException;
 final class FakeGpioClient extends GpioClient
 {
     /** @var array<string, int> */
-    public array $inputs = ['osmolateur_trop_haut' => 0, 'osmolateur_niveau_ok' => 1, 'ecumeur_godet' => 1, 'bailling_1' => 1, 'bailling_2' => 1, 'bailling_3' => 1, 'cuve_osmose' => 1];
+    public array $inputs = ['osmolateur_trop_haut' => 0, 'osmolateur_niveau_ok' => 1, 'ecumeur_godet' => 1, 'bailling_1' => 1, 'bailling_2' => 1, 'bailling_3' => 1, 'cuve_osmose' => 1, 'filtre_rouleau' => 1];
     /** @var array<string, bool> */
-    public array $relays = ['ecumeur' => false, 'pompe_osmolateur' => false, 'refuge_eclairage' => false, 'led_urgence' => false];
+    public array $relays = ['ecumeur' => false, 'pompe_osmolateur' => false, 'refuge_eclairage' => false, 'led_urgence' => false, 'moteur_filtre_rouleau' => false];
     /** @var list<string> */
     public array $commands = [];
     public bool $down = false;

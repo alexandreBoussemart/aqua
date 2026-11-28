@@ -3,8 +3,8 @@
 namespace App\Controller;
 
 use App\Domain\Equipment as E;
-use App\Mail\Notifier;
 use App\Repository\ConfigRepository;
+use App\Repository\LogRepository;
 use App\Repository\MeasureRepository;
 use App\Repository\StatusRepository;
 use App\Repository\TimerRepository;
@@ -16,7 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 /** Actions du dashboard : interrupteurs rapides, pauses, changements d'eau. */
 final class ActionController extends AbstractController
 {
-    public function __construct(private readonly Notifier $notifier)
+    public function __construct(private readonly LogRepository $logs)
     {
     }
 
@@ -27,7 +27,11 @@ final class ActionController extends AbstractController
         foreach (['on_off_osmolateur', 'on_off_ecumeur'] as $name) {
             $status->set($name, $request->request->has($name));
         }
-        $this->notifier->trySend('Validation du formulaire actions rapides.', 'Validation du formulaire actions rapides.');
+        $this->logs->log(sprintf(
+            'Actions rapides : osmolateur %s, écumeur %s',
+            $request->request->has('on_off_osmolateur') ? 'en marche' : 'arrêté',
+            $request->request->has('on_off_ecumeur') ? 'en marche' : 'arrêté',
+        ));
 
         return new Response('ok');
     }
@@ -58,7 +62,7 @@ final class ActionController extends AbstractController
             $messages[] = $message = $this->pauseOne($type, $timers, $config);
             $this->addFlash('success', $message);
         }
-        $this->notifier->trySend("Timer changement d'eau activé.", implode('<br>', $messages));
+        $this->logs->log("Timer changement d'eau activé : " . implode(' ', $messages));
 
         return $this->redirectToRoute('dashboard');
     }
@@ -95,9 +99,10 @@ final class ActionController extends AbstractController
         return E::PAUSABLE[$type] . " a été mis en pause jusqu'à " . $until->format('H:i') . '.';
     }
 
+    /** Confirmation à l'écran et dans le journal (pas de mail : réservé aux alertes, rappels et rapport). */
     private function notify(string $message): void
     {
         $this->addFlash('success', $message);
-        $this->notifier->trySend($message, $message);
+        $this->logs->log($message);
     }
 }

@@ -51,6 +51,7 @@ final class Reminders
     /** Tâches à faire signalées par les capteurs : état => message (tant que l'état est actif). */
     public const STATE_TASKS = [
         Equipment::CUVE_OSMOSE => ['state_1' => "Remplir la cuve d'eau osmosée (niveau bas) !"],
+        Equipment::FILTRE_ROULEAU => ['state_1' => 'Vérifier le filtre à rouleau : niveau toujours haut après plusieurs avances (rouleau vide ou bloqué) !'],
     ];
 
     /**

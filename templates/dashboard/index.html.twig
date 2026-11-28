@@ -30,8 +30,9 @@
     {{ include('dashboard/_calendar.html.twig') }}
 
     <div class="row tile_count">
+        {% set controle_cols = controles|length > 5 ? 'col-md-2 col-sm-4' : 'col-md-1-5 col-sm-1-5' %}
         {% for controle in controles %}
-            <div class="col-md-1-5 col-sm-1-5 col-xs-12 tile_stats_count {{ controle.error ? 'error' }}">
+            <div class="{{ controle_cols }} col-xs-12 tile_stats_count {{ controle.error ? 'error' }}">
                 <span class="count_top"><i class="fa fa-heartbeat"></i> {{ controle.label }}</span>
                 <div class="count">{{ controle.error ? 'ERREUR' : 'OK' }}</div>
                 <span class="count_bottom">Dernière mise à jour le {{ controle.date|date_fr }}</span>
@@ -40,8 +41,9 @@
     </div>
 
     <div class="row tile_count">
+        {% set equipment_cols = equipments|length > 4 ? 'col-md-1-5 col-sm-1-5' : 'col-md-3 col-sm-3' %}
         {% for state in equipments %}
-            <div class="col-md-3 col-sm-3 col-xs-12 tile_stats_count {{ state.error ? 'error' }}">
+            <div class="{{ equipment_cols }} col-xs-12 tile_stats_count {{ state.error ? 'error' }}">
                 <span class="count_top"><i class="fa {{ state.icon }}"></i> {{ state.label }}</span>
                 <div class="count">{{ state.error ? 'ERREUR' : 'OK' }} <small>{{ state.detail }}</small></div>
                 <span class="count_bottom">Dernière mise à jour le {{ state.created_at|date_fr }}</span>

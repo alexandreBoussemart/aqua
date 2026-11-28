@@ -421,6 +421,8 @@ ul.to_do li {
   color: $muted;
 }
 
+.socket-number.is-12v { color: #fff; background: $anemone; border-radius: 8px; padding: 0 6px; font-size: 11px; }
+
 .socket-auto {
   position: absolute;
   top: 6px;
@@ -1088,6 +1090,39 @@ body.login .reef-decor .shrimp { bottom: 18px; }
 .config-linked-statuses { padding-bottom: 6px; margin-bottom: 10px; border-bottom: 1px dashed rgba($lagoon, 0.25); }
 .config-section-actions { display: flex; justify-content: flex-end; padding-top: 6px; border-top: 1px dashed rgba($lagoon, 0.25); margin-top: 6px; .btn { margin: 0; } }
 
+// --- Page Filtre à rouleau ----------------------------------------------------------------------
+.roller-3d {
+  position: relative;
+  height: 380px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 35%, #FFFFFF 0%, #E3F4FA 55%, #CAE9F3 100%);
+  overflow: hidden;
+  canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; }
+}
+.roller-3d-fallback { width: 100%; height: 100%; object-fit: contain; }
+.roller-3d-status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: $muted; margin: 0; }
+.roller-legend {
+  list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: $muted;
+  li { display: flex; align-items: center; gap: 6px; }
+  span { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid rgba($deep, 0.2); }
+  .roller-hint { margin-left: auto; }
+}
+.roller-state {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; margin-bottom: 12px;
+  .fa { font-size: 24px; }
+  strong { display: block; font-family: $font-title; font-size: 16px; }
+  small { color: $muted; }
+  &.is-ok { background: rgba($seaweed, 0.12); color: $seaweed; }
+  &.is-busy { background: rgba($lagoon, 0.12); color: $ocean; }
+  &.is-error { background: rgba($coral, 0.15); color: $coral-dark; }
+}
+.roller-facts {
+  display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 14px;
+  dt { color: $muted; font-weight: 600; }
+  dd { margin: 0; color: $ink; }
+}
+.roller-steps { padding-left: 20px; li { margin-bottom: 8px; } }
+
 // --- Page Capteurs ---------------------------------------------------------------------------------
 .sensors-table td { vertical-align: middle !important; }
 .sensors-table select { min-width: 260px; }
@@ -1276,6 +1311,16 @@ body.login .reef-decor .shrimp { bottom: 18px; }
 
 .strip-gpio { font-size: 11px; color: $muted; white-space: nowrap; }
 
+.strip-number.is-12v { background: $anemone; }
+.dc12v-diagram { margin-top: 14px; }
+.dc12v-item .socket-auto { position: static; }
+.dc12v-items { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
+.dc12v-item {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px;
+  background: #FFF8F0; border: 2px solid rgba($anemone, 0.35);
+  .fa { color: $anemone; }
+  strong { font-family: $font-title; color: $ink; }
+}
 .strip-legend li { display: flex; align-items: center; gap: 6px; }
 
 // onglet « Câblage relais »

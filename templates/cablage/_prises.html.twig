@@ -3,7 +3,7 @@
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
             <div class="x_title">
-                <h2>Câblage prises <small>3 rallonges de 5 prises, posées à l'horizontale · rallonges 1 et 2 sur relais (prise n° = relais n°), rallonge 3 sans relais</small></h2>
+                <h2>Câblage prises <small>3 rallonges de 5 prises, posées à l'horizontale · prises 1 à 7 sur relais (prise n° = relais n°), prises 8 à 15 sans relais</small></h2>
                 <div class="clearfix"></div>
             </div>
             <div class="x_content2">
@@ -19,11 +19,11 @@
                         <div class="strip">
                             <div class="strip-title">
                                 <strong>Rallonge {{ loop.index }}</strong>
-                                <span>prises {{ strip|first.n }} à {{ strip|last.n }} · {{ strip|first.relay ? 'relais ' ~ (strip|first.n) ~ ' à ' ~ (strip|last.n) : 'sans relais, branchée directement au secteur' }}</span>
+                                <span>{{ strip.summary }}</span>
                             </div>
-                            <div class="strip-body{{ strip|first.relay ? '' : ' is-direct' }}">
+                            <div class="strip-body{{ strip.direct ? ' is-direct' }}">
                                 <span class="strip-cord" aria-hidden="true"></span>
-                                {% for s in strip %}
+                                {% for s in strip.sockets %}
                                     <div class="strip-socket{{ s.free ? ' is-free' }}">
                                         <span class="strip-number">{{ s.n }}</span>
                                         <span class="strip-face" aria-hidden="true">
@@ -53,9 +53,9 @@
 
                 <p class="info">
                     <i class="fa fa-info-circle"></i>
-                    Rallonges 1 et 2 : chaque prise passe par son relais ; la <strong>phase</strong> du secteur arrive sur la borne <strong>COM</strong> du relais et repart vers la prise
+                    Prises 1 à 7 : chaque prise passe par son relais ; la <strong>phase</strong> du secteur arrive sur la borne <strong>COM</strong> du relais et repart vers la prise
                     par la borne <strong>NC</strong> ou <strong>NO</strong> indiquée ; le neutre et la terre vont directement aux prises.
-                    Rallonge 3 : multiprise ordinaire, sans relais (ses prises ne peuvent pas être coupées depuis l'appli).
+                    Prises 8 à 15 : sans relais, toujours alimentées (elles ne peuvent pas être coupées depuis l'appli).
                     La borne de chaque prise se règle dans <code>config/gpio.json</code> (<code>contact</code>) et doit correspondre au câblage réel.
                 </p>
                 <p class="info">

@@ -21,12 +21,14 @@ final class RelayTest extends TestCase
     {
         $gpio = new FakeGpioClient();
         $gpio->relays = ['brassage_1' => true, 'pompe_osmolateur' => false];
+        $osmo = array_search('pompe_osmolateur', array_keys(Equipment::RELAYS), true);
         $sockets = (new Relay($gpio))->sockets();
         self::assertSame(array_keys(Equipment::RELAYS), array_column($sockets, 'name'));
         self::assertTrue($sockets[0]['on']);
-        self::assertFalse($sockets[3]['on']);
+        self::assertFalse($sockets[$osmo]['on']);
         self::assertNull($sockets[1]['on'], 'état absent = inconnu');
-        self::assertSame('cron osmolateur', $sockets[3]['auto']);
+        self::assertSame('cron osmolateur', $sockets[$osmo]['auto']);
+        self::assertTrue($sockets[$osmo]['dc12v']);
         self::assertSame('chauffage', $sockets[4]['name']);
     }
 

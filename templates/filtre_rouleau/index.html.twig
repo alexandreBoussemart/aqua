@@ -1,0 +1,219 @@
+{% extends 'base.html.twig' %}
+{% block title %}Filtre à rouleau{% endblock %}
+
+{% set s = state.value ?? 'state_0' %}
+{% set advancing = s in ['state_3', 'state_4', 'state_5'] %}
+
+{% block body %}
+    <div class="row first-bloc">
+        <div class="col-md-7 col-sm-12 col-xs-12">
+            <div class="x_panel roller-hero">
+                <div class="x_title">
+                    <h2><i class="fa fa-film"></i> Filtre à rouleau <small>papier filtrant avancé automatiquement quand le niveau d'eau monte</small></h2>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="x_content2">
+                    <div class="roller-3d" id="roller-3d" data-model="{{ asset('build/models/filtre-rouleau.glb') }}" data-fallback="{{ asset('build/img/filtre-rouleau.png') }}" role="img"
+                         aria-label="Modèle 3D du filtre à rouleau : rouleau de papier neuf, rouleau récepteur, corps du filtre et moteur">
+                        <p class="roller-3d-status">Chargement du modèle 3D…</p>
+                    </div>
+                    <ul class="roller-legend">
+                        <li><span style="background:#2A2C31"></span>Corps du filtre</li>
+                        <li><span style="background:#D7261E"></span>Flasques</li>
+                        <li><span style="background:#C81E17"></span>Moteur 12 V</li>
+                        <li><span style="background:#F7F7F2"></span>Rouleaux de papier</li>
+                        <li class="roller-hint"><i class="fa fa-hand-pointer-o"></i> glisser pour tourner, molette pour zoomer</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5 col-sm-12 col-xs-12">
+            <div class="x_panel">
+                <div class="x_title"><h2><i class="fa fa-heartbeat"></i> État</h2><div class="clearfix"></div></div>
+                <div class="x_content2">
+                    <div class="roller-state is-{{ state.error ?? false ? 'error' : (advancing ? 'busy' : 'ok') }}">
+                        <i class="fa {{ state.error ?? false ? 'fa-exclamation-triangle' : (advancing ? 'fa-refresh' : 'fa-check') }}"></i>
+                        <div>
+                            <strong>{{ (state.message ?? 'Pas encore de lecture')|split(' - ')|slice(1)|join(' - ') ?: (state.message ?? 'Pas encore de lecture') }}</strong>
+                            <small>{{ state ? 'depuis le ' ~ state.created_at|date_fr : '' }}</small>
+                        </div>
+                    </div>
+                    <dl class="roller-facts">
+                        <dt>Niveau d'eau</dt>
+                        <dd>{% if level_high is null %}<span class="sensor-state is-unknown">Inconnu</span>
+                            {% elseif level_high %}<span class="sensor-state is-alert"><i class="fa fa-arrow-up"></i> Trop haut (papier encrassé)</span>
+                            {% else %}<span class="sensor-state is-ok"><i class="fa fa-check"></i> Normal</span>{% endif %}</dd>
+                        <dt>Moteur</dt>
+                        <dd>{{ motor_on is null ? 'Inconnu' : (motor_on ? 'En marche' : 'À l\'arrêt') }}</dd>
+                        <dt>Avance automatique</dt>
+                        <dd>{{ enabled ? 'Activée' : 'Désactivée' }} · {{ duration }} s par avance</dd>
+                        <dt>Avances</dt>
+                        <dd><strong>{{ count_day }}</strong> sur 24 h · <strong>{{ count_week }}</strong> sur 7 jours</dd>
+                        <dt>Dernière avance</dt>
+                        <dd>{{ history ? history[0].created_at|date_fr : 'aucune' }}</dd>
+                    </dl>
+                    <form method="post" action="{{ path('filtre_rouleau_advance') }}">
+                        {{ include('_partials/csrf.html.twig') }}
+                        <button type="submit" class="btn btn-success btn-block" onclick="return confirm('Faire avancer le papier pendant {{ duration }} s ?')">
+                            <i class="fa fa-forward"></i> Avancer le papier maintenant ({{ duration }} s)
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 col-sm-12 col-xs-12">
+            <div class="x_panel config-section">
+                <div class="x_title"><h2><i class="fa fa-sliders"></i> Réglages</h2><div class="clearfix"></div></div>
+                <div class="x_content2">
+                    <form method="post" action="{{ path('filtre_rouleau_save') }}" class="form-horizontal form-label-left">
+                        {{ include('_partials/csrf.html.twig') }}
+                        <div class="form-group">
+                            <label class="control-label col-md-6 col-sm-6 col-xs-6" for="roller-auto">Avance automatique du papier</label>
+                            <div class="col-md-6 col-sm-6 col-xs-6">
+                                <input id="roller-auto" name="auto" type="checkbox" class="js-switch" {{ enabled ? 'checked' }}/>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-6 col-sm-6 col-xs-6" for="roller-duree">Durée d'avance (secondes)</label>
+                            <div class="col-md-6 col-sm-6 col-xs-6">
+                                <input id="roller-duree" name="duree" class="form-control" type="number" required min="{{ bounds[0] }}" max="{{ bounds[1] }}" step="1" inputmode="numeric" value="{{ duration }}">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-6 col-sm-6 col-xs-6" for="roller-sens">Sens du flotteur</label>
+                            <div class="col-md-6 col-sm-6 col-xs-6">
+                                <select id="roller-sens" name="sens" class="form-control">
+                                    <option value="normal"{{ not inverted ? ' selected' }}>{{ sens.normal }}</option>
+                                    <option value="inverse"{{ inverted ? ' selected' }}>{{ sens.inverse }}</option>
+                                </select>
+                                <p class="help-block">Contact lu actuellement : {{ raw is null ? 'inconnu' : (raw == 0 ? 'fermé (0)' : 'ouvert (1)') }}.</p>
+                            </div>
+                        </div>
+                        <div class="config-section-actions">
+                            <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-sm-12 col-xs-12">
+            <div class="x_panel">
+                <div class="x_title"><h2><i class="fa fa-cogs"></i> Fonctionnement</h2><div class="clearfix"></div></div>
+                <div class="x_content2">
+                    <ol class="roller-steps">
+                        <li><strong>Le papier s'encrasse</strong> : l'eau passe moins bien et son niveau monte dans le filtre jusqu'au flotteur.</li>
+                        <li><strong>Avance</strong> : le moteur tourne <strong>{{ duration }} s</strong> et déroule du papier propre (lecture du flotteur toutes les 5 s).</li>
+                        <li><strong>Attente</strong> : {{ settle_seconds }} s pour laisser le niveau redescendre avant de relire le flotteur.</li>
+                        <li><strong>Sécurité</strong> : après {{ max_advances }} avances sans retour au niveau normal, le filtre passe en <strong>erreur</strong>
+                            (rouleau vide ou bloqué) : alerte mail, LED d'urgence, tâche dans la To Do list, et plus d'avance jusqu'au retour du niveau normal.</li>
+                        <li><strong>Moteur</strong> : coupé par le service GPIO s'il n'est plus confirmé pendant {{ wiring.watchdog }} s (appli plantée), et coupé si le Pi est éteint (borne NO).</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <div class="x_panel">
+                <div class="x_title"><h2><i class="fa fa-plug"></i> Schéma de branchement <small>flotteur sur GPIO {{ wiring.sensor_bcm }}, moteur via le relais {{ wiring.motor_n }} du circuit 12 V</small></h2><div class="clearfix"></div></div>
+                <div class="x_content2">
+                    <div class="relay-diagram-scroll">
+                        <svg class="relay-diagram" viewBox="0 0 1000 430" role="img" aria-labelledby="roller-wiring-title roller-wiring-desc">
+                            <title id="roller-wiring-title">Branchement du filtre à rouleau</title>
+                            <desc id="roller-wiring-desc">Flotteur entre la broche {{ wiring.sensor_pin }} (GPIO {{ wiring.sensor_bcm }}) et la masse broche 30. Relais {{ wiring.motor_n }} : IN sur la broche {{ wiring.motor_pin }} (GPIO {{ wiring.motor_bcm }}), GND à la masse broche 39, VCC au + 5 V ; + 12 V sur COM, NO vers le + du moteur, − du moteur au − 12 V.</desc>
+                            <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M270 120 H380" stroke="#0096C7"/>
+                                <path d="M270 170 H380" stroke="#212529"/>
+                                <path d="M270 255 H380" stroke="#0096C7"/>
+                                <path d="M270 300 H380" stroke="#212529"/>
+                                <path d="M270 390 H330 V340 H380" stroke="#E03131"/>
+                                <path d="M580 300 H640 V330 H700" stroke="#E03131"/>
+                                <path d="M580 255 H620 V110 H700" stroke="#E8590C"/>
+                                <path d="M970 150 H990 V385 H970" stroke="#212529"/>
+                            </g>
+                            {# Raspberry Pi #}
+                            <rect x="20" y="70" width="250" height="260" rx="12" class="rd-box rd-pi"/>
+                            <text x="145" y="98" class="rd-title" text-anchor="middle">Raspberry Pi</text>
+                            <text x="258" y="125" class="rd-term" text-anchor="end">broche {{ wiring.sensor_pin }} · GPIO {{ wiring.sensor_bcm }}</text>
+                            <text x="258" y="175" class="rd-term" text-anchor="end">broche 30 · GND</text>
+                            <text x="258" y="260" class="rd-term" text-anchor="end">broche {{ wiring.motor_pin }} · GPIO {{ wiring.motor_bcm }}</text>
+                            <text x="258" y="305" class="rd-term" text-anchor="end">broche 39 · GND</text>
+                            <rect x="20" y="365" width="250" height="50" rx="12" class="rd-box rd-psu"/>
+                            <text x="258" y="395" class="rd-term" text-anchor="end">Alim. 5 V des modules : +</text>
+                            {# flotteur #}
+                            <rect x="380" y="85" width="200" height="110" rx="12" class="rd-box"/>
+                            <text x="480" y="112" class="rd-title" text-anchor="middle">Flotteur</text>
+                            <text x="480" y="132" class="rd-sub" text-anchor="middle">dans le filtre, au-dessus</text>
+                            <text x="480" y="148" class="rd-sub" text-anchor="middle">du niveau normal</text>
+                            <text x="480" y="172" class="rd-sub" text-anchor="middle">contact sec (2 fils)</text>
+                            {# relais #}
+                            <rect x="380" y="225" width="200" height="130" rx="12" fill="#C92A2A"/>
+                            <text x="392" y="260" class="rd-pcb">IN</text>
+                            <text x="392" y="305" class="rd-pcb">GND</text>
+                            <text x="392" y="345" class="rd-pcb">VCC</text>
+                            <text x="568" y="260" class="rd-pcb" text-anchor="end">NO</text>
+                            <text x="568" y="305" class="rd-pcb" text-anchor="end">COM</text>
+                            <text x="480" y="285" class="rd-relay" text-anchor="middle">Relais {{ wiring.motor_n }}</text>
+                            <text x="480" y="320" class="rd-relay" text-anchor="middle">module 5 V</text>
+                            {# moteur #}
+                            <rect x="700" y="75" width="270" height="100" rx="12" class="rd-box"/>
+                            <text x="712" y="115" class="rd-term">+</text>
+                            <text x="958" y="155" class="rd-term" text-anchor="end">−</text>
+                            <text x="835" y="115" class="rd-title" text-anchor="middle">Moteur 12 V</text>
+                            <text x="835" y="137" class="rd-sub" text-anchor="middle">avance du papier</text>
+                            {# alim 12 V #}
+                            <rect x="700" y="300" width="270" height="105" rx="12" class="rd-box rd-psu"/>
+                            <text x="712" y="335" class="rd-term">+ 12 V</text>
+                            <text x="958" y="390" class="rd-term" text-anchor="end">− 12 V</text>
+                            <text x="835" y="365" class="rd-title" text-anchor="middle">Alim. 12 V commune</text>
+                            <g class="rd-legend" transform="translate(690 205)">
+                                <path d="M0 0 H30" stroke="#0096C7" stroke-width="5"/><text x="38" y="5">Signal GPIO</text>
+                                <path d="M135 0 H165" stroke="#212529" stroke-width="5"/><text x="173" y="5">Masse / −</text>
+                                <path d="M0 26 H30" stroke="#E03131" stroke-width="5"/><text x="38" y="31">+ 5 V / + 12 V</text>
+                                <path d="M135 26 H165" stroke="#E8590C" stroke-width="5"/><text x="173" y="31">+ 12 V commuté</text>
+                            </g>
+                        </svg>
+                    </div>
+                    <p class="info"><i class="fa fa-info-circle"></i> Le relais {{ wiring.motor_n }} est aussi visible sur la page <a href="{{ path('cablage') }}#cablage-12v">Câblage › Circuit 12 V</a>,
+                        le flotteur sur <a href="{{ path('cablage') }}#cablage-gpio">Câblage › GPIO</a> et sur la page <a href="{{ path('capteurs') }}">Capteurs</a>.
+                        Si le moteur tourne à l'envers, inverser ses deux fils.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <div class="x_panel">
+                <div class="x_title"><h2><i class="fa fa-history"></i> Dernières avances <small>journal des 30 derniers jours</small></h2><div class="clearfix"></div></div>
+                <div class="x_content2">
+                    {% if history %}
+                        <table class="table table-striped table-bordered gpio-table">
+                            <thead><tr><th>Date</th><th>Avance</th></tr></thead>
+                            <tbody>
+                            {% for h in history %}
+                                <tr><td>{{ h.created_at|date_fr }}</td><td>{{ h.message|split(' - ')|slice(1)|join(' - ') }}</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p class="info">Aucune avance enregistrée.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script type="importmap">
+        {"imports": {"three": "{{ asset('build/js/vendor/three/three.module.min.js') }}"}}
+    </script>
+    <script type="module" src="{{ asset('build/js/filtre-rouleau-3d.js') }}"></script>
+{% endblock %}
