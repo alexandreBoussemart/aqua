@@ -201,10 +201,27 @@ body .container.body .right_col {
 }
 
 // --- Tuiles d'état ----------------------------------------------------------------
+// nombre de tuiles par ligne imposé par le gabarit (--per-row) sur grand écran : lignes équilibrées
+@media (min-width: 992px) {
+  .row.tile_count[style*="--per-row"] > .tile_stats_count { flex: 1 1 calc(100% / var(--per-row) - 10px); width: auto; } // la dernière ligne s'étire sur toute la largeur
+}
 .row.tile_count {
   margin: 0 -5px 10px !important;
   display: flex;
   flex-wrap: wrap;
+}
+
+.tile_count .tile_stats_count.paused {
+  border-left-color: $anemone !important;
+  border-color: rgba($anemone, 0.35);
+  .count { color: $anemone !important; }
+  .count_top i { color: $anemone !important; }
+}
+
+.tile_count .tile_stats_count.stopped {
+  border-left-color: #9AA9B5 !important;
+  .count { color: #7B8A97 !important; }
+  .count_top i { color: #9AA9B5 !important; }
 }
 
 .tile_count .tile_stats_count {
@@ -386,6 +403,9 @@ ul.to_do li {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 12px;
+
+  // grand écran : 5 prises par ligne (10 prises = 2 lignes de 5)
+  @media (min-width: 992px) { grid-template-columns: repeat(5, 1fr); }
 }
 
 .socket {
@@ -847,7 +867,7 @@ code {
 }
 
 .reef-clock {
-  margin-left: auto;
+  margin-left: 10px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1145,6 +1165,124 @@ body.login .reef-decor .shrimp { bottom: 18px; }
   &.is-aucune { color: $muted; }
 }
 
+// --- Page Pompes doseuses ----------------------------------------------------------------------
+.dosage-auto { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.dosage-auto-form { display: flex; align-items: center; gap: 10px; margin: 0; label { margin: 0; } }
+.dosage-state {
+  padding: 3px 12px; border-radius: 10px; font-weight: 700;
+  &.is-ok { background: rgba($seaweed, 0.12); color: $seaweed; }
+  &.is-error { background: rgba($coral, 0.15); color: $coral-dark; }
+}
+.dosage-rules { color: $muted; font-size: 12px; }
+.dose-card-grid { display: grid; grid-template-columns: 1fr; gap: 14px 28px; }
+@media (min-width: 992px) { .dose-card-grid { grid-template-columns: minmax(280px, 360px) 1fr; } }
+.dose-pump.is-uncalibrated { border-color: rgba($anemone, 0.5); }
+.dose-calib { font-weight: 700; margin-bottom: 10px; &.is-ok { color: $seaweed; } &.is-ko { color: darken($anemone, 8%); } }
+.dose-today {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; text-align: center;
+  div { background: rgba($lagoon, 0.07); border-radius: 10px; padding: 6px 4px; }
+  strong { display: block; font-family: $font-title; font-size: 16px; color: $ink; }
+  small { color: $muted; font-size: 11px; }
+}
+.dose-manual { margin-bottom: 14px; label { font-weight: 700; } .btn { margin: 0; } }
+.dose-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; align-items: end; margin-bottom: 8px;
+  label { font-weight: 600; font-size: 12px; margin: 0; }
+  .dose-enabled { display: flex; gap: 6px; align-items: center; }
+}
+.dose-table-wrap { overflow-x: auto; margin-bottom: 6px; }
+.dose-table {
+  margin-bottom: 0;
+  min-width: 330px;
+  th { font-size: 12px; color: $muted; }
+  td { padding: 4px !important; vertical-align: middle !important; }
+  input.form-control { padding: 4px 6px; height: 30px; }
+  td:first-child { width: 84px; input { min-width: 80px; } }
+  td:nth-child(2) { width: 74px; input { min-width: 64px; } }
+}
+.dose-days { white-space: nowrap;
+  label { margin: 0 1px; cursor: pointer; }
+  input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  label { margin: 0; }
+  span { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; font-size: 11px; font-weight: 700; background: rgba($muted, 0.15); color: $muted; }
+  input:checked + span { background: $lagoon; color: #fff; }
+  input:focus-visible + span { outline: 2px solid $ocean; }
+}
+.dose-total { font-size: 12px; color: $muted; }
+.dose-buttons { display: flex; flex-wrap: wrap; gap: 6px; .btn { margin: 0; } }
+.dose-spread[hidden] { display: none; }
+.dose-spread { margin-top: 10px; padding: 10px; border-radius: 10px; background: rgba($lagoon, 0.07);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; label { font-size: 12px; margin: 0; } p, .btn { grid-column: 1 / -1; margin: 0; }
+}
+.calib-steps .calib-step { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed rgba($lagoon, 0.25); margin: 0;
+  label { margin: 0; font-weight: 600; display: flex; align-items: center; gap: 6px; flex: 1; }
+  input.form-control { width: 80px; display: inline-block; }
+  .btn { margin: 0; }
+  &.is-next { background: rgba($seaweed, 0.08); border-radius: 10px; padding: 8px; }
+}
+.calib-n { width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: $ocean; color: #fff; font-family: $font-title; font-size: 12px; }
+tr.dose-refused td { color: $coral-dark; }
+
+// --- Nourrissage (accueil + page) -----------------------------------------------------------------
+.feed-subtitle { font-family: $font-title; color: $ocean; margin: 0 0 8px; }
+.feed-today {
+  list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px;
+  li { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 12px; background: rgba($lagoon, 0.08); color: $ink; }
+  strong { font-family: $font-title; font-size: 16px; }
+  span { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 8px; background: rgba($muted, 0.15); color: $muted; }
+  .is-fait span { background: rgba($seaweed, 0.15); color: $seaweed; }
+  .is-a_venir span { background: rgba($lagoon, 0.15); color: $ocean; }
+  .is-saute span, .is-desactive span { background: rgba($anemone, 0.15); color: darken($anemone, 8%); }
+  .is-erreur span { background: rgba($coral, 0.15); color: $coral-dark; }
+  .is-desactive, .is-saute { opacity: 0.75; text-decoration: line-through; text-decoration-color: rgba($anemone, 0.6); }
+}
+.feed-note { font-weight: 700; margin-bottom: 8px; &.is-skipped { color: darken($anemone, 8%); } &.is-off { color: $muted; } }
+.feed-today-form { margin: 0; .btn { margin: 0; } }
+.dose-left .feed-today-form { margin-bottom: 16px; }
+.feed-dashboard { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; .feed-today { margin: 0; } }
+.feed-test { align-self: end; .btn { margin: 0; } }
+
+// --- LED d'urgence virtuelle (barre du haut) -------------------------------------------------------
+.reef-led {
+  position: relative;
+  margin-left: auto;
+  align-self: center;
+  --led: #2FB27C;
+  &.is-task { --led: #F59F00; }
+  &.is-error { --led: #F03E3E; }
+}
+.reef-led-button {
+  display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85); box-shadow: 0 4px 12px rgba($deep, 0.12); text-decoration: none !important; color: $ink;
+  &:focus-visible { outline: 2px solid $lagoon; outline-offset: 2px; }
+}
+.reef-led-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, var(--led) 45%, var(--led) 100%);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 10px var(--led);
+}
+.reef-led.is-error .reef-led-dot { animation: reef-led-pulse 1.2s ease-in-out infinite; }
+@keyframes reef-led-pulse { 50% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 22px 6px var(--led); } }
+@media (prefers-reduced-motion: reduce) { .reef-led.is-error .reef-led-dot { animation: none; } }
+.reef-led-count { font-family: $font-title; font-weight: 600; font-size: 14px; min-width: 0; color: var(--led); }
+.reef-led-pop {
+  display: none; position: absolute; right: 0; top: calc(100% + 10px); z-index: 1100; width: 320px; max-width: 86vw;
+  padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: 0 12px 30px rgba($deep, 0.25); border-top: 4px solid var(--led);
+}
+.reef-led:hover .reef-led-pop, .reef-led:focus-within .reef-led-pop { display: block; }
+@media (max-width: 767px) {
+  .reef-led-pop { position: fixed; left: 12px; right: 12px; top: 62px; width: auto; max-width: none; }
+  .reef-led-button { height: 32px; padding: 0 8px; gap: 4px; }
+  .reef-led { margin-left: auto; margin-right: 6px; }
+  .reef-brand-mobile { white-space: nowrap; }
+}
+.reef-led-title { display: block; font-family: $font-title; color: $ink; margin-bottom: 6px; }
+.reef-led-list {
+  list-style: none; padding: 0; margin: 0; font-size: 12.5px;
+  li { padding: 4px 0 4px 16px; position: relative; border-top: 1px dashed rgba($lagoon, 0.2); }
+  li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 7px; height: 7px; border-radius: 50%; }
+  .is-error::before { background: #F03E3E; } .is-task::before { background: #F59F00; } .is-ok::before { background: #2FB27C; }
+}
+
 // --- Page Capteurs ---------------------------------------------------------------------------------
 .sensors-table td { vertical-align: middle !important; }
 .sensors-table select { min-width: 260px; }
@@ -1348,6 +1486,7 @@ body.login .reef-decor .shrimp { bottom: 18px; }
 // onglet « Câblage relais »
 .relay-diagram-scroll { overflow-x: auto; }
 .relay-diagram { display: block; width: 100%; min-width: 760px; max-width: 1000px; margin: 0 auto 10px; font-family: $font; }
+.relay-diagram.sensor-diagram { min-width: 0; max-width: 640px; } // schémas en demi-colonne : se réduisent
 .rd-box { fill: #fff; stroke: #CBD5DD; stroke-width: 2; }
 .rd-pi { fill: #E6F4EA; stroke: #2F9E44; }
 .rd-psu { fill: #FFF4E6; stroke: $anemone; }

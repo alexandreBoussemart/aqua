@@ -14,6 +14,7 @@ final class Levels
     public const BAILLING_INPUTS = ['bailling_1', 'bailling_2', 'bailling_3'];
     public const CUVE_OSMOSE_INPUTS = ['cuve_osmose'];
     public const FILTRE_ROULEAU_INPUTS = ['filtre_rouleau'];
+    public const FUITE_INPUTS = ['fuite'];
 
     /**
      * Capteurs de niveau (page Capteurs) : libellé, état normal, état d'alerte et valeur brute qui signale l'alerte
@@ -23,6 +24,7 @@ final class Levels
         'osmolateur_niveau_ok' => ['label' => 'Osmolateur : niveau OK', 'ok' => 'Niveau atteint', 'alert' => 'Remplissage nécessaire', 'alert_raw' => 0],
         'osmolateur_trop_haut' => ['label' => 'Osmolateur : niveau trop haut', 'ok' => 'Niveau normal', 'alert' => 'Niveau trop haut', 'alert_raw' => 1],
         'cuve_osmose' => ['label' => "Cuve d'eau osmosée", 'ok' => 'Niveau OK', 'alert' => 'Niveau bas', 'alert_raw' => 0],
+        'fuite' => ['label' => 'Détecteur de fuite', 'ok' => 'Sec', 'alert' => 'Fuite détectée', 'alert_raw' => 0],
         'filtre_rouleau' => ['label' => 'Filtre à rouleau : niveau', 'ok' => 'Niveau normal', 'alert' => 'Niveau trop haut (papier encrassé)', 'alert_raw' => 0],
         'ecumeur_godet' => ['label' => 'Écumeur : godet', 'ok' => 'Godet OK', 'alert' => 'Godet trop plein', 'alert_raw' => 0],
         'bailling_1' => ['label' => 'Bailling : capteur 1', 'ok' => 'Niveau OK', 'alert' => 'Niveau bas', 'alert_raw' => 0],
@@ -78,6 +80,18 @@ final class Levels
         return (int)$values['cuve_osmose'] === 0
             ? ['state_1', true, "Cuve eau osmosée - ERREUR - niveau bas, cuve à remplir"]
             : ['state_2', false, 'Cuve eau osmosée - niveau OK'];
+    }
+
+    /**
+     * Détecteur de fuite (contact sec : fermé = eau détectée, sens réglable page Capteurs).
+     * @param array<string, int> $values
+     * @return array{0: string, 1: bool, 2: string}
+     */
+    public static function fuite(array $values): array
+    {
+        return (int)$values['fuite'] === 0
+            ? ['state_1', true, 'Détecteur de fuite - ERREUR - fuite détectée !']
+            : ['state_2', false, 'Détecteur de fuite - sec'];
     }
 
     /**

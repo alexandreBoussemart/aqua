@@ -1,0 +1,17 @@
+{# Sous-onglets du menu « Système » (une page par onglet : adresses inchangées). #}
+{% set route = app.request.attributes.get('_route') %}
+<div class="row first-bloc">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <ul class="nav nav-tabs cablage-tabs system-tabs">
+            {% for tab in [
+                {route: 'monitoring', icon: 'fa-bar-chart', label: 'Monitoring système'},
+                {route: 'logs', icon: 'fa-hdd-o', label: 'Log'},
+                {route: 'relais', icon: 'fa-power-off', label: 'Test relais'},
+                {route: 'capteurs', icon: 'fa-sliders', label: 'Capteurs'},
+                {route: 'crons', icon: 'fa-list', label: 'Liste crons'},
+            ] %}
+                <li{{ route == tab.route ? ' class="active"' }}><a href="{{ path(tab.route) }}"{{ route == tab.route ? ' aria-current="page"' }}><i class="fa {{ tab.icon }}"></i> {{ tab.label }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>

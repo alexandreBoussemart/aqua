@@ -24,6 +24,9 @@ final class AlertLevels
     public const SOURCES = [
         'osmolateur' => ['label' => 'Osmolateur', 'default' => 'critique', 'help' => 'niveau trop haut, durée max. de remplissage, erreur GPIO'],
         'temperature' => ['label' => "Température de l'eau", 'default' => 'critique', 'help' => 'trop chaud, trop froid, sonde illisible'],
+        'fuite' => ['label' => 'Détecteur de fuite', 'default' => 'critique', 'help' => 'eau détectée au sol'],
+        'dosage' => ['label' => 'Pompes doseuses', 'default' => 'critique', 'help' => 'dose refusée (non calibrée, trop longue), erreur de pompe'],
+        'nourrissage' => ['label' => 'Nourrissage', 'default' => 'importante', 'help' => 'nourrisseur en erreur (GPIO)'],
         'chauffage' => ['label' => 'Sécurité chauffage', 'default' => 'critique', 'help' => 'chauffage coupé car eau trop chaude'],
         'bailling' => ['label' => 'Bailling', 'default' => 'importante', 'help' => 'réservoir bas'],
         'ecumeur' => ['label' => 'Écumeur', 'default' => 'importante', 'help' => 'godet plein, erreur GPIO'],

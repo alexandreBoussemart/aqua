@@ -23,7 +23,9 @@ final class RelayTest extends TestCase
         $gpio->relays = ['brassage_1' => true, 'pompe_osmolateur' => false];
         $osmo = array_search('pompe_osmolateur', array_keys(Equipment::RELAYS), true);
         $sockets = (new Relay($gpio))->sockets();
-        self::assertSame(array_keys(Equipment::RELAYS), array_column($sockets, 'name'));
+        $shown = array_keys(array_filter(Equipment::RELAYS, fn(array $r) => ($r['dashboard'] ?? true) !== false));
+        self::assertSame($shown, array_column($sockets, 'name'));
+        self::assertNotContains('dose_1', array_column($sockets, 'name'), 'pompes doseuses : page dédiée');
         self::assertTrue($sockets[0]['on']);
         self::assertFalse($sockets[$osmo]['on']);
         self::assertNull($sockets[1]['on'], 'état absent = inconnu');

@@ -13,6 +13,9 @@ final class Equipment
     public const CUVE_OSMOSE = 'cuve_osmose';
     public const CHAUFFAGE = 'chauffage';
     public const FILTRE_ROULEAU = 'filtre_rouleau';
+    public const FUITE = 'fuite';
+    public const DOSAGE = 'dosage';
+    public const NOURRISSAGE = 'nourrissage';
     public const TEMPERATURE = 'temperature';
     public const TEMPERATURE_AIR = 'temperature_air';
     public const TEMPERATURE_RPI = 'temperature_rpi';
@@ -23,6 +26,9 @@ final class Equipment
     public const CONTROLE_TEMPERATURE = 'controle_temperature';
     public const CONTROLE_CUVE_OSMOSE = 'controle_cuve_osmose';
     public const CONTROLE_FILTRE_ROULEAU = 'controle_filtre_rouleau';
+    public const CONTROLE_FUITE = 'controle_fuite';
+    public const CONTROLE_DOSAGE = 'controle_dosage';
+    public const CONTROLE_NOURRISSAGE = 'controle_nourrissage';
 
     /** contrôle => message d'erreur si l'équipement ne s'est pas manifesté depuis 1 minute */
     public const CONTROLES = [
@@ -32,12 +38,13 @@ final class Equipment
         self::CONTROLE_TEMPERATURE => 'Cron - ERREUR - script température',
         self::CONTROLE_CUVE_OSMOSE => 'Cron - ERREUR - script cuve eau osmosée',
         self::CONTROLE_FILTRE_ROULEAU => 'Cron - ERREUR - script filtre à rouleau',
+        self::CONTROLE_FUITE => 'Cron - ERREUR - script détecteur de fuite',
+        self::CONTROLE_DOSAGE => 'Cron - ERREUR - script pompes doseuses',
+        self::CONTROLE_NOURRISSAGE => 'Cron - ERREUR - script nourrissage',
     ];
 
     public const DISABLE_ALL_CRON = 'disable_all_cron';
 
-    /** LED d'urgence (config/gpio.json, section leds) et son interrupteur */
-    public const LED_URGENCE = 'led_urgence';
 
     /** équipements pouvant être mis en pause (timer) => libellé */
     public const PAUSABLE = [
@@ -47,7 +54,8 @@ final class Equipment
 
     /**
      * Relais (noms de config/gpio.json, dans l'ordre des relais) : prises 1 à 7 des rallonges (relais 1 à 7) puis
-     * appareils 12 V sur l'alimentation commune (relais 8 à 10, circuit « 12v » dans gpio.json).
+     * appareils 12 V sur l'alimentation commune (relais 8 à 14, circuit « 12v » dans gpio.json).
+     * dashboard = false : pas de bouton sur l'accueil ni la page Relais (pompes doseuses, nourrisseur : pages dédiées).
      * label, icon (Font Awesome 4), auto = ce qui pilote la prise automatiquement (un changement manuel peut être annulé).
      */
     public const RELAYS = [
@@ -61,6 +69,10 @@ final class Equipment
         'pompe_osmolateur' => ['label' => 'Pompe osmolateur', 'icon' => 'fa-tint', 'auto' => 'cron osmolateur', 'dc12v' => true],
         'refuge_eclairage' => ['label' => 'Éclairage refuge', 'icon' => 'fa-leaf', 'auto' => 'plage horaire du refuge', 'dc12v' => true],
         'moteur_filtre_rouleau' => ['label' => 'Moteur filtre à rouleau', 'icon' => 'fa-film', 'auto' => 'avance du papier quand le niveau monte ; allumé à la main, coupé au bout de 3 s', 'dc12v' => true],
+        'dose_1' => ['label' => 'Pompe doseuse 1', 'icon' => 'fa-eyedropper', 'auto' => 'programmation des pompes doseuses', 'dc12v' => true, 'dashboard' => false],
+        'dose_2' => ['label' => 'Pompe doseuse 2', 'icon' => 'fa-eyedropper', 'auto' => 'programmation des pompes doseuses', 'dc12v' => true, 'dashboard' => false],
+        'dose_3' => ['label' => 'Pompe doseuse 3', 'icon' => 'fa-eyedropper', 'auto' => 'programmation des pompes doseuses', 'dc12v' => true, 'dashboard' => false],
+        'nourrisseur' => ['label' => 'Nourrisseur', 'icon' => 'fa-cutlery', 'auto' => 'programmation du nourrissage', 'dc12v' => true, 'dashboard' => false],
     ];
 
     /** Prises sans relais, toujours alimentées : n° de prise => appareil (null = prise libre). */

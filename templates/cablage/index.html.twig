@@ -17,6 +17,9 @@
                 <li role="presentation">
                     <a href="#cablage-relais" aria-controls="cablage-relais" role="tab" data-toggle="tab"><i class="fa fa-toggle-on"></i> Câblage relais</a>
                 </li>
+                <li role="presentation">
+                    <a href="#cablage-capteurs" aria-controls="cablage-capteurs" role="tab" data-toggle="tab"><i class="fa fa-sliders"></i> Câblage capteurs</a>
+                </li>
             </ul>
         </div>
     </div>
@@ -33,6 +36,9 @@
         </div>
         <div role="tabpanel" class="tab-pane" id="cablage-relais">
             {{ include('cablage/_relais.html.twig') }}
+        </div>
+        <div role="tabpanel" class="tab-pane" id="cablage-capteurs">
+            {{ include('cablage/_capteurs.html.twig') }}
         </div>
     </div>
 {% endblock %}

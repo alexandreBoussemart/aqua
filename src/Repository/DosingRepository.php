@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Repository;
+
+use Doctrine\DBAL\Connection;
+
+/**
+ * Pompes doseuses : tables dosing_pump (3 pompes, débit calibré), dosing_schedule (créneaux) et dosing_log (historique).
+ * @phpstan-type Pump array{id: int, relay: string, name: string, enabled: bool, flow_ml_s: ?float, calibrated_at: ?string}
+ * @phpstan-type Schedule array{id: int, pump_id: int, time: string, ml: float, days: string, enabled: bool}
+ */
+class DosingRepository
+{
+    /** volumes versés dans le bac (pas l'amorçage, le calibrage ni la vérification, qui vont dans l'éprouvette) */
+    public const DOSED_KINDS = ['auto', 'manuel'];
+
+    public function __construct(private readonly Connection $db)
+    {
+    }
+
+    /** @return array<int, Pump> */
+    public function pumps(): array
+    {
+        $pumps = [];
+        foreach ($this->db->fetchAllAssociative('SELECT * FROM `dosing_pump` ORDER BY `id`') as $row) {
+            $pumps[(int)$row['id']] = self::pump($row);
+        }
+
+        return $pumps;
+    }
+
+    /** @return Pump|null */
+    public function find(int $id): ?array
+    {
+        $row = $this->db->fetchAssociative('SELECT * FROM `dosing_pump` WHERE `id` = ?', [$id]);
+
+        return $row ? self::pump($row) : null;
+    }
+
+    public function savePump(int $id, string $name, bool $enabled): void
+    {
+        $this->db->update('dosing_pump', ['name' => $name, 'enabled' => (int)$enabled], ['id' => $id]);
+    }
+
+    public function setFlow(int $id, float $flowMlPerSecond): void
+    {
+        $this->db->update('dosing_pump', ['flow_ml_s' => $flowMlPerSecond, 'calibrated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
+    }
+
+    /** @return list<Schedule> créneaux, par pompe puis par heure */
+    public function schedules(?int $pumpId = null): array
+    {
+        $rows = $pumpId === null
+            ? $this->db->fetchAllAssociative('SELECT * FROM `dosing_schedule` ORDER BY `pump_id`, `time`')
+            : $this->db->fetchAllAssociative('SELECT * FROM `dosing_schedule` WHERE `pump_id` = ? ORDER BY `time`', [$pumpId]);
+
+        return array_map(static fn(array $r) => [
+            'id' => (int)$r['id'],
+            'pump_id' => (int)$r['pump_id'],
+            'time' => (string)$r['time'],
+            'ml' => (float)$r['ml'],
+            'days' => (string)$r['days'],
+            'enabled' => (bool)$r['enabled'],
+        ], $rows);
+    }
+
+    /**
+     * Remplace les créneaux d'une pompe.
+     * @param list<array{time: string, ml: float, days: string, enabled: bool}> $schedules
+     */
+    public function replaceSchedules(int $pumpId, array $schedules): void
+    {
+        $this->db->transactional(function (Connection $db) use ($pumpId, $schedules) {
+            $db->executeStatement('DELETE FROM `dosing_schedule` WHERE `pump_id` = ?', [$pumpId]);
+            foreach ($schedules as $s) {
+                $db->insert('dosing_schedule', ['pump_id' => $pumpId, 'time' => $s['time'], 'ml' => $s['ml'], 'days' => $s['days'], 'enabled' => (int)$s['enabled']]);
+            }
+        });
+    }
+
+    public function log(int $pumpId, string $kind, float $ml, float $seconds, bool $ok, string $message = '', ?int $scheduleId = null): void
+    {
+        $this->db->insert('dosing_log', [
+            'pump_id' => $pumpId,
+            'schedule_id' => $scheduleId,
+            'created_at' => date('Y-m-d H:i:s'),
+            'kind' => $kind,
+            'ml' => round($ml, 1),
+            'seconds' => round($seconds, 1),
+            'ok' => (int)$ok,
+            'message' => mb_substr($message, 0, 255),
+        ]);
+    }
+
+    /** Volume versé dans le bac par une pompe depuis le début de la journée de $day. */
+    public function dosedOn(int $pumpId, \DateTimeInterface $day): float
+    {
+        return (float)$this->db->fetchOne(
+            "SELECT COALESCE(SUM(`ml`), 0) FROM `dosing_log` WHERE `pump_id` = ? AND `ok` = 1 AND `kind` IN ('auto', 'manuel') AND `created_at` >= ? AND `created_at` <= ?",
+            [$pumpId, $day->format('Y-m-d 00:00:00'), $day->format('Y-m-d 23:59:59')]
+        );
+    }
+
+    /** Créneau déjà traité ce jour-là (dose versée ou refusée) : jamais deux fois. */
+    public function scheduleHandledOn(int $scheduleId, \DateTimeInterface $day): bool
+    {
+        return (bool)$this->db->fetchOne(
+            'SELECT 1 FROM `dosing_log` WHERE `schedule_id` = ? AND `created_at` >= ? AND `created_at` <= ? LIMIT 1',
+            [$scheduleId, $day->format('Y-m-d 00:00:00'), $day->format('Y-m-d 23:59:59')]
+        );
+    }
+
+    /** @return list<array<string, mixed>> dernières opérations */
+    public function history(int $limit = 30): array
+    {
+        return $this->db->fetchAllAssociative(
+            'SELECT l.*, p.`name` FROM `dosing_log` l LEFT JOIN `dosing_pump` p ON p.`id` = l.`pump_id` ORDER BY l.`id` DESC LIMIT ' . max(1, $limit)
+        );
+    }
+
+    /**
+     * Volumes versés par jour et par pompe sur $days jours.
+     * @return array<string, array<int, float>> jour (Y-m-d) => pompe => ml
+     */
+    public function dailyTotals(int $days = 7): array
+    {
+        $rows = $this->db->fetchAllAssociative(
+            "SELECT substr(`created_at`, 1, 10) AS `day`, `pump_id`, SUM(`ml`) AS `ml` FROM `dosing_log`
+             WHERE `ok` = 1 AND `kind` IN ('auto', 'manuel') AND `created_at` >= ? GROUP BY `day`, `pump_id`",
+            [(new \DateTimeImmutable('-' . ($days - 1) . ' days'))->format('Y-m-d 00:00:00')]
+        );
+        $totals = [];
+        for ($i = $days - 1; $i >= 0; $i--) {
+            $totals[(new \DateTimeImmutable("-$i days"))->format('Y-m-d')] = [];
+        }
+        foreach ($rows as $r) {
+            $totals[(string)$r['day']][(int)$r['pump_id']] = (float)$r['ml'];
+        }
+
+        return $totals;
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     * @return Pump
+     */
+    private static function pump(array $row): array
+    {
+        return [
+            'id' => (int)$row['id'],
+            'relay' => (string)$row['relay'],
+            'name' => (string)$row['name'],
+            'enabled' => (bool)$row['enabled'],
+            'flow_ml_s' => $row['flow_ml_s'] === null ? null : (float)$row['flow_ml_s'],
+            'calibrated_at' => $row['calibrated_at'] === null ? null : (string)$row['calibrated_at'],
+        ];
+    }
+}

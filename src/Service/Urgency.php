@@ -5,7 +5,7 @@ namespace App\Service;
 use App\Repository\StateRepository;
 
 /**
- * Raisons d'allumer la LED d'urgence : équipements en erreur (états suivis par les mails d'alerte)
+ * « LED d'urgence » virtuelle de la barre du haut : équipements en erreur (états suivis par les alertes)
  * et tâches de la To Do list (capteurs + entretiens en retard).
  */
 class Urgency
@@ -14,9 +14,14 @@ class Urgency
     {
     }
 
-    /** @return list<string> messages, vide si tout va bien */
-    public function reasons(): array
+    /**
+     * @return array{level: string, errors: list<string>, tasks: list<string>} level : error (rouge), task (orange) ou ok (vert)
+     */
+    public function status(): array
     {
-        return [...$this->states->activeErrorMessages(), ...array_values($this->reminders->todo())];
+        $errors = array_map(static fn(array $e) => $e['message'], $this->states->activeErrors());
+        $tasks = array_values($this->reminders->todo());
+
+        return ['level' => $errors ? 'error' : ($tasks ? 'task' : 'ok'), 'errors' => $errors, 'tasks' => $tasks];
     }
 }

@@ -9,6 +9,7 @@ services:
         bind:
             string $projectDir: '%kernel.project_dir%'
             string $varDir: '%app.var_dir%'
+            string $lockDir: '%app.var_dir%/lock'
             string $gpioService: '%env(GPIO_SERVICE)%'
 
     App\:

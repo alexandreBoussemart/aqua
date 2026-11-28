@@ -3,14 +3,12 @@
     {route: 'dashboard', icon: 'fa-home', label: 'Dashboard', short: 'Accueil'},
     {route: 'configuration', icon: 'fa-wrench', label: 'Configuration', short: 'Config'},
     {route: 'analyse', icon: 'fa-line-chart', label: "Analyse d'eau", short: 'Analyse'},
-    {route: 'schema', icon: 'fa-map-o', label: 'Schéma de branchement', short: 'Schéma'},
-    {route: 'cablage', icon: 'fa-plug', label: 'Câblage', short: 'Câblage'},
     {route: 'filtre_rouleau', icon: 'fa-film', label: 'Filtre à rouleau', short: 'Filtre'},
-    {route: 'logs', icon: 'fa-hdd-o', label: 'Log', short: 'Logs'},
-    {route: 'monitoring', icon: 'fa-bar-chart', label: 'Monitoring système', short: 'Système'},
-    {route: 'relais', icon: 'fa-power-off', label: 'Test relais', short: 'Relais'},
-    {route: 'capteurs', icon: 'fa-sliders', label: 'Capteurs', short: 'Capteurs'},
-    {route: 'crons', icon: 'fa-list', label: 'Liste cron', short: 'Crons'},
+    {route: 'dosage', icon: 'fa-eyedropper', label: 'Pompes doseuses', short: 'Doseuses'},
+    {route: 'nourrissage', icon: 'fa-cutlery', label: 'Nourrissage', short: 'Repas'},
+    {route: 'monitoring', icon: 'fa-server', label: 'Système', short: 'Système', routes: ['monitoring', 'logs', 'relais', 'capteurs', 'crons']},
+    {route: 'cablage', icon: 'fa-plug', label: 'Câblage', short: 'Câblage'},
+    {route: 'schema', icon: 'fa-map-o', label: 'Schéma de branchement', short: 'Schéma'},
 ] %}
 <div class="col-md-3 left_col menu_fixed">
     <div class="left_col scroll-view">
@@ -32,7 +30,7 @@
                 <h3>Général</h3>
                 <ul class="nav side-menu">
                     {% for item in items %}
-                        <li{% if route == item.route %} class="active"{% endif %}>
+                        <li{% if route == item.route or route in (item.routes ?? []) %} class="active"{% endif %}>
                             <a href="{{ path(item.route) }}" aria-label="{{ item.label }}"><i class="fa {{ item.icon }}"></i> <span class="menu-label">{{ item.label }}</span><span class="menu-short" aria-hidden="true">{{ item.short }}</span></a>
                         </li>
                     {% endfor %}

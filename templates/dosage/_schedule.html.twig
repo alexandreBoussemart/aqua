@@ -1,0 +1,17 @@
+{# Ligne de créneau (pompes doseuses : ml ; nourrissage : portions) : heure, quantité, jours, actif, suppression. #}
+{% macro row(index, s, days, field, min, max, step) %}
+    {% set names = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'] %}
+    <tr class="dose-row">
+        <td><input type="time" step="60" class="form-control" name="schedules[{{ index }}][time]" value="{{ s.time ?? '' }}" aria-label="Heure"></td>
+        <td><input type="number" step="{{ step }}" min="{{ min }}" max="{{ max }}" inputmode="decimal" class="form-control dose-qty" name="schedules[{{ index }}][{{ field }}]" value="{{ s ? attribute(s, field) : '' }}" aria-label="Quantité"></td>
+        <td class="dose-days">
+            {% for n, letter in days %}
+                <label title="{{ names[n - 1] }}">
+                    <input type="checkbox" name="schedules[{{ index }}][days][]" value="{{ n }}" {{ s is null or (n ~ '') in s.days ? 'checked' }}><span>{{ letter }}</span>
+                </label>
+            {% endfor %}
+        </td>
+        <td class="text-center"><input type="checkbox" name="schedules[{{ index }}][enabled]" value="1" {{ s is null or s.enabled ? 'checked' }} aria-label="Créneau actif"></td>
+        <td class="text-center"><button type="button" class="btn btn-default btn-xs dose-row-remove" aria-label="Supprimer le créneau"><i class="fa fa-trash"></i></button></td>
+    </tr>
+{% endmacro %}

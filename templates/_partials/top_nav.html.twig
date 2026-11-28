@@ -12,6 +12,23 @@
             <a href="{{ path('dashboard') }}" class="reef-brand-mobile">
                 <img src="{{ asset('build/img/clownfish.svg') }}" alt=""> Reef Pi
             </a>
+            {% set alert = urgency() %}
+            {% set alert_titles = {error: 'Erreur en cours', task: 'Tâche à faire', ok: 'Tout va bien'} %}
+            <div class="reef-led is-{{ alert.level }}" id="reef-led" data-url="{{ path('urgency') }}">
+                <a href="{{ path('dashboard') }}" class="reef-led-button" aria-describedby="reef-led-pop"
+                   aria-label="{{ alert_titles[alert.level] }} : {{ alert.errors|length }} erreur(s), {{ alert.tasks|length }} tâche(s)">
+                    <span class="reef-led-dot" aria-hidden="true"></span>
+                    <span class="reef-led-count">{{ alert.errors|length + alert.tasks|length ?: '' }}</span>
+                </a>
+                <div class="reef-led-pop" id="reef-led-pop" role="tooltip">
+                    <strong class="reef-led-title">{{ alert_titles[alert.level] }}</strong>
+                    <ul class="reef-led-list">
+                        {% for e in alert.errors|slice(0, 6) %}<li class="is-error">{{ e }}</li>{% endfor %}
+                        {% for t in alert.tasks|slice(0, 6) %}<li class="is-task">{{ t }}</li>{% endfor %}
+                        {% if alert.level == 'ok' %}<li class="is-ok">Aucune erreur, rien à faire.</li>{% endif %}
+                    </ul>
+                </div>
+            </div>
             <div id="reef-clock" class="reef-clock{{ nuit ? ' is-night' }}" data-start="{{ periode.start }}" data-end="{{ periode.end }}"
                  title="{{ nuit ? 'Éclairage du refuge actif (' ~ periode.start ~ ' → ' ~ periode.end ~ ')' : 'Jour' }}">
                 <span class="reef-clock-icon" aria-hidden="true">

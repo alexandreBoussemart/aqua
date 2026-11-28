@@ -53,7 +53,7 @@ final class ConfigurationController extends AbstractController
     ];
 
     /** Interrupteurs réglés sur une autre page (accueil : Actions rapides ; page Filtre à rouleau), absents d'ici. */
-    private const ELSEWHERE_STATUSES = ['on_off_osmolateur', 'on_off_ecumeur', 'filtre_rouleau'];
+    private const ELSEWHERE_STATUSES = ['on_off_osmolateur', 'on_off_ecumeur', 'filtre_rouleau', 'dosage', 'nourrissage'];
 
     /** Réglages réglés sur une autre page (page Filtre à rouleau), absents d'ici. */
     private const ELSEWHERE_VALUES = ['temps_moteur_filtre_rouleau'];

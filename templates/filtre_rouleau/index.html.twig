@@ -110,7 +110,7 @@
                         <li><strong>Avance</strong> : le moteur tourne <strong>{{ duration }} s</strong> et déroule du papier propre (lecture du flotteur toutes les 5 s).</li>
                         <li><strong>Attente</strong> : {{ settle_seconds }} s pour laisser le niveau redescendre avant de relire le flotteur.</li>
                         <li><strong>Sécurité</strong> : après {{ max_advances }} avances sans retour au niveau normal, le filtre passe en <strong>erreur</strong>
-                            (rouleau vide ou bloqué) : alerte mail, LED d'urgence, tâche dans la To Do list, et plus d'avance jusqu'au retour du niveau normal.</li>
+                            (rouleau vide ou bloqué) : alerte mail et iPhone, tâche dans la To Do list, et plus d'avance jusqu'au retour du niveau normal.</li>
                         <li><strong>Moteur</strong> : coupé par le service GPIO s'il n'est plus confirmé pendant {{ wiring.watchdog }} s (appli plantée), et coupé si le Pi est éteint (borne NO).</li>
                     </ol>
                 </div>
