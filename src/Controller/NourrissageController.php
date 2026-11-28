@@ -36,6 +36,7 @@ final class NourrissageController extends AbstractController
             'schedules' => $this->repository->schedules(),
             'portion_seconds' => $this->repository->portionSeconds(),
             'pause_minutes' => $this->repository->pauseMinutes(),
+            'calm_seconds' => $this->repository->calmSeconds(),
             'pause' => $this->repository->pause(),
             'auto' => $status->isEnabled(E::NOURRISSAGE),
             'state' => $states->find(E::NOURRISSAGE),
@@ -64,12 +65,16 @@ final class NourrissageController extends AbstractController
     {
         $portion = (float)str_replace(',', '.', (string)$request->request->get('portion_seconds'));
         $pauseMinutes = $request->request->getInt('pause_minutes', -1);
+        $calmSeconds = $request->request->getInt('calm_seconds', -1);
         $errors = [];
         if ($portion < 0.5 || $portion > 30) {
             $errors[] = 'Durée d\'une portion : de 0,5 à 30 secondes.';
         }
         if ($pauseMinutes < 0 || $pauseMinutes > 30) {
             $errors[] = 'Coupure du brassage : de 0 (désactivée) à 30 minutes.';
+        }
+        if ($calmSeconds < 0 || $calmSeconds > Feeding::MAX_CALM_SECONDS) {
+            $errors[] = sprintf('Attente avant le repas : de 0 à %d secondes.', Feeding::MAX_CALM_SECONDS);
         }
         $schedules = [];
         foreach (array_slice((array)$request->request->all('schedules'), 0, self::MAX_SCHEDULES) as $i => $row) {
@@ -93,6 +98,7 @@ final class NourrissageController extends AbstractController
         usort($schedules, fn(array $a, array $b) => strcmp($a['time'], $b['time']));
         $this->repository->setPortionSeconds(round($portion, 1));
         $this->repository->setPauseMinutes($pauseMinutes);
+        $this->repository->setCalmSeconds($calmSeconds);
         $this->repository->replaceSchedules($schedules);
         $this->notify(sprintf('Nourrissage : %d créneau(x) enregistré(s), portion de %s s.', count($schedules), str_replace('.', ',', (string)round($portion, 1))));
 

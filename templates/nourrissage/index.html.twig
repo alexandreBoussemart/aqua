@@ -58,6 +58,7 @@
                                 <div class="dose-settings">
                                     <label>Durée d'une portion (s) <input name="portion_seconds" type="number" step="0.5" min="0.5" max="30" class="form-control" value="{{ portion_seconds }}" required></label>
                                     <label>Couper le brassage (min) <input name="pause_minutes" type="number" step="1" min="0" max="30" class="form-control" value="{{ pause_minutes }}" required title="Mode nourrissage : pompes de brassage coupées pendant le repas (0 = jamais). L'écumeur n'est pas coupé."></label>
+                                    <label>Attente avant le repas (s) <input name="calm_seconds" type="number" step="1" min="0" max="60" class="form-control" value="{{ calm_seconds }}" required title="Le brassage est coupé ce nombre de secondes avant de distribuer, pour que l'eau se calme (0 = distribution immédiate)."></label>
                                     <span class="feed-test">
                                         <button type="submit" class="btn btn-default" form="feed-test-form"><i class="fa fa-flask"></i> Tester une portion</button>
                                     </span>

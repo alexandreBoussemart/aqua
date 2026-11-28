@@ -31,6 +31,17 @@ class FeedingRepository
         return (int)$this->db->fetchOne('SELECT `pause_minutes` FROM `feeding_settings` WHERE `id` = 1');
     }
 
+    /** Secondes d'attente entre la coupure du brassage et la distribution (eau calme), 0 = aucune. */
+    public function calmSeconds(): int
+    {
+        return (int)$this->db->fetchOne('SELECT `calm_seconds` FROM `feeding_settings` WHERE `id` = 1');
+    }
+
+    public function setCalmSeconds(int $seconds): void
+    {
+        $this->db->update('feeding_settings', ['calm_seconds' => $seconds], ['id' => 1]);
+    }
+
     public function setPauseMinutes(int $minutes): void
     {
         $this->db->update('feeding_settings', ['pause_minutes' => $minutes], ['id' => 1]);

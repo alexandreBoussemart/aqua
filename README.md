@@ -2,13 +2,99 @@
 
 [![CI](https://github.com/alexandreBoussemart/aqua/actions/workflows/ci.yml/badge.svg)](https://github.com/alexandreBoussemart/aqua/actions/workflows/ci.yml)
 
-Application de supervision et de pilotage d'un aquarium récifal sur Raspberry Pi 4.
+Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Raspberry Pi 4 : capteurs, prises sur relais, osmolateur, écumeur, pompes doseuses Balling, nourrisseur, filtre à rouleau, alertes mail et iPhone, commande vocale « Ok Google ». Version **4.1.0**.
 
-- Lecture des sondes : température de l'eau et de l'air (1-Wire DS18B20), CPU du Pi, niveaux de l'osmolateur, du godet d'écumeur et du bailling.
-- Pilotage des relais : alimentation de l'écumeur, pompe de l'osmolateur, éclairage du refuge.
-- Alertes par mail, rappels d'entretien, suivi des analyses d'eau avec graphiques.
+**Stack** : Symfony 7.4 · PHP 8.5 · MariaDB 11.8 · Doctrine DBAL · Twig · JavaScript natif (sans jQuery) · Python 3.13 (service GPIO) · Chart.js · three.js · Docker.
 
-**Stack** : Symfony 7.4 · PHP 8.5 · MariaDB 11.8 · Doctrine DBAL · Twig · Python 3.13 (service GPIO) · Chart.js · Docker.
+## Fonctionnalités
+
+### Accueil (tableau de bord)
+- **To Do list** : tâches signalées par les capteurs (cuve d'eau osmosée vide, fuite, filtre à rouleau bloqué, carte SD presque pleine) et entretiens en retard (analyses, changement d'eau, nettoyages).
+- **Actions rapides** : interrupteur « Activer l'osmolateur » et boutons de pause minutée, chacun avec sa croix ✕ pour reprendre tout de suite.
+  - **Pause écumeur**, **Pause osmolateur**, **Pause brassage**, **Pause pompe de remontée** : seules les pompes qui tournaient sont coupées, et seules elles sont rallumées à la fin.
+  - **Changement d'eau** : met les quatre en pause d'un coup.
+  - Durées réglables, 25 min par défaut.
+- **Suivi entretien** : jauges jusqu'au prochain rappel (tests, changement d'eau, nettoyages).
+- **Prises** : les 10 prises sur relais, état réel et bouton marche / arrêt. La pastille « auto » signale une prise pilotée par un cron. La prise de l'**écumeur** (n° 6) est sa seule commande : elle bascule « Écumeur en marche », et le cron allume la prise si le godet est OK.
+- **Nourrissage du jour** : créneaux du jour (fait, à venir, manqué, sauté), bouton « Désactiver les créneaux d'aujourd'hui » et « Rallumer maintenant » pendant le mode nourrissage.
+- **Calendrier** des repas de la semaine.
+- **Tuiles d'état** de chaque équipement, colorées selon l'état : vert OK, corail pulsant en erreur, orange en pause, gris arrêté volontairement, « REPRISE » quand une pause vient d'être levée et que le cron n'a pas encore relu le capteur. Une tuile par capteur de bailling.
+- **Graphiques** : températures de l'eau et de l'air sur 24 h (zone de confort, seuils, points hors limites), **appoint d'eau osmosée par jour** sur 30 jours (évaporation, lignes « habituel » et « anormal »).
+- **Changement d'eau** : saisie du volume.
+- **Contrôle des crons** : une tuile par tâche automatique surveillée, en bas de page.
+
+### Barre du haut
+- **LED d'urgence virtuelle** : rouge pulsante en cas d'erreur, rouge fixe s'il y a une tâche, verte sinon, avec une bulle listant les raisons. Relue toutes les minutes.
+- **Horloge** avec soleil le jour, lune pendant l'éclairage du refuge.
+- **Thème** ◐ : Auto (suit l'iPhone ou le Mac) → Sombre → Clair, mémorisé.
+
+### Configuration (4 onglets)
+- **Interrupteurs** : surveillance de chaque équipement, pause de toutes les tâches automatiques (enregistrés dès qu'on les bascule).
+- **Réglages** :
+  - températures min. et max. ;
+  - éclairage du refuge (plage horaire, allumage automatique, « Allumer maintenant ») ;
+  - osmolateur : sécurité de durée max., appoint, débit de la pompe ;
+  - durées de pause (écumeur, osmolateur, brassage, remontée).
+- **Entretien** : rappels (jours), nettoyages (refuge, écumeur, pompes), relecture des sondes, purge manuelle.
+- **Notifications** :
+  - mails : serveur SMTP, destinataires, mail de test, relance des alertes ;
+  - **iPhone** (ntfy) : sujet, seuil, notification de test, **heures calmes** (22 h → 8 h : seules les alertes critiques sonnent, les autres arrivent sans son) ;
+  - **criticité** de chaque source d'alerte ;
+  - **Home Assistant / Google Home** : jeton, YAML prêt à copier pour « Ok Google, état aquarium » et pour la surveillance extérieure du Pi.
+
+### Analyse d'eau
+- Saisie des analyses (Ca, KH, Mg, densité, nitrates, phosphates, potassium) dans des cartes : cible, dernière valeur, état, jauge, tendance.
+- Un graphique par paramètre, avec les changements d'eau en traits verticaux.
+- Cibles : Ca 400-450 (idéal 420), **KH 8-10 (cible 9)**, Mg 1150-1400.
+
+### Filtre à rouleau
+- Le flotteur déclenche l'avance du papier (durée réglable, 5 s par défaut). Après 3 avances sans retour au niveau normal : erreur (rouleau vide ou bloqué).
+- Bouton « Avancer maintenant », réglages, schéma de branchement, historique.
+- **Modèle 3D** interactif du filtre.
+
+### Pompes doseuses (3 moteurs 12 V, couleurs des produits Balling Zoanthus)
+- **Programmation** : créneaux libres (heure, ml, jours), assistant « Répartir », dose manuelle (ml + Run), dosage automatique activable.
+- **Calibrage** : amorçage, marche chronométrée, saisie du volume mesuré (débit), vérification sur 50 ml. Jamais de dose sans calibrage.
+- **Conseils** (méthode Balling Zoanthus) :
+  - **Réglages** : volume du bac (150 L), concentration des solutions (recette 358 g / 420 g / 122 g pour 5 L).
+  - **Dose de départ** : 20 ml pour 100 L par jour de chaque solution.
+  - **Ajustement** : d'après les deux dernières analyses de Ca et de KH et les doses versées, l'onglet calcule la consommation et les ml/jour à programmer. Hausse plafonnée à 20 mg/l de Ca et 0,5 °dKH par jour. Balling 3 au même volume que le Balling 1.
+  - **Magnésium** : suivi de la dernière analyse.
+  - Le bouton « Répartir » prépare **4 doses par jour**, décalées de **30 min** entre les solutions.
+- **Câblage** et **historique** (volumes versés par jour, dernières opérations).
+- Sécurités : une pompe à la fois, 100 ml et 600 s max. par dose, créneau manqué rattrapé dans les 5 min seulement, watchdog de 3 s.
+
+### Nourrissage
+- Nourrisseur à moteur 12 V : créneaux (heure, portions, jours), durée d'une portion, test d'une portion, historique.
+- **Mode nourrissage** : à chaque repas, les pompes de brassage qui tournent sont coupées, puis **15 s d'attente pour que l'eau se calme** avant de distribuer (0 à 60 s réglables). Elles repartent seules au bout de 3 min (réglable). L'écumeur n'est pas coupé.
+
+### Système (sous-onglets)
+- **Monitoring** : température du Pi, espace disque, dernière activité des crons.
+- **Log** : journal, mails envoyés, changements d'eau (tableaux triables et filtrables).
+- **Test relais**, **Capteurs** (contact lu en direct, état, sens réglable de chaque capteur), **Liste crons** (expression modifiable, activation, dernière exécution, bouton Run).
+
+### Câblage et schéma
+- **Câblage** : GPIO (connecteur du Pi), prises (3 rallonges), circuit 12 V, modules relais, capteurs (contact sec et 1-Wire), connecteur des futures sondes pH / ORP / salinité.
+- **Schéma de branchement** général.
+
+### Automatismes et sécurités
+- **Osmolateur** : remplissage, appoint après niveau atteint, sécurité de durée max. (pompe à vide), flotteur « trop haut », watchdog de 15 s sur la pompe.
+- **Écumeur** : coupé si le godet est plein ou si le niveau d'eau est trop haut.
+- **Cuve d'eau osmosée** vide : alerte et tâche (l'osmolateur continue normalement).
+- **Bailling** : surveillance des 3 réservoirs.
+- **Détecteur de fuite** : alerte critique.
+- **Sécurité chauffage** : relais coupé au-dessus de la température max., rallumé 0,5 °C en dessous.
+- **Éclairage du refuge** en plage horaire.
+- **Suivi de l'évaporation** : durée de chaque remplissage de l'osmolateur. Alerte chaque matin si l'appoint de la veille est anormal (plus du double de l'habitude : fuite ? ; nul : osmolateur bloqué ?).
+- **Redémarrage** du Pi (coupure de courant) ou du service GPIO : alerte, et les pauses en cours sont réappliquées.
+- **Espace disque** : alerte à partir de 85 % de la carte SD.
+- **Purge** chaque nuit (températures et journaux de plus de 30 jours) ; **sauvegarde** de la base chaque nuit, envoyée par mail (30 jours conservés).
+- **Mails** : alertes, relances, rappel de 19 h, rapport de 8 h, anti-spam (plus de 10 mails en 2 min ⇒ envoi coupé).
+
+### Accès
+- Connexion obligatoire, mémorisée 30 jours ; 5 essais ratés ⇒ blocage de 15 min ; jeton CSRF sur toutes les actions.
+- **Web app iPhone** : Safari › Partager › Sur l'écran d'accueil (icône poisson-clown, plein écran). Accès à distance prévu par Tailscale.
+- **API Home Assistant** en lecture seule (`/api/etat`, jeton) : phrase lue par Google Home.
 
 ## Démarrage rapide (local)
 
@@ -55,8 +141,10 @@ En local, le GPIO est simulé : un faux `RPi.GPIO` lit les entrées dans `docker
 | `make test` | tests unitaires PHP et Python |
 | `make stan` / `make lint` | analyse statique PHPStan (niveau 8) / lints Twig, YAML et conteneur |
 | `make e2e` | test de bout en bout, puis suppression des données qu'il a créées |
+| `make e2e-ci` | test de bout en bout dans un environnement neuf, comme la CI GitHub |
 | `make css` / `make css-watch` | compile le SCSS (Dart Sass + Autoprefixer) |
 | `make db` / `make pma` / `make mail` | client MariaDB / phpMyAdmin / Mailpit |
+| `make deploy` | depuis le Mac : met à jour le Pi par SSH (`make pi-deploy`) |
 
 ## Organisation
 
@@ -64,31 +152,33 @@ En local, le GPIO est simulé : un faux `RPi.GPIO` lit les entrées dans `docker
 config/          configuration Symfony (security, services…) et brochage GPIO (gpio.json)
 src/
   Command/       commandes console : crons (app:cron:*), migrations, planificateur
-  Controller/    pages (dashboard, configuration, analyse, logs, monitoring, relais, crons, GPIO…)
-  Domain/        équipements, relais, câblage GPIO
+  Controller/    pages (accueil, configuration, analyse, pompes doseuses, nourrissage, filtre, système, câblage…)
+  Domain/        équipements, relais, câblage GPIO, niveaux, criticité des alertes
   Repository/    accès BDD (Doctrine DBAL, sans ORM)
   Scheduler/     planificateur unique (remplace la crontab)
-  Service/       sondes, relais, rappels, graphiques, sauvegarde…
+  Service/       sondes, relais, pauses, dosage, nourrissage, conseils Balling, évaporation, graphiques, sauvegarde…
 templates/       vues Twig
+public/build/    CSS compilée, app.js (script commun), graphiques, modèle 3D
 scripts/         service GPIO permanent (Python)
 migrations/      migrations SQL (appliquées par app:db:migrate)
-assets/src/scss/ thème « Récif » → public/build/css
-docker/          image PHP (dev/prod), config locale, faux GPIO, sondes factices
-tests/           tests unitaires (Unit/) et de bout en bout (E2E/)
+assets/src/scss/ base.scss (socle) + reef.scss (thème « Récif », mode sombre) → public/build/css
+docker/          image PHP (dev/prod), config locale, faux GPIO, sondes factices, base de test CI
+tests/           tests unitaires (Unit/, Python/) et de bout en bout (E2E/)
 ```
 
 ## Matériel (GPIO)
 
-Un seul processus touche aux broches : le **service GPIO** (`scripts/gpio_service.py`, conteneur `gpio`). Il lit les capteurs de niveau et pilote les relais à la demande de l'application PHP, qui contient toute la logique (`src/Domain/Levels.php`, crons `app:cron:*`). Brochage : `config/gpio.json`, schéma sur la page **Câblage GPIO**.
+Un seul processus touche aux broches : le **service GPIO** (`scripts/gpio_service.py`, conteneur `gpio`). Il lit les capteurs et pilote les relais à la demande de l'application PHP, qui contient toute la logique (`src/Domain/Levels.php`, crons `app:cron:*`). Brochage : `config/gpio.json`, schémas sur la page **Câblage**.
 
 Sécurités :
-- tous les relais sont coupés au démarrage et à l'arrêt du service ;
-- la pompe de l'osmolateur est coupée si le cron ne la confirme plus depuis 15 s ;
-- en cas d'erreur, le cron osmolateur coupe la pompe avant toute autre action.
+- au démarrage et à l'arrêt du service, tous les relais sont mis **au repos** (état d'un Pi éteint) : prises NC alimentées (brassage, remontée, chauffage…), appareils 12 V coupés ;
+- watchdogs : la pompe de l'osmolateur est coupée sans confirmation pendant 15 s, les pompes doseuses, le nourrisseur et le moteur du filtre au bout de 3 s ;
+- en cas d'erreur, le cron osmolateur coupe la pompe avant toute autre action ;
+- auto-contrôle du service et du planificateur (relancés par Docker s'ils se figent).
 
 ## Planification des tâches
 
-Un seul processus, le service `scheduler` (`app:scheduler:work`), exécute toutes les commandes `app:cron:*`. Leur fréquence (expression cron) se règle depuis la page **Liste cron** (`/aqua/crons`). Une tâche peut aussi y être lancée à la main.
+Un seul processus, le service `scheduler` (`app:scheduler:work`), exécute toutes les commandes `app:cron:*`. Leur fréquence (expression cron) se règle depuis **Système › Liste crons**, où une tâche peut aussi être lancée à la main.
 
 ## Production sur le Raspberry Pi
 
@@ -101,9 +191,13 @@ make pi-up                                         # docker compose -f docker-co
 make pi-migrate
 ```
 
-Le mot de passe de connexion se génère avec `bin/console security:hash-password`. Le câblage des capteurs et des relais est consultable sur la page **Câblage GPIO**.
+Mises à jour suivantes : `make deploy` depuis le Mac (ou `make pi-deploy` sur le Pi). Le mot de passe de connexion se génère avec `bin/console security:hash-password`. À configurer à la mise en production : watchdog matériel du Pi, Tailscale, notifications iPhone, Home Assistant, calibrages (pompes doseuses, nourrisseur, sens des flotteurs).
 
 > `config.json`, `docker/pi/pi.env` et les dumps SQL contiennent des secrets : ils sont ignorés par git et ne doivent jamais être commités.
+
+## Qualité
+
+CI GitHub à chaque push : PHPUnit, PHPStan niveau 8, lints Symfony, tests du service GPIO (Python) et test de bout en bout dans Docker. Dependabot propose chaque semaine les mises à jour des dépendances PHP.
 
 ## Documentation détaillée
 

@@ -14,6 +14,8 @@ final class FeedingTest extends CronTestCase
     private NourrissageCommand $command;
     /** @var list<float> */
     private array $slept = [];
+    /** @var list<array{seconds: float, circulation: bool, feeder: bool}> attentes « eau calme » avant distribution */
+    private array $waits = [];
 
     protected function setUp(): void
     {
@@ -23,6 +25,8 @@ final class FeedingTest extends CronTestCase
         $this->feeding = new Feeding($this->repo, $this->tools->relay, $this->tools->timers, function (float $s) {
             $this->slept[] = $s;
             self::assertTrue($this->gpio->relays['nourrisseur'], 'moteur en marche pendant la distribution');
+        }, function (float $s) {
+            $this->waits[] = ['seconds' => $s, 'circulation' => $this->gpio->relays['brassage_1'], 'feeder' => $this->gpio->relays['nourrisseur']];
         });
         $this->command = new NourrissageCommand($this->tools, $this->feeding, $this->repo);
         $this->repo->replaceSchedules([
@@ -112,5 +116,30 @@ final class FeedingTest extends CronTestCase
         $this->tools->states->set('nourrissage', 'state_4', true, 'Cron nourrissage - ERREUR - colonne manquante');
         $this->command->tick($this->at('12:00')); // aucun repas dû
         self::assertSame('state_2', $this->state('nourrissage')['value'], 'erreur passagère levée sans attendre le prochain repas');
+    }
+
+    public function testWaterCalmsDownBeforeFeeding(): void
+    {
+        $this->feeding->feed(1);
+        self::assertSame([['seconds' => 15.0, 'circulation' => false, 'feeder' => false]], $this->waits, 'brassage coupé, 15 s d\'attente, puis moteur');
+
+        $this->feeding->feed(1); // brassage déjà coupé (pause en cours) : pas de nouvelle attente
+        self::assertCount(1, $this->waitsSoFar());
+    }
+
+    public function testNoWaitForTestPortionOrWhenSetToZero(): void
+    {
+        $this->feeding->feed(1, 'test');
+        self::assertSame([], $this->waits, 'test : brassage non coupé, pas d\'attente');
+        $this->repo->setCalmSeconds(0);
+        $this->feeding->feed(1);
+        self::assertSame([], $this->waits, '0 s : distribution immédiate');
+        self::assertFalse($this->gpio->relays['brassage_1'], 'le brassage est quand même coupé');
+    }
+
+    /** @return list<array{seconds: float, circulation: bool, feeder: bool}> (méthode : PHPStan ne fige pas le tableau entre deux assertions) */
+    private function waitsSoFar(): array
+    {
+        return $this->waits;
     }
 }

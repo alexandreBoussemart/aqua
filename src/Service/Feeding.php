@@ -11,7 +11,8 @@ use App\Repository\TimerRepository;
  * Une portion = PORTION seconds de marche (réglable). Créneaux heure / jours / portions, versés une seule fois par jour,
  * rattrapés seulement dans les CATCH_UP_MINUTES ; « désactiver aujourd'hui » (accueil) saute les créneaux restants du jour.
  * Mode nourrissage : à chaque repas (programmé ou manuel), les pompes de brassage qui tournent sont coupées pendant
- * « pause_minutes » puis rallumées (cron du nourrissage) ; l'écumeur n'est pas touché.
+ * « pause_minutes » puis rallumées (cron du nourrissage) ; l'écumeur n'est pas touché. La distribution attend « calm_seconds »
+ * (15 s par défaut) après la coupure pour que l'eau se calme (pas d'attente si le brassage était déjà coupé).
  */
 class Feeding
 {
@@ -22,27 +23,38 @@ class Feeding
     /** pompes coupées pendant un repas (mode nourrissage) */
     public const PAUSED_RELAYS = ['brassage_1', 'brassage_2', 'brassage_3'];
 
-    private readonly TimedRelay $timed;
+    public const MAX_CALM_SECONDS = 60;
 
+    private readonly TimedRelay $timed;
+    /** @var \Closure(float): void attente avant de distribuer (eau calme) */
+    private readonly \Closure $wait;
+
+    /**
+     * @param (\Closure(float): void)|null $sleep pas de la marche chronométrée du moteur (tests)
+     * @param (\Closure(float): void)|null $wait attente entre coupure du brassage et distribution (tests)
+     */
     public function __construct(
         private readonly FeedingRepository $repository,
         private readonly Relay $relay,
         private readonly TimerRepository $timers,
         ?\Closure $sleep = null,
+        ?\Closure $wait = null,
     )
     {
         $this->timed = new TimedRelay($relay, $sleep);
+        $this->wait = $wait ?? static fn(float $seconds) => usleep((int)($seconds * 1_000_000));
     }
 
     /**
      * Mode nourrissage : coupe les pompes de brassage allumées pour « pause_minutes » (prolonge une pause en cours).
+     * @return bool true si des pompes viennent d'être coupées (l'eau bouge encore : attendre avant de distribuer)
      * @throws \App\Gpio\GpioException
      */
-    public function pauseCirculation(\DateTimeInterface $now): void
+    public function pauseCirculation(\DateTimeInterface $now): bool
     {
         $minutes = $this->repository->pauseMinutes();
         if ($minutes <= 0) {
-            return;
+            return false;
         }
         $pause = $this->repository->pause();
         $states = $this->relay->states() ?? [];
@@ -52,6 +64,8 @@ class Feeding
         }
         $relays = array_values(array_unique([...$pause['relays'], ...$toStop]));
         $this->repository->setPause(\DateTimeImmutable::createFromInterface($now)->modify("+$minutes minutes")->format('Y-m-d H:i:s'), $relays);
+
+        return $toStop !== [];
     }
 
     /**
@@ -91,8 +105,12 @@ class Feeding
         if ($portions < 1 || $portions > self::MAX_PORTIONS || $seconds > self::MAX_SECONDS) {
             throw new \InvalidArgumentException(sprintf('De 1 à %d portions, %d s de marche au maximum.', self::MAX_PORTIONS, self::MAX_SECONDS));
         }
-        if ($kind !== 'test') {
-            $this->pauseCirculation(new \DateTimeImmutable()); // mode nourrissage : brassage coupé avant de distribuer
+        // mode nourrissage : brassage coupé, puis quelques secondes pour que l'eau se calme avant de distribuer
+        if ($kind !== 'test' && $this->pauseCirculation(new \DateTimeImmutable())) {
+            $calm = min(self::MAX_CALM_SECONDS, max(0, $this->repository->calmSeconds()));
+            if ($calm > 0) {
+                ($this->wait)((float)$calm);
+            }
         }
         try {
             $this->timed->run(self::RELAY, $seconds);
