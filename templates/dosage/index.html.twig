@@ -178,7 +178,7 @@
             <div class="row">
                 <div class="col-md-12 col-sm-12 col-xs-12">
                     <div class="x_panel">
-                        <div class="x_title"><h2><i class="fa fa-lightbulb-o"></i> Conseils de dosage Balling <small>d'après tes analyses de Ca et de KH et les doses versées</small></h2><div class="clearfix"></div></div>
+                        <div class="x_title"><h2><i class="fa fa-lightbulb-o"></i> Conseils de dosage Balling <small>méthode Zoanthus, d'après tes analyses de Ca et de KH et les doses versées</small></h2><div class="clearfix"></div></div>
                         <div class="x_content2">
                             <div class="balling-advice">
                                 {% for a in advice %}
@@ -188,12 +188,14 @@
                                             <div><strong>{{ pumps[a.pump].name }}</strong><small>{{ a.product }}</small></div>
                                         </div>
                                         {% if a.advice is not same as(null) %}
-                                            <p class="balling-value"><span>{{ a.advice|number_format(1, ',', ' ') }}</span> ml / jour</p>
+                                            <p class="balling-value"><span>{{ a.advice|number_format(1, ',', ' ') }}</span> ml / jour{% if a.start %} <em class="balling-start">dose de départ</em>{% endif %}</p>
                                             <p class="balling-now">programmé aujourd'hui : {{ a.programmed|number_format(1, ',', ' ') }} ml / jour
                                                 {% set delta = a.advice - a.programmed %}
                                                 {% if delta|abs >= 0.5 %}<strong class="{{ delta > 0 ? 'is-up' : 'is-down' }}">({{ delta > 0 ? '+' : '' }}{{ delta|number_format(1, ',', ' ') }})</strong>{% else %}<strong class="is-ok">(OK)</strong>{% endif %}
                                             </p>
-                                            {% if a.param %}
+                                            {% if a.start and a.param %}
+                                                <p class="help-block">{{ advice_limits.start|num }} ml pour 100 L par jour de chaque solution (dose « générique » Zoanthus). Teste le Ca et le KH tous les 2 jours : le conseil se calcule dès deux analyses espacées d'au moins {{ advice_limits.min }} jours.</p>
+                                            {% elseif a.param %}
                                                 <ul class="balling-facts">
                                                     <li>{{ a.label }} : <strong>{{ a.value|num }} {{ a.unit }}</strong> le {{ a.date }} (cible {{ a.target|num }})</li>
                                                     <li>Évolution : {{ a.trend > 0 ? '+' }}{{ a.trend|num }} {{ a.unit }} / jour sur {{ a.days|num }} jours</li>
@@ -204,7 +206,10 @@
                                             {% else %}
                                                 <p class="help-block">{{ a.note }}</p>
                                             {% endif %}
-                                            <button type="button" class="btn btn-default btn-sm balling-apply" data-pump="{{ a.pump }}" data-ml="{{ a.advice }}"><i class="fa fa-magic"></i> Répartir {{ a.advice|number_format(1, ',', ' ') }} ml / jour</button>
+                                            {% set start_min = (a.pump - 1) * advice_limits.offset %}
+                                            {% set end_min = start_min + (advice_limits.doses - 1) * (24 // advice_limits.doses) * 60 %}
+                                            <button type="button" class="btn btn-default btn-sm balling-apply" data-pump="{{ a.pump }}" data-ml="{{ a.advice }}" data-count="{{ advice_limits.doses }}"
+                                                    data-from="{{ '%02d:%02d'|format(start_min // 60, start_min % 60) }}" data-to="{{ '%02d:%02d'|format(end_min // 60, end_min % 60) }}"><i class="fa fa-magic"></i> Répartir {{ a.advice|number_format(1, ',', ' ') }} ml / jour</button>
                                         {% else %}
                                             <p class="balling-missing"><i class="fa fa-info-circle"></i> Il manque : {{ a.missing|join(', ') }}.</p>
                                             {% if a.note %}<p class="help-block">{{ a.note }}</p>{% endif %}
@@ -212,9 +217,15 @@
                                     </div>
                                 {% endfor %}
                             </div>
-                            <p class="info"><i class="fa fa-shield"></i> Indicatif : consommation estimée entre les deux dernières analyses espacées de {{ advice_limits.min }} à {{ advice_limits.max }} jours,
-                                retour vers la cible en {{ advice_limits.correction }} jours au plus, hausse plafonnée à {{ advice_limits.rise.ca|num }} mg/l de Ca et {{ advice_limits.rise.kh|num }} °dKH par jour.
-                                Après un changement de dosage, refaire une analyse 3 à 5 jours plus tard avant de corriger à nouveau.</p>
+                            {% if magnesium %}
+                                <p class="{{ magnesium.low ? 'balling-warn' : 'info' }}"><i class="fa {{ magnesium.low ? 'fa-exclamation-triangle' : 'fa-check' }}"></i>
+                                    Magnésium : {{ magnesium.value|num }} mg/l le {{ magnesium.date }}{% if magnesium.low %} : sous {{ advice_limits.mg_min|num }} mg/l, le Balling 3 n'en apporte pas assez, ajouter un complément magnésium{% else %} (cible 1300-1350 mg/l, apporté par le Balling 3){% endif %}{% if magnesium.old %} · analyse ancienne : à refaire{% endif %}.</p>
+                            {% endif %}
+                            <ul class="info balling-rules">
+                                <li><i class="fa fa-book"></i> Méthode Zoanthus : volumes égaux des 3 solutions, ajustés ensemble par petits pas ; Ca et KH testés tous les 2 jours pendant l'ajustement (environ 2 semaines), puis chaque semaine.</li>
+                                <li><i class="fa fa-clock-o"></i> « Répartir » prépare {{ advice_limits.doses }} doses par jour (toutes les {{ 24 // advice_limits.doses }} h) et décale chaque solution de {{ advice_limits.offset }} min (Balling 1 à 0 h, 2 à 0 h 30, 3 à 1 h) pour qu'elles ne se mélangent pas. Distribuer dans la décante, près de la pompe de remontée.</li>
+                                <li><i class="fa fa-shield"></i> Indicatif : consommation estimée entre les deux dernières analyses espacées de {{ advice_limits.min }} à {{ advice_limits.max }} jours, retour vers la cible en {{ advice_limits.correction }} jours au plus, hausse plafonnée à {{ advice_limits.rise.ca|num }} mg/l de Ca et {{ advice_limits.rise.kh|num }} °dKH par jour. La méthode maintient les taux : s'ils sont loin de la cible, les corriger d'abord.</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
@@ -228,7 +239,7 @@
                             <label>Balling 2 : NaHCO₃ (g / L) <input name="kh_g_per_l" type="number" min="0.1" max="200" step="0.1" inputmode="decimal" class="form-control" value="{{ balling.kh_g_per_l }}" required></label>
                             <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
                         </form>
-                        <p class="help-block">Volume d'eau réel (bac + décante, sans les pierres ni le sable). Concentration : grammes de poudre dissous par litre d'eau osmosée pour préparer chaque bidon (recette Balling classique : 72 g/L et 84 g/L).</p>
+                        <p class="help-block">Volume d'eau réel (bac + décante, sans les pierres ni le sable). Concentration : grammes de poudre dissous par litre d'eau osmosée. Recette Zoanthus pour 5 L : 358 g de Zoa Calcium (71,6 g/L), 420 g de Zoa Bicarbo (84 g/L), 122 g de Zoa Mineral, plus les oligo-éléments 1 et 2 dans le bidon 1 et le 3 dans le bidon 2 (25 ml chacun).</p>
                     </div>
                 </div>
             </div>

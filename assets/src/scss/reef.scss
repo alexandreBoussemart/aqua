@@ -2411,3 +2411,5 @@ html[data-theme="dark"] {
   .balling-card { background: $d-surface-2 !important; }
   .balling-value span, .balling-facts { color: $d-text !important; }
 }
+.balling-start { font-style: normal; font-size: 0.75em; background: rgba($anemone, 0.15); color: $anemone; border-radius: 8px; padding: 2px 8px; margin-left: 6px; }
+.balling-rules { list-style: none; padding-left: 0; li { margin: 4px 0; } .fa { width: 1.2em; } }
