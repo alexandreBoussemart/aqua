@@ -1247,7 +1247,7 @@ tr.dose-refused td { color: $coral-dark; }
   margin-left: auto;
   align-self: center;
   --led: #2FB27C;
-  &.is-task { --led: #F59F00; }
+  &.is-task { --led: #F03E3E; } // rouge aussi (fixe), l'erreur clignote
   &.is-error { --led: #F03E3E; }
 }
 .reef-led-button {
