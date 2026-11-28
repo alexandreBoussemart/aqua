@@ -1123,6 +1123,28 @@ body.login .reef-decor .shrimp { bottom: 18px; }
 }
 .roller-steps { padding-left: 20px; li { margin-bottom: 8px; } }
 
+// --- Configuration : notifications iPhone et criticité ---------------------------------------------
+.push-steps { padding-left: 20px; li { margin-bottom: 6px; } }
+.push-topic-copy { user-select: all; }
+.push-test-level { width: auto; display: inline-block; }
+.level-legend { list-style: none; padding: 0; margin: 0 0 10px; font-size: 12px; color: $muted; li { margin-bottom: 4px; } }
+.level-badge {
+  display: inline-block; padding: 0 8px; border-radius: 8px; font-weight: 700; color: #fff; margin-right: 4px;
+  &.is-critique { background: $coral-dark; }
+  &.is-importante { background: $anemone; }
+  &.is-info { background: $lagoon; }
+  &.is-ok { background: $seaweed; }
+  &.is-aucune { background: $muted; }
+}
+.levels-table td { vertical-align: middle !important; }
+.levels-table select { min-width: 190px; font-weight: 700; }
+.level-select {
+  &.is-critique { color: $coral-dark; border-color: $coral; }
+  &.is-importante { color: darken($anemone, 8%); border-color: $anemone; }
+  &.is-info { color: $ocean; }
+  &.is-aucune { color: $muted; }
+}
+
 // --- Page Capteurs ---------------------------------------------------------------------------------
 .sensors-table td { vertical-align: middle !important; }
 .sensors-table select { min-width: 260px; }

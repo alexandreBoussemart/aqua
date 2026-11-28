@@ -99,7 +99,7 @@ for page in PAGES:
     p = Forms()
     p.feed(body)
     for f in p.forms:
-        if f["method"] != "post" or f["action"].startswith("javascript") or "supprimer" in f["action"] or f["id"] in ("actions-rapides", "form-mail") or f["action"].endswith("/configuration/statuts"):
+        if f["method"] != "post" or f["action"].startswith("javascript") or "supprimer" in f["action"] or f["id"] in ("actions-rapides", "form-mail", "form-push") or f["action"].endswith("/configuration/statuts"):
             continue
         st, rbody, h = fetch(urllib.parse.urljoin(BASE + page, f["action"]), dict(f["fields"]))
         check(f"POST {f['action']} (depuis {page})", st in (200, 302) and not errors(rbody), f"{st} {errors(rbody)[:2]}")
@@ -125,6 +125,9 @@ st, body, _ = fetch("/configuration/mail/test", MAIL, hdr)
 check("AJAX mail de test", st == 200 and '"ok":true' in body, body[:160])
 st, body, _ = fetch("/configuration/mail/test", dict(MAIL, mail_to_email="pas-une-adresse"), hdr)
 check("mail de test : destinataire invalide refusé", st == 400, f"{st} {body[:100]}")
+# notification iPhone : sujet invalide refusé sans appel au serveur ntfy
+st, body, _ = fetch("/configuration/iphone/test", {"push_server": "https://ntfy.sh", "push_topic": "court", "push_min_level": "importante", "test_level": "critique"}, hdr)
+check("notification iPhone : sujet invalide refusé", st == 400 and "Sujet invalide" in body, f"{st} {body[:120]}")
 
 # --- sécurité
 st, body, _ = fetch("/crons/run", {"file": "cache:clear"}, hdr)

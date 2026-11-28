@@ -5,6 +5,8 @@ namespace App\Tests\Unit\Cron;
 use App\Command\Cron\CronTools;
 use App\Config\AppConfig;
 use App\Mail\Notifier;
+use App\Mail\PushNotifier;
+use App\Repository\PushConfigRepository;
 use App\Repository\ActivityRepository;
 use App\Repository\ConfigRepository;
 use App\Repository\LogRepository;
@@ -29,6 +31,8 @@ abstract class CronTestCase extends TestCase
     protected FakeGpioClient $gpio;
     protected CronTools $tools;
     protected LevelSensors $sensors;
+    /** @var list<array{url: string, headers: array<string, string>, payload: array<string, mixed>}> notifications iPhone envoyées */
+    protected array $pushes = [];
     protected string $varDir;
 
     protected function setUp(): void
@@ -47,6 +51,8 @@ abstract class CronTestCase extends TestCase
             'CREATE TABLE log (id INTEGER PRIMARY KEY, message TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)',
             'CREATE TABLE log_mail (id INTEGER PRIMARY KEY, sujet TEXT, message TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)',
             'CREATE TABLE core_config_sensor (name TEXT PRIMARY KEY, inverted INT NOT NULL DEFAULT 0, updated_at TEXT)',
+            "CREATE TABLE core_config_push (id INTEGER PRIMARY KEY, enabled INT NOT NULL DEFAULT 0, server TEXT NOT NULL DEFAULT 'https://ntfy.sh', topic TEXT NOT NULL DEFAULT '', token TEXT NOT NULL DEFAULT '', min_level TEXT NOT NULL DEFAULT 'info', updated_at TEXT)",
+            'CREATE TABLE core_config_alert_level (source TEXT PRIMARY KEY, level TEXT NOT NULL, updated_at TEXT)',
         ] as $sql) {
             $this->db->executeStatement($sql);
         }
@@ -74,6 +80,11 @@ abstract class CronTestCase extends TestCase
             $logs,
             new Notifier(new AppConfig($this->varDir . '/absent.json'), $status, $logs, new MailConfigRepository($this->db)),
             new Relay($this->gpio),
+            new PushNotifier(new PushConfigRepository($this->db), $logs, function (string $url, array $headers, string $body) {
+                $this->pushes[] = ['url' => $url, 'headers' => $headers, 'payload' => json_decode($body, true)];
+
+                return [200, '{}'];
+            }),
         );
         $this->sensors = new LevelSensors($this->gpio, new SensorConfigRepository($this->db));
     }

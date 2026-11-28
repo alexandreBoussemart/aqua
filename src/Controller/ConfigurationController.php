@@ -2,7 +2,10 @@
 
 namespace App\Controller;
 
+use App\Domain\AlertLevels;
 use App\Mail\MailSettings;
+use App\Mail\PushNotifier;
+use App\Repository\PushConfigRepository;
 use App\Mail\Notifier;
 use App\Repository\ConfigRepository;
 use App\Repository\LogRepository;
@@ -68,7 +71,7 @@ final class ConfigurationController extends AbstractController
     }
 
     #[Route('', name: 'configuration', methods: ['GET'])]
-    public function index(ConfigRepository $config, StatusRepository $status, Reminders $reminders, MeasureRepository $measures, SensorReader $sensors): Response
+    public function index(ConfigRepository $config, StatusRepository $status, Reminders $reminders, MeasureRepository $measures, SensorReader $sensors, PushConfigRepository $pushConfig): Response
     {
         $values = $config->all();
         foreach ($values as &$value) {
@@ -90,6 +93,12 @@ final class ConfigurationController extends AbstractController
             'mail_from_interface' => $this->notifier->isConfiguredInInterface(),
             'mail_enabled' => $status->isEnabled('mail'),
             'encryptions' => MailSettings::ENCRYPTIONS,
+            'push' => ['token' => ''] + $pushConfig->settings(),
+            'push_has_token' => $pushConfig->settings()['token'] !== '',
+            'push_topic_suggestion' => 'aqua-' . bin2hex(random_bytes(8)),
+            'alert_levels' => $pushConfig->levels(),
+            'alert_sources' => AlertLevels::SOURCES,
+            'level_labels' => array_map(fn(array $l) => $l['label'], AlertLevels::LEVELS),
         ]);
     }
 
@@ -123,6 +132,88 @@ final class ConfigurationController extends AbstractController
         }
 
         return $this->json(['ok' => true, 'message' => sprintf('Mail de test envoyé à %s.', implode(', ', $settings->recipients()))]);
+    }
+
+    #[Route('/iphone', name: 'configuration_push', methods: ['POST'])]
+    public function savePush(Request $request, PushConfigRepository $pushConfig): Response
+    {
+        [$settings, $errors] = $this->pushSettingsFromRequest($request, $pushConfig);
+        if ($errors) {
+            array_map(fn(string $e) => $this->addFlash('error', 'Notifications iPhone : ' . $e), $errors);
+        } else {
+            $pushConfig->save($settings);
+            $this->notify('Réglages des notifications iPhone enregistrés.');
+        }
+
+        return $this->redirectToRoute('configuration', ['_fragment' => 'notifications']);
+    }
+
+    /** AJAX : notification de test avec les valeurs du formulaire (enregistrées ou non) et la criticité choisie. */
+    #[Route('/iphone/test', name: 'configuration_push_test', methods: ['POST'])]
+    public function testPush(Request $request, PushConfigRepository $pushConfig, PushNotifier $push): Response
+    {
+        [$settings, $errors] = $this->pushSettingsFromRequest($request, $pushConfig);
+        $level = (string)$request->request->get('test_level', 'critique');
+        if (!isset(AlertLevels::LEVELS[$level]) || $level === 'aucune') {
+            $errors[] = 'Criticité de test invalide.';
+        }
+        if ($errors) {
+            return $this->json(['ok' => false, 'message' => implode(' ', $errors)], Response::HTTP_BAD_REQUEST);
+        }
+        try {
+            $push->test($settings, $level);
+        } catch (\Throwable $e) {
+            return $this->json(['ok' => false, 'message' => 'Échec de l\'envoi : ' . $e->getMessage()], Response::HTTP_BAD_GATEWAY);
+        }
+
+        return $this->json(['ok' => true, 'message' => sprintf('Notification « %s » envoyée sur le sujet %s.', AlertLevels::LEVELS[$level]['label'], $settings['topic'])]);
+    }
+
+    #[Route('/criticite', name: 'configuration_alert_levels', methods: ['POST'])]
+    public function saveAlertLevels(Request $request, PushConfigRepository $pushConfig): Response
+    {
+        $current = $pushConfig->levels();
+        $changed = [];
+        foreach ($request->request->all('level') as $source => $level) {
+            if (isset(AlertLevels::SOURCES[$source], AlertLevels::LEVELS[$level]) && $current[$source] !== $level) {
+                $pushConfig->setLevel($source, $level);
+                $changed[] = AlertLevels::SOURCES[$source]['label'] . ' : ' . AlertLevels::LEVELS[$level]['label'];
+            }
+        }
+        $this->notify($changed ? 'Criticité enregistrée (' . implode(', ', $changed) . ').' : 'Criticité : aucun changement.');
+
+        return $this->redirectToRoute('configuration', ['_fragment' => 'notifications']);
+    }
+
+    /**
+     * Formulaire → réglages ntfy ; jeton laissé vide = jeton actuel conservé.
+     * @return array{0: array{enabled: bool, server: string, topic: string, token: string, min_level: string}, 1: list<string>}
+     */
+    private function pushSettingsFromRequest(Request $request, PushConfigRepository $pushConfig): array
+    {
+        $token = trim((string)$request->request->get('push_token', ''));
+        if ($token === '' && !$request->request->has('push_token_clear')) {
+            $token = $pushConfig->settings()['token'];
+        }
+        $settings = [
+            'enabled' => $request->request->has('push_enabled'),
+            'server' => rtrim(trim((string)$request->request->get('push_server', '')), '/'),
+            'topic' => trim((string)$request->request->get('push_topic', '')),
+            'token' => $token,
+            'min_level' => (string)$request->request->get('push_min_level', 'info'),
+        ];
+        $errors = [];
+        if (!preg_match('#^https?://[a-z0-9.-]+(:\d+)?(/[\w./-]*)?$#i', $settings['server'])) {
+            $errors[] = 'Adresse du serveur ntfy invalide (ex. https://ntfy.sh).';
+        }
+        if (!preg_match('/^[A-Za-z0-9_-]{8,64}$/', $settings['topic'])) {
+            $errors[] = 'Sujet invalide : 8 à 64 caractères (lettres, chiffres, - et _), difficile à deviner.';
+        }
+        if (!isset(AlertLevels::LEVELS[$settings['min_level']]) || $settings['min_level'] === 'aucune') {
+            $errors[] = 'Seuil de criticité invalide.';
+        }
+
+        return [$settings, $errors];
     }
 
     /** Réglages en vigueur, null si aucun n'est lisible (config.json sans SMTP). */

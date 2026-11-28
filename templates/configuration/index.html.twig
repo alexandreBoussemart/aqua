@@ -65,12 +65,12 @@
     </div>
 {% endmacro %}
 
-{# Sections en colonnes de même hauteur (2 par ligne). #}
+{# Sections en colonnes de même hauteur (2 par ligne ; une section seule sur sa ligne prend toute la largeur). #}
 {% macro sections(list, kind, tab) %}
     {% for pair in list|batch(2) %}
         <div class="row">
             {% for section in pair %}
-                <div class="col-md-6 col-sm-12 col-xs-12">
+                <div class="{{ pair|length == 1 ? 'col-md-12' : 'col-md-6' }} col-sm-12 col-xs-12">
                     {{ kind == 'status' ? _self.status_section(section) : _self.value_section(section, tab) }}
                 </div>
             {% endfor %}
@@ -271,6 +271,106 @@
         </div>
     </div>
 
+
+    <div class="row">
+        <div class="col-md-6 col-sm-12 col-xs-12">
+            <div class="x_panel">
+                <div class="x_title"><h2><i class="fa fa-mobile"></i> Notifications iPhone <small>via l'appli ntfy, en plus des mails</small></h2><div class="clearfix"></div></div>
+                <div class="x_content2">
+                    <ol class="push-steps">
+                        <li>Installer l'appli <strong>ntfy</strong> (App Store, gratuite) et autoriser ses notifications.</li>
+                        <li>Dans l'appli : <strong>+</strong> › sujet <code class="push-topic-copy">{{ push.topic ?: push_topic_suggestion }}</code>{% if push.server != 'https://ntfy.sh' %}, « Utiliser un autre serveur » : <code>{{ push.server }}</code>{% endif %}.</li>
+                        <li>Enregistrer ci-dessous, puis « Envoyer une notification de test ».</li>
+                        <li>Pour les alertes <strong>critiques</strong> : dans Réglages iOS › Notifications › ntfy, activer les <strong>notifications urgentes</strong> (« Time Sensitive »), pour qu'elles passent le mode Concentration.</li>
+                    </ol>
+                    <p class="help-block"><i class="fa fa-lock"></i> Sur ntfy.sh, n'importe qui connaissant le sujet peut lire les notifications : garder un sujet long et aléatoire.</p>
+                    <form id="form-push" method="post" action="{{ path('configuration_push') }}" class="form-horizontal form-label-left" autocomplete="off">
+                        {{ include('_partials/csrf.html.twig') }}
+                        <div class="form-group">
+                            <label class="control-label col-md-5 col-sm-5 col-xs-6" for="push_enabled">Notifications iPhone</label>
+                            <div class="col-md-7 col-sm-7 col-xs-6"><input id="push_enabled" name="push_enabled" type="checkbox" class="js-switch" {{ push.enabled ? 'checked' }}/></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-5 col-sm-5 col-xs-12" for="push_server">Serveur ntfy</label>
+                            <div class="col-md-7 col-sm-7 col-xs-12"><input id="push_server" name="push_server" class="form-control" required value="{{ push.server }}" spellcheck="false"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-5 col-sm-5 col-xs-12" for="push_topic">Sujet (secret)</label>
+                            <div class="col-md-7 col-sm-7 col-xs-12">
+                                <input id="push_topic" name="push_topic" class="form-control" required pattern="[A-Za-z0-9_\-]{8,64}" value="{{ push.topic ?: push_topic_suggestion }}" spellcheck="false">
+                                {% if not push.topic %}<p class="help-block">Sujet aléatoire proposé : il est enregistré avec le formulaire.</p>{% endif %}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-5 col-sm-5 col-xs-12" for="push_token">Jeton d'accès</label>
+                            <div class="col-md-7 col-sm-7 col-xs-12">
+                                <input id="push_token" name="push_token" class="form-control" type="password" autocomplete="new-password" placeholder="{{ push_has_token ? '•••••••• (laisser vide pour conserver)' : 'facultatif (serveur protégé)' }}">
+                                {% if push_has_token %}<label class="mail-clear"><input type="checkbox" name="push_token_clear" value="1"> supprimer le jeton enregistré</label>{% endif %}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-5 col-sm-5 col-xs-12" for="push_min_level">Envoyer à partir de</label>
+                            <div class="col-md-7 col-sm-7 col-xs-12">
+                                <select id="push_min_level" name="push_min_level" class="form-control">
+                                    {% for value in ['critique', 'importante', 'info'] %}
+                                        <option value="{{ value }}"{{ push.min_level == value ? ' selected' }}>{{ level_labels[value] }}{{ value == 'info' ? ' (tout)' : (value == 'importante' ? ' et Critique' : ' seulement') }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="ln_solid"></div>
+                        <div class="mail-actions">
+                            <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
+                            <select name="test_level" class="form-control push-test-level" aria-label="Criticité de la notification de test">
+                                {% for value in ['critique', 'importante', 'info'] %}<option value="{{ value }}">Test {{ level_labels[value]|lower }}</option>{% endfor %}
+                            </select>
+                            <button type="button" class="btn btn-default" id="push-test" data-url="{{ path('configuration_push_test') }}"><i class="fa fa-paper-plane"></i> Envoyer une notification de test</button>
+                            <span class="mail-test-result" id="push-test-result" role="status" aria-live="polite"></span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-sm-12 col-xs-12">
+            <div class="x_panel">
+                <div class="x_title"><h2><i class="fa fa-exclamation-triangle"></i> Criticité des alertes <small>priorité des notifications iPhone</small></h2><div class="clearfix"></div></div>
+                <div class="x_content2">
+                    <ul class="level-legend">
+                        <li><span class="level-badge is-critique">Critique</span> priorité urgente : sonne et passe les modes Concentration (notifications urgentes activées)</li>
+                        <li><span class="level-badge is-importante">Importante</span> priorité haute</li>
+                        <li><span class="level-badge is-info">Info</span> priorité normale</li>
+                        <li><span class="level-badge is-ok">Retour à la normale</span> priorité basse, pour les sources envoyées</li>
+                        <li><span class="level-badge is-aucune">Aucune</span> jamais sur l'iPhone (mail seulement)</li>
+                    </ul>
+                    <form id="form-levels" method="post" action="{{ path('configuration_alert_levels') }}">
+                        {{ include('_partials/csrf.html.twig') }}
+                        <table class="table table-striped gpio-table levels-table">
+                            <tbody>
+                            {% for source, info in alert_sources %}
+                                <tr>
+                                    <td><strong>{{ info.label }}</strong><br><small>{{ info.help }}</small></td>
+                                    <td>
+                                        <label class="sr-only" for="level-{{ source }}">Criticité : {{ info.label }}</label>
+                                        <select id="level-{{ source }}" name="level[{{ source }}]" class="form-control level-select is-{{ alert_levels[source] }}">
+                                            {% for value, label in level_labels %}
+                                                <option value="{{ value }}"{{ alert_levels[source] == value ? ' selected' }}>{{ label }}{{ value == info.default ? ' (défaut)' }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                        <p class="help-block">Les mails ne changent pas : toutes les alertes partent par mail si l'envoi est activé. La criticité ne concerne que l'iPhone.</p>
+                        <div class="config-section-actions">
+                            <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
         </div>
     </div>
 {% endblock %}
@@ -316,6 +416,31 @@
             }).always(function () {
                 $btn.prop('disabled', false).find('.fa').removeClass('fa-spinner fa-spin').addClass('fa-paper-plane');
             });
+        });
+
+        // notification iPhone de test (valeurs du formulaire, même non enregistrées)
+        $('#push-test').on('click', function () {
+            var $btn = $(this), $result = $('#push-test-result'), form = document.getElementById('form-push');
+            if (!form.reportValidity()) {
+                return;
+            }
+            $btn.prop('disabled', true).find('.fa').removeClass('fa-paper-plane').addClass('fa-spinner fa-spin');
+            $result.removeClass('is-ok is-error').text('Envoi en cours…');
+            $.post($btn.data('url'), $(form).serialize()).done(function (data) {
+                $result.addClass('is-ok').text(data.message);
+            }).fail(function (xhr) {
+                $result.addClass('is-error').text((xhr.responseJSON && xhr.responseJSON.message) || 'Erreur ' + xhr.status);
+            }).always(function () {
+                $btn.prop('disabled', false).find('.fa').removeClass('fa-spinner fa-spin').addClass('fa-paper-plane');
+            });
+        });
+        // le sujet affiché dans les étapes suit le champ
+        $('#push_topic').on('input', function () {
+            $('.push-topic-copy').text(this.value);
+        });
+        // couleur du sélecteur de criticité selon le niveau choisi
+        $(document).on('change', '.level-select', function () {
+            this.className = this.className.replace(/\bis-\w+/, 'is-' + this.value);
         });
 
         // relecture d'une sonde : la valeur est mise à jour dans la carte
