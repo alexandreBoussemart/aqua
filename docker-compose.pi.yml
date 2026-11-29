@@ -76,6 +76,9 @@ services:
     environment:
       MARIADB_DATABASE: aqua
       MARIADB_AUTO_UPGRADE: "1"
+      # même fuseau que PHP : NOW() et les dates écrites par PHP doivent concorder (sinon tout paraît vieux d'une heure :
+      # contrôles des crons en erreur, relances envoyées en boucle)
+      TZ: Europe/Paris
     volumes:
       - db_data:/var/lib/mysql
       - ./docker/db:/docker-entrypoint-initdb.d:ro
