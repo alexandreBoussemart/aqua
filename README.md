@@ -51,7 +51,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - Le flotteur déclenche l'avance du papier quand le niveau reste haut **20 s d'affilée** (réglable, pas d'avance sur une vague), durée d'avance réglable (5 s par défaut). Après 3 avances sans retour au niveau normal : erreur (rouleau vide ou bloqué).
 - Bouton « Avancer maintenant », réglages, schéma de branchement, historique.
 - **Rouleau de papier** : longueur du rouleau (28 m par défaut) et longueur d'une avance (cm), bouton « Rouleau neuf posé » ; chaque seconde de moteur est comptée. Jauge des mètres restants, jours restants d'après les 7 derniers jours, alerte quand il reste 3 jours ou 10 %.
-- **Calibrer une avance** : Start fait tourner le moteur, Stop l'arrête (60 s max.), on saisit le papier sorti en cm ⇒ vitesse du papier, longueur d'une avance calculée.
+- **Calibrer une avance** : Start fait tourner le moteur, Stop l'arrête (60 s max.), on saisit le papier sorti en cm : la durée de marche devient la **durée d'avance** (au dixième de seconde) et la vitesse du papier en est déduite.
 - **Modèle 3D** interactif du filtre.
 
 ### Pompes doseuses (3 moteurs 12 V, couleurs des produits Balling Zoanthus)
