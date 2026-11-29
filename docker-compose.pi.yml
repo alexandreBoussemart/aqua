@@ -24,7 +24,8 @@ services:
     ports:
       - "80:80"
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/aqua/login"]
+      # pas de curl dans l'image prod : requête faite par PHP
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost/aqua/login') === false ? 1 : 0);"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -53,13 +54,18 @@ services:
     init: true
     stop_grace_period: 5s
     healthcheck:
-      test: ["CMD", "python3", "-c", "import sys; sys.path.insert(0, 'scripts'); import gpio_service; sys.exit(0 if gpio_service.self_ping(7070) else 1)"]
+      # simple ping TCP, sans importer le service : importer RPi.GPIO (lgpio) en root laisserait dans /tmp un tube
+      # .lgd-nfy* appartenant à root, et le service (www-data) ne pourrait plus redémarrer
+      test: ["CMD", "python3", "-c", "import json, socket, sys; c = socket.create_connection(('127.0.0.1', 7070), 5); c.sendall(b'{\"op\": \"ping\"}\\n'); sys.exit(0 if json.loads(c.makefile('rb').readline()).get('ok') is True else 1)"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 10s
     devices:
       - /dev/gpiochip0:/dev/gpiochip0
+    # rpi-lgpio lit le modèle de la carte dans /proc/device-tree (/sys/firmware), masqué par défaut par Docker
+    security_opt:
+      - systempaths=unconfined
     depends_on: []
 
   db:

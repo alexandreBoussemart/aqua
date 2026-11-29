@@ -91,7 +91,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - **Suivi de l'évaporation** : durée de chaque remplissage de l'osmolateur. Alerte chaque matin si l'appoint de la veille est anormal (plus du double de l'habitude : fuite ? ; nul : osmolateur bloqué ?).
 - **Redémarrage** du Pi (coupure de courant) ou du service GPIO : alerte, et les pauses en cours sont réappliquées.
 - **Espace disque** : alerte à partir de 85 % de la carte SD.
-- **Santé du Pi** (toutes les 5 min) : alerte en cas de sous-tension (alimentation trop faible, cause de plantages et de cartes SD abîmées) ou de surchauffe (bridage, CPU à 80 °C).
+- **Santé du Pi** (surveillée toutes les 2 s, sous-tension signalée 24 h) : alerte en cas de sous-tension (alimentation trop faible, cause de plantages et de cartes SD abîmées) ou de surchauffe (bridage, CPU à 80 °C).
 - **Réserves** (chaque heure) : alerte quand un bidon des pompes doseuses ou le rouleau du filtre est bientôt vide.
 - **Purge** chaque nuit (températures et journaux de plus de 30 jours) ; **sauvegarde** de la base chaque nuit, envoyée par mail (30 jours conservés).
 - **Mails** : alertes, relances, rappel de 19 h, rapport de 8 h, anti-spam (plus de 10 mails en 2 min ⇒ envoi coupé).
@@ -187,7 +187,7 @@ Un seul processus, le service `scheduler` (`app:scheduler:work`), exécute toute
 
 ## Production sur le Raspberry Pi
 
-Cible : Raspberry Pi OS **64 bits** + Docker. L'accès au GPIO passe par `rpi-lgpio` et `/dev/gpiochip0`.
+En service sur **http://192.168.1.16/aqua/** (Raspberry Pi 4, Raspberry Pi OS 64 bits « trixie » + Docker, appli dans `~/aqua`). L'accès au GPIO passe par `rpi-lgpio` et `/dev/gpiochip0`. Paquets : `docker.io docker-compose docker-buildx make git` ; `/boot/firmware/config.txt` : watchdog, ligne `gpio=…=op,dl` (page Câblage), `enable_uart=0`, `dtparam=spi=off`, `dtoverlay=w1-gpio`, et `console=serial0` retiré de `cmdline.txt`.
 
 ```bash
 cp config.json.sample config.json                  # BDD (host "db"), SMTP, utilisateur
@@ -196,7 +196,7 @@ make pi-up                                         # docker compose -f docker-co
 make pi-migrate
 ```
 
-Mises à jour suivantes : `make deploy` depuis le Mac (ou `make pi-deploy` sur le Pi). Le mot de passe de connexion se génère avec `bin/console security:hash-password`. À configurer à la mise en production : watchdog matériel du Pi, Tailscale, notifications iPhone, Home Assistant, calibrages (pompes doseuses, nourrisseur, sens des flotteurs).
+Mises à jour suivantes : `make deploy` depuis le Mac (ou `make pi-deploy` sur le Pi). Le mot de passe de connexion se génère avec `bin/console security:hash-password`. Restent à configurer : Tailscale, notifications iPhone, Home Assistant, calibrages (pompes doseuses, nourrisseur, sens des flotteurs).
 
 > `config.json`, `docker/pi/pi.env` et les dumps SQL contiennent des secrets : ils sont ignorés par git et ne doivent jamais être commités.
 
