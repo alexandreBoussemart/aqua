@@ -33,7 +33,7 @@ final class PageController extends AbstractController
     }
 
     #[Route('/monitoring', name: 'monitoring', methods: ['GET'])]
-    public function monitoring(Charts $charts, StateRepository $states, ActivityRepository $activity): Response
+    public function monitoring(Charts $charts, StateRepository $states, ActivityRepository $activity, \App\Service\PiHealth $health): Response
     {
         $total = (float)@disk_total_space($this->getParameter('kernel.project_dir'));
         $free = (float)@disk_free_space($this->getParameter('kernel.project_dir'));
@@ -43,6 +43,9 @@ final class PageController extends AbstractController
             'chart' => $charts->cpuTemperature(),
             'controles' => $states->controles(),
             'activity' => $activity->all(),
+            'health' => $health->read(),
+            'health_state' => $states->find(\App\Domain\Equipment::SANTE_PI),
+            'hot' => \App\Service\PiHealth::HOT_CELSIUS,
             'disk' => [
                 'used' => round($used / 1e9, 2),
                 'total' => round($total / 1e9, 2),

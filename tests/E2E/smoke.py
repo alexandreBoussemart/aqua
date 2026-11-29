@@ -110,6 +110,20 @@ for t in ("ecumeur", "osmolateur", "brassage", "remontee"):
     st, rbody, _ = fetch(f"/reprise/{t}", {"_token": app_token})
     check(f"reprise {t}", st in (200, 302), str(st))
 
+# réserves : bidon rempli puis suivi arrêté (état d'origine), valeurs invalides refusées (messages lus sur la page suivante)
+def post_then(path, data, page):
+    st, _, _ = fetch(path, dict(data, _token=app_token))
+    return st, fetch(page)[1]
+
+st, body = post_then("/pompes-doseuses/1/bidon", {"action": "fill", "container": "2000"}, "/pompes-doseuses")
+check("bidon rempli", st == 302 and "2 000 / 2 000 ml" in body, str(st))
+st, body = post_then("/pompes-doseuses/1/bidon", {"action": "fill", "container": "abc"}, "/pompes-doseuses")
+check("capacité de bidon invalide refusée", "Capacité du bidon" in body, str(st))
+st, body = post_then("/pompes-doseuses/1/bidon", {"action": "stop"}, "/pompes-doseuses")
+check("suivi du bidon arrêté", st == 302 and "suivi du bidon arrêté" in body, str(st))
+st, body = post_then("/filtre-rouleau/rouleau", {"action": "save", "length_m": "0", "advance_cm": "5"}, "/filtre-rouleau")
+check("longueur du rouleau invalide refusée", "longueur de 1 à 500 m" in body, str(st))
+
 # --- AJAX
 hdr = {"X-CSRF-TOKEN": app_token}
 # interrupteurs renvoyés tels qu'affichés (une liste figée désactiverait ceux ajoutés depuis)

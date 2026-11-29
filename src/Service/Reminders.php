@@ -55,6 +55,12 @@ final class Reminders
         Equipment::CUVE_OSMOSE => ['state_1' => "Remplir la cuve d'eau osmosée (niveau bas) !"],
         Equipment::FUITE => ['state_1' => 'Fuite détectée : vérifier autour de l\'aquarium et de la décante !'],
         Equipment::DISQUE => ['state_1' => 'Libérer de la place sur la carte SD du Pi (espace disque presque plein) !'],
+        Equipment::BIDONS => ['state_1' => 'Remplir le bidon Balling bientôt vide (voir Pompes doseuses) !'],
+        Equipment::ROULEAU => ['state_1' => 'Prévoir un rouleau de papier neuf pour le filtre à rouleau (bientôt fini) !'],
+        Equipment::SANTE_PI => [
+            'state_1' => "Remplacer l'alimentation du Raspberry Pi : sous-tension détectée (alimentation officielle 5,1 V 3 A conseillée) !",
+            'state_3' => 'Raspberry Pi en surchauffe : aérer le boîtier ou ajouter un radiateur / ventilateur !',
+        ],
         Equipment::FILTRE_ROULEAU => ['state_1' => 'Vérifier le filtre à rouleau : niveau toujours haut après plusieurs avances (rouleau vide ou bloqué) !'],
     ];
 

@@ -58,6 +58,34 @@
                                     <div><strong>{{ pump.planned_day|number_format(1, ',', ' ') }} ml</strong><small>programmés / jour max.</small></div>
                                 </div>
 
+                                {# bidon : niveau estimé #}
+                                {% set b = pump.bottle %}
+                                <div class="reserve{{ b.low ? ' is-low' }}">
+                                    <div class="reserve-head">
+                                        <strong><i class="fa fa-tint"></i> Bidon</strong>
+                                        {% if b.tracked %}
+                                            <span>{{ b.remaining|number_format(0, ',', ' ') }} / {{ b.container|number_format(0, ',', ' ') }} ml{% if b.days is not null %} · <strong>≈ {{ b.days < 10 ? b.days|number_format(1, ',', '') : b.days|round }} j</strong>{% endif %}</span>
+                                        {% else %}
+                                            <span>niveau non suivi</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if b.tracked %}
+                                        <div class="progress"><div class="progress-bar" role="progressbar" data-transitiongoal="{{ b.percent }}"></div></div>
+                                        <small>Rempli le {{ b.filled_at|date('d/m/Y') }} · {{ b.per_day|number_format(1, ',', ' ') }} ml / jour{{ b.low ? ' · bientôt vide : alerte envoyée' }}</small>
+                                    {% else %}
+                                        <small>Indiquer la capacité puis « Bidon rempli » : chaque dose est déduite, alerte {{ bottle_limits.low_days }} jours avant la fin.</small>
+                                    {% endif %}
+                                    <form method="post" action="{{ path('dosage_bottle', {id: pump.id}) }}" class="reserve-form">
+                                        {{ include('_partials/csrf.html.twig') }}
+                                        <div class="reserve-row">
+                                            <label>Capacité (ml)
+                                                <input name="container" type="number" min="100" max="50000" step="50" inputmode="numeric" class="form-control" value="{{ b.container }}" required></label>
+                                            <button type="submit" name="action" value="fill" class="btn btn-default" onclick="return confirm('Bidon « {{ pump.name|e('js') }} » rempli à ' + this.form.container.value + ' ml ?')"><i class="fa fa-refresh"></i> Bidon rempli</button>
+                                        </div>
+                                        {% if b.tracked %}<button type="submit" name="action" value="stop" formnovalidate class="reserve-stop">Arrêter le suivi</button>{% endif %}
+                                    </form>
+                                </div>
+
                                 {# dose manuelle #}
                                 <form method="post" action="{{ path('dosage_dose', {id: pump.id}) }}" class="dose-manual">
                                     {{ include('_partials/csrf.html.twig') }}

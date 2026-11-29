@@ -54,11 +54,12 @@ abstract class CronTestCase extends TestCase
             'CREATE TABLE core_config_sensor (name TEXT PRIMARY KEY, inverted INT NOT NULL DEFAULT 0, updated_at TEXT)',
             "CREATE TABLE core_config_push (id INTEGER PRIMARY KEY, enabled INT NOT NULL DEFAULT 0, server TEXT NOT NULL DEFAULT 'https://ntfy.sh', topic TEXT NOT NULL DEFAULT '', token TEXT NOT NULL DEFAULT '', min_level TEXT NOT NULL DEFAULT 'info', quiet_enabled INT NOT NULL DEFAULT 0, quiet_start TEXT NOT NULL DEFAULT '22:00', quiet_end TEXT NOT NULL DEFAULT '08:00', updated_at TEXT)",
             'CREATE TABLE core_config_alert_level (source TEXT PRIMARY KEY, level TEXT NOT NULL, updated_at TEXT)',
-            'CREATE TABLE dosing_pump (id INTEGER PRIMARY KEY, relay TEXT NOT NULL, name TEXT NOT NULL, enabled INT NOT NULL DEFAULT 1, flow_ml_s REAL NULL, calibrated_at TEXT NULL)',
+            'CREATE TABLE dosing_pump (id INTEGER PRIMARY KEY, relay TEXT NOT NULL, name TEXT NOT NULL, enabled INT NOT NULL DEFAULT 1, flow_ml_s REAL NULL, calibrated_at TEXT NULL, container_ml INT NOT NULL DEFAULT 5000, remaining_ml REAL NULL, filled_at TEXT NULL)',
             'CREATE TABLE dosing_schedule (id INTEGER PRIMARY KEY AUTOINCREMENT, pump_id INT NOT NULL, time TEXT NOT NULL, ml REAL NOT NULL, days TEXT NOT NULL DEFAULT \'1234567\', enabled INT NOT NULL DEFAULT 1)',
             'CREATE TABLE feeding_settings (id INTEGER PRIMARY KEY, portion_seconds REAL NOT NULL DEFAULT 3, skip_date TEXT NULL, pause_minutes INT NOT NULL DEFAULT 3, calm_seconds INT NOT NULL DEFAULT 15, pause_until TEXT NULL, paused_relays TEXT NULL)',
             "CREATE TABLE feeding_schedule (id INTEGER PRIMARY KEY AUTOINCREMENT, time TEXT NOT NULL, portions INT NOT NULL DEFAULT 1, days TEXT NOT NULL DEFAULT '1234567', enabled INT NOT NULL DEFAULT 1)",
             "CREATE TABLE feeding_log (id INTEGER PRIMARY KEY AUTOINCREMENT, schedule_id INT NULL, created_at TEXT NOT NULL, kind TEXT NOT NULL, portions INT NOT NULL DEFAULT 0, seconds REAL NOT NULL DEFAULT 0, ok INT NOT NULL DEFAULT 1, message TEXT NOT NULL DEFAULT '')",
+            'CREATE TABLE filter_roll (id INTEGER PRIMARY KEY, changed_at TEXT NULL, advances INT NOT NULL DEFAULT 0, motor_seconds REAL NOT NULL DEFAULT 0, length_m REAL NOT NULL DEFAULT 28, cm_per_s REAL NOT NULL DEFAULT 0)',
             "CREATE TABLE dosing_log (id INTEGER PRIMARY KEY AUTOINCREMENT, pump_id INT NOT NULL, schedule_id INT NULL, created_at TEXT NOT NULL, kind TEXT NOT NULL, ml REAL NOT NULL DEFAULT 0, seconds REAL NOT NULL DEFAULT 0, ok INT NOT NULL DEFAULT 1, message TEXT NOT NULL DEFAULT '')",
         ] as $sql) {
             $this->db->executeStatement($sql);
@@ -67,7 +68,7 @@ abstract class CronTestCase extends TestCase
         $pdo->sqliteCreateFunction('pump_on', fn() => (int)$this->gpio->relays['pompe_osmolateur'], 0);
         $this->db->executeStatement('CREATE TABLE state_writes (path TEXT, value TEXT, pump_on INT)');
         $this->db->executeStatement('CREATE TRIGGER state_written AFTER UPDATE ON core_config_state BEGIN INSERT INTO state_writes VALUES (NEW.path, NEW.value, pump_on()); END');
-        foreach (['osmolateur', 'ecumeur', 'bailling', 'cuve_osmose', 'chauffage', 'filtre_rouleau', 'fuite', 'dosage', 'nourrissage', 'disque'] as $path) {
+        foreach (['osmolateur', 'ecumeur', 'bailling', 'cuve_osmose', 'chauffage', 'filtre_rouleau', 'fuite', 'dosage', 'nourrissage', 'disque', 'bidons', 'rouleau', 'sante_pi'] as $path) {
             $this->db->insert('core_config_state', ['path' => $path, 'value' => 'state_0', 'created_at' => date('Y-m-d H:i:s'), 'label' => $path]);
             $this->db->insert('last_activity', ['value' => 'controle_' . $path, 'created_at' => '2000-01-01 00:00:00']);
         }
