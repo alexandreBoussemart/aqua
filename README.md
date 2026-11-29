@@ -98,7 +98,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 
 ### Accès
 - Connexion obligatoire, mémorisée 30 jours ; 5 essais ratés ⇒ blocage de 15 min ; jeton CSRF sur toutes les actions.
-- **Web app iPhone** : Safari › Partager › Sur l'écran d'accueil (icône poisson-clown, plein écran). Accès à distance prévu par Tailscale.
+- **Web app iPhone** : Safari › Partager › Sur l'écran d'accueil (icône poisson-clown, plein écran). Accès de partout, en HTTPS, par **Tailscale** : **https://reef-pi.tailb43714.ts.net/** (appli Tailscale connectée sur l'iPhone ; installer la web app depuis cette adresse). Chez soi : http://192.168.1.16/aqua/ ou http://reef-pi.local/aqua/.
 - **API Home Assistant** en lecture seule (`/api/etat`, jeton) : phrase lue par Google Home.
 
 ## Démarrage rapide (local)
@@ -196,7 +196,7 @@ make pi-up                                         # docker compose -f docker-co
 make pi-migrate
 ```
 
-Mises à jour suivantes : `make deploy` depuis le Mac (ou `make pi-deploy` sur le Pi). Le mot de passe de connexion se génère avec `bin/console security:hash-password`. Restent à configurer : Tailscale, notifications iPhone, Home Assistant, calibrages (pompes doseuses, nourrisseur, sens des flotteurs).
+Mises à jour suivantes : `make deploy` depuis le Mac (ou `make pi-deploy` sur le Pi). Le mot de passe de connexion se génère avec `bin/console security:hash-password`. Accès à distance : Tailscale installé sur le Pi (`tailscale serve --bg 80`, https://reef-pi.tailb43714.ts.net/). Restent à configurer : notifications iPhone, Home Assistant, calibrages (pompes doseuses, nourrisseur, sens des flotteurs).
 
 > `config.json`, `docker/pi/pi.env` et les dumps SQL contiennent des secrets : ils sont ignorés par git et ne doivent jamais être commités.
 
