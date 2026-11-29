@@ -63,6 +63,7 @@ class Dosing
         }
 
         $this->locked(fn() => $this->timed->run($pump['relay'], $seconds));
+        $this->repository->draw($pumpId, $ml);
         $this->repository->log($pumpId, $kind, $ml, $seconds, true, sprintf('%s : %s ml en %s s', $pump['name'], self::ml($ml), self::ml($seconds)), $scheduleId);
 
         return $seconds;
@@ -80,6 +81,9 @@ class Dosing
             throw new DosingException(sprintf('Durée de 1 à %d secondes.', $max));
         }
         $this->locked(fn() => $this->timed->run($pump['relay'], $seconds));
+        if ($pump['flow_ml_s']) {
+            $this->repository->draw($pumpId, $seconds * $pump['flow_ml_s']); // tiré du bidon (estimé avec le débit connu)
+        }
         $this->repository->log($pumpId, $kind, 0, $seconds, true, sprintf('%s : %s pendant %s s', $pump['name'], $kind, self::ml($seconds)));
     }
 

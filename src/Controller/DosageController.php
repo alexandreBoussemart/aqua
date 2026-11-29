@@ -29,10 +29,11 @@ final class DosageController extends AbstractController
     }
 
     #[Route('', name: 'dosage', methods: ['GET'])]
-    public function index(Request $request, StatusRepository $status, StateRepository $states, BallingAdvisor $advisor, #[Autowire('%kernel.project_dir%')] string $projectDir): Response
+    public function index(Request $request, StatusRepository $status, StateRepository $states, BallingAdvisor $advisor, \App\Service\Reserves $reserves, #[Autowire('%kernel.project_dir%')] string $projectDir): Response
     {
         $relays = json_decode((string)file_get_contents($projectDir . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR)['relays'];
         $pumps = [];
+        $bottles = $reserves->bottles(new \DateTimeImmutable());
         foreach ($this->repository->pumps() as $id => $pump) {
             $schedules = $this->repository->schedules($id);
             $relay = $relays[$pump['relay']];
@@ -44,6 +45,7 @@ final class DosageController extends AbstractController
                 'relay_n' => $relay['n'],
                 'bcm' => $relay['pin'],
                 'pin' => GpioWiring::physicalPin($relay['pin']),
+                'bottle' => $bottles[$id],
             ];
         }
 
@@ -60,6 +62,7 @@ final class DosageController extends AbstractController
                 'start' => BallingAdvisor::START_ML_PER_100L, 'doses' => BallingAdvisor::DOSES_PER_DAY, 'offset' => BallingAdvisor::OFFSET_MINUTES, 'mg_min' => BallingAdvisor::MG_MIN],
             'days' => [1 => 'L', 2 => 'M', 3 => 'M', 4 => 'J', 5 => 'V', 6 => 'S', 7 => 'D'],
             'day_names' => [1 => 'lundi', 2 => 'mardi', 3 => 'mercredi', 4 => 'jeudi', 5 => 'vendredi', 6 => 'samedi', 7 => 'dimanche'],
+            'bottle_limits' => ['low_days' => \App\Service\Reserves::BOTTLE_LOW_DAYS, 'low_percent' => \App\Service\Reserves::LOW_PERCENT],
             'calib' => ['pump' => $request->query->getInt('pompe'), 'seconds' => $request->query->get('duree')],
             'limits' => ['dose' => Dosing::MAX_DOSE_ML, 'run' => Dosing::MAX_RUN_SECONDS, 'test' => Dosing::MAX_TEST_SECONDS, 'check' => Dosing::CHECK_ML, 'catch_up' => Dosing::CATCH_UP_MINUTES],
         ]);
@@ -125,6 +128,32 @@ final class DosageController extends AbstractController
         $this->repository->replaceSchedules($id, $schedules);
         $perDay = array_sum(array_map(fn(array $s) => $s['enabled'] ? $s['ml'] : 0, $schedules));
         $this->notify(sprintf('%s : %d créneau(x) enregistré(s), jusqu\'à %s ml par jour.', $name, count($schedules), Dosing::ml($perDay)));
+
+        return $this->redirectToRoute('dosage', ['_fragment' => 'dosage-programmation']);
+    }
+
+    /** Bidon de la pompe : rempli (reste = capacité saisie) ou suivi arrêté. */
+    #[Route('/{id}/bidon', name: 'dosage_bottle', requirements: ['id' => '[1-3]'], methods: ['POST'])]
+    public function bottle(int $id, Request $request): Response
+    {
+        $pump = $this->repository->find($id);
+        if ($pump === null) {
+            throw $this->createNotFoundException();
+        }
+        if ($request->request->get('action') === 'stop') {
+            $this->repository->untrack($id);
+            $this->notify(sprintf('%s : suivi du bidon arrêté.', $pump['name']));
+
+            return $this->redirectToRoute('dosage', ['_fragment' => 'dosage-programmation']);
+        }
+        $container = trim((string)$request->request->get('container'));
+        if (!preg_match('/^\d+$/', $container) || (int)$container < 100 || (int)$container > 50000) {
+            $this->addFlash('error', sprintf('Capacité du bidon : nombre entier de 100 à 50 000 ml (« %s »).', $container));
+
+            return $this->redirectToRoute('dosage', ['_fragment' => 'dosage-programmation']);
+        }
+        $this->repository->fill($id, (int)$container);
+        $this->notify(sprintf('%s : bidon rempli (%s ml).', $pump['name'], number_format((int)$container, 0, ',', ' ')));
 
         return $this->redirectToRoute('dosage', ['_fragment' => 'dosage-programmation']);
     }

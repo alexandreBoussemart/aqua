@@ -69,7 +69,8 @@ final class PushNotifierTest extends TestCase
     public function testDefaultsSendEverythingFromInfo(): void
     {
         $this->db->executeStatement('DELETE FROM core_config_push');
-        $this->db->executeStatement("INSERT INTO core_config_push (id, enabled, topic) VALUES (1, 1, 'aqua-secret')");
+        // heures calmes coupées : sinon le test échoue entre 22 h et 8 h (priorité abaissée)
+        $this->db->executeStatement("INSERT INTO core_config_push (id, enabled, topic, quiet_enabled) VALUES (1, 1, 'aqua-secret', 0)");
         self::assertSame('info', $this->config->settings()['min_level'], 'seuil par défaut : info');
         self::assertTrue($this->notifier()->notify('rapport', 'Rapport de 8 h', 'Tout est OK'));
         self::assertSame(3, $this->sent[0]['payload']['priority'], 'rapport de 8 h : info par défaut');

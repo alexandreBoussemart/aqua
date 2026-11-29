@@ -16,6 +16,7 @@ final class FiltreRouleauCommandTest extends CronTestCase
         parent::setUp();
         $this->enable('filtre_rouleau');
         $this->db->insert('core_config_value', ['name' => 'temps_moteur_filtre_rouleau', 'value' => '5', 'type' => 'numeric', 'groupe' => 6, 'label' => 'durée']);
+        $this->db->insert('core_config_value', ['name' => 'delai_niveau_filtre_rouleau', 'value' => '0', 'type' => 'numeric', 'groupe' => 6, 'label' => 'délai']);
         $this->command = new F($this->tools, $this->sensors, $this->roller(function (float $s) {
             $this->slept[] = $s;
             self::assertTrue($this->gpio->relays[F::MOTOR], 'moteur en marche pendant l\'avance');
@@ -46,6 +47,35 @@ final class FiltreRouleauCommandTest extends CronTestCase
     private function ago(int $seconds): void
     {
         $this->db->executeStatement("UPDATE core_config_state SET created_at = ? WHERE path = 'filtre_rouleau'", [date('Y-m-d H:i:s', time() - $seconds)]);
+    }
+
+    public function testAdvanceOnlyAfterLevelHighForTheConfiguredDelay(): void
+    {
+        $this->db->executeStatement("UPDATE core_config_value SET value = '20' WHERE name = 'delai_niveau_filtre_rouleau'");
+        $now = 1000;
+        $command = new F($this->tools, $this->sensors, $this->roller(fn() => null), $this->varDir . '/niveau-haut', function () use (&$now) {
+            return $now;
+        });
+        $this->high();
+        $command->tick();                       // niveau haut depuis 0 s
+        $now += 15;
+        $command->tick();                       // 15 s : pas encore
+        self::assertSame([], $this->gpio->commands);
+
+        $this->high(false);                     // vague retombée : le compteur repart
+        $now += 1;
+        $command->tick();
+        $this->high();
+        $now += 1;
+        $command->tick();
+        $now += 19;
+        $command->tick();                       // 19 s depuis la remontée : pas encore
+        self::assertSame([], $this->gpio->commands);
+
+        $now += 1;                              // 20 s continues : avance, même si le cron a été relancé entre-temps
+        (new F($this->tools, $this->sensors, $this->roller(fn() => null), $this->varDir . '/niveau-haut', fn() => $now))->tick();
+        self::assertSame('state_3', $this->state('filtre_rouleau')['value']);
+        self::assertContains('moteur_filtre_rouleau:on', $this->gpio->commands);
     }
 
     public function testNormalLevelDoesNothing(): void

@@ -13,7 +13,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * Filtre à rouleau : quand le niveau d'eau monte (papier encrassé), le moteur 12 V fait avancer le papier pendant
+ * Filtre à rouleau : quand le niveau d'eau monte (papier encrassé) et reste haut sans interruption pendant
+ * « delai_niveau_filtre_rouleau » secondes (20 par défaut : pas d'avance sur une vague ; début du niveau haut gardé dans
+ * var/state/filtre-niveau-haut, d'un lancement du cron à l'autre), le moteur 12 V fait avancer le papier pendant
  * « temps_moteur_filtre_rouleau » secondes. On laisse ensuite le niveau redescendre (SETTLE_SECONDS) avant de relire.
  * Après MAX_ADVANCES avances sans retour au niveau normal : erreur (rouleau vide ou bloqué), plus d'avance jusqu'au
  * retour du niveau normal. Le moteur a un watchdog de 3 s côté service GPIO (commande « on » renouvelée pendant l'avance).
@@ -29,9 +31,21 @@ final class FiltreRouleauCommand extends Command
     /** avance n (1 à MAX_ADVANCES) => état */
     private const ADVANCE_STATES = [1 => 'state_3', 2 => 'state_4', 3 => 'state_5'];
 
-    public function __construct(private readonly CronTools $t, private readonly LevelSensors $sensors, private readonly FilterRoller $roller)
-    {
+    /** @var \Closure(): int */
+    private \Closure $clock;
+    /** début du niveau haut (timestamp) quand aucun fichier n'est configuré (tests) */
+    private ?int $highSince = null;
+
+    public function __construct(
+        private readonly CronTools $t,
+        private readonly LevelSensors $sensors,
+        private readonly FilterRoller $roller,
+        #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%kernel.project_dir%/var/state/filtre-niveau-haut')]
+        private readonly string $highSinceFile = '',
+        ?\Closure $clock = null,
+    ) {
         parent::__construct();
+        $this->clock = $clock ?? time(...);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -65,12 +79,23 @@ final class FiltreRouleauCommand extends Command
         $this->t->activity->touch(E::CONTROLE_FILTRE_ROULEAU);
         $values = $this->sensors->readStable(Levels::FILTRE_ROULEAU_INPUTS, 1.0);
         if ($values === null) {
-            return; // niveau en mouvement
+            $this->setHighSince(null); // niveau en mouvement : pas un niveau haut continu
+
+            return;
         }
         if (!Levels::filtreRouleauHigh($values)) {
+            $this->setHighSince(null);
             $this->t->states->set(E::FILTRE_ROULEAU, 'state_2', false, 'Filtre à rouleau - niveau normal');
 
             return;
+        }
+        $now = ($this->clock)();
+        $since = $this->getHighSince();
+        if ($since === null) {
+            $this->setHighSince($since = $now);
+        }
+        if ($now - $since < $this->roller->delay()) {
+            return; // niveau haut depuis moins que le délai : on attend qu'il se confirme
         }
 
         $state = $this->t->states->find(E::FILTRE_ROULEAU);
@@ -87,6 +112,9 @@ final class FiltreRouleauCommand extends Command
             return;
         }
 
+        if ($this->roller->calibrating()) {
+            return; // calibrage Start / Stop en cours depuis la page : le moteur tourne déjà
+        }
         $seconds = $this->roller->advance();
         $this->t->states->set(E::FILTRE_ROULEAU, self::ADVANCE_STATES[$done + 1], false, sprintf(
             'Filtre à rouleau - avance du papier %d/%d (%d s)',
@@ -94,5 +122,33 @@ final class FiltreRouleauCommand extends Command
             self::MAX_ADVANCES,
             $seconds
         ));
+    }
+
+    private function getHighSince(): ?int
+    {
+        if ($this->highSinceFile === '') {
+            return $this->highSince;
+        }
+        $value = is_file($this->highSinceFile) ? trim((string)@file_get_contents($this->highSinceFile)) : '';
+
+        return ctype_digit($value) ? (int)$value : null;
+    }
+
+    private function setHighSince(?int $timestamp): void
+    {
+        if ($this->highSinceFile === '') {
+            $this->highSince = $timestamp;
+
+            return;
+        }
+        if ($timestamp === null) {
+            @unlink($this->highSinceFile);
+
+            return;
+        }
+        if (!is_dir(dirname($this->highSinceFile))) {
+            @mkdir(dirname($this->highSinceFile), 0775, true);
+        }
+        file_put_contents($this->highSinceFile, (string)$timestamp);
     }
 }

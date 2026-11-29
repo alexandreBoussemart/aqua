@@ -205,13 +205,6 @@ final class BallingAdvisor
     /** ml programmés par jour en moyenne (créneaux actifs, jours de la semaine cochés). */
     public function programmedPerDay(int $pumpId): float
     {
-        $total = 0.0;
-        foreach ($this->dosing->schedules($pumpId) as $s) {
-            if ($s['enabled']) {
-                $total += $s['ml'] * strlen($s['days']) / 7;
-            }
-        }
-
-        return round($total, 1);
+        return $this->dosing->programmedPerDay($pumpId);
     }
 }

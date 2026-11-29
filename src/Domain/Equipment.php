@@ -15,6 +15,9 @@ final class Equipment
     public const FILTRE_ROULEAU = 'filtre_rouleau';
     public const FUITE = 'fuite';
     public const DISQUE = 'disque';
+    public const BIDONS = 'bidons';
+    public const ROULEAU = 'rouleau';
+    public const SANTE_PI = 'sante_pi';
     public const DOSAGE = 'dosage';
     public const NOURRISSAGE = 'nourrissage';
     public const TEMPERATURE = 'temperature';

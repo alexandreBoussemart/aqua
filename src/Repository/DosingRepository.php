@@ -6,7 +6,7 @@ use Doctrine\DBAL\Connection;
 
 /**
  * Pompes doseuses : tables dosing_pump (3 pompes, débit calibré), dosing_schedule (créneaux) et dosing_log (historique).
- * @phpstan-type Pump array{id: int, relay: string, name: string, enabled: bool, flow_ml_s: ?float, calibrated_at: ?string}
+ * @phpstan-type Pump array{id: int, relay: string, name: string, enabled: bool, flow_ml_s: ?float, calibrated_at: ?string, container_ml: int, remaining_ml: ?float, filled_at: ?string}
  * @phpstan-type Schedule array{id: int, pump_id: int, time: string, ml: float, days: string, enabled: bool}
  */
 class DosingRepository
@@ -45,6 +45,39 @@ class DosingRepository
     public function setFlow(int $id, float $flowMlPerSecond): void
     {
         $this->db->update('dosing_pump', ['flow_ml_s' => $flowMlPerSecond, 'calibrated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
+    }
+
+    /** Bidon rempli : reste = capacité (ml). */
+    public function fill(int $id, int $containerMl): void
+    {
+        $this->db->update('dosing_pump', ['container_ml' => $containerMl, 'remaining_ml' => $containerMl, 'filled_at' => date('Y-m-d H:i:s')], ['id' => $id]);
+    }
+
+    /** Suivi du bidon arrêté (reste inconnu). */
+    public function untrack(int $id): void
+    {
+        $this->db->update('dosing_pump', ['remaining_ml' => null, 'filled_at' => null], ['id' => $id]);
+    }
+
+    /** ml tirés du bidon (dose, amorçage, calibrage, vérification) : déduits du reste s'il est suivi. */
+    public function draw(int $id, float $ml): void
+    {
+        if ($ml > 0) {
+            $this->db->executeStatement('UPDATE `dosing_pump` SET `remaining_ml` = `remaining_ml` - ? WHERE `id` = ? AND `remaining_ml` IS NOT NULL', [round($ml, 1), $id]);
+        }
+    }
+
+    /** ml programmés par jour en moyenne (créneaux actifs, jours de la semaine cochés). */
+    public function programmedPerDay(int $pumpId): float
+    {
+        $total = 0.0;
+        foreach ($this->schedules($pumpId) as $s) {
+            if ($s['enabled']) {
+                $total += $s['ml'] * strlen($s['days']) / 7;
+            }
+        }
+
+        return round($total, 1);
     }
 
     /** @return list<Schedule> créneaux, par pompe puis par heure */
@@ -183,6 +216,9 @@ class DosingRepository
             'enabled' => (bool)$row['enabled'],
             'flow_ml_s' => $row['flow_ml_s'] === null ? null : (float)$row['flow_ml_s'],
             'calibrated_at' => $row['calibrated_at'] === null ? null : (string)$row['calibrated_at'],
+            'container_ml' => (int)($row['container_ml'] ?? 5000),
+            'remaining_ml' => isset($row['remaining_ml']) ? (float)$row['remaining_ml'] : null,
+            'filled_at' => isset($row['filled_at']) ? (string)$row['filled_at'] : null,
         ];
     }
 }

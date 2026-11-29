@@ -9,7 +9,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 ## Fonctionnalités
 
 ### Accueil (tableau de bord)
-- **To Do list** : tâches signalées par les capteurs (cuve d'eau osmosée vide, fuite, filtre à rouleau bloqué, carte SD presque pleine) et entretiens en retard (analyses, changement d'eau, nettoyages).
+- **To Do list** : tâches signalées par les capteurs (cuve d'eau osmosée vide, fuite, filtre à rouleau bloqué, bidon Balling ou rouleau de papier bientôt vide, alimentation trop faible ou surchauffe du Pi, carte SD presque pleine) et entretiens en retard (analyses, changement d'eau, nettoyages).
 - **Actions rapides** : interrupteur « Activer l'osmolateur » et boutons de pause minutée, chacun avec sa croix ✕ pour reprendre tout de suite.
   - **Pause écumeur**, **Pause osmolateur**, **Pause brassage**, **Pause pompe de remontée** : seules les pompes qui tournaient sont coupées, et seules elles sont rallumées à la fin.
   - **Changement d'eau** : met les quatre en pause d'un coup.
@@ -48,8 +48,10 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - Cibles : Ca 400-450 (idéal 420), **KH 8-10 (cible 9)**, Mg 1150-1400.
 
 ### Filtre à rouleau
-- Le flotteur déclenche l'avance du papier (durée réglable, 5 s par défaut). Après 3 avances sans retour au niveau normal : erreur (rouleau vide ou bloqué).
+- Le flotteur déclenche l'avance du papier quand le niveau reste haut **20 s d'affilée** (réglable, pas d'avance sur une vague), durée d'avance réglable (5 s par défaut). Après 3 avances sans retour au niveau normal : erreur (rouleau vide ou bloqué).
 - Bouton « Avancer maintenant », réglages, schéma de branchement, historique.
+- **Rouleau de papier** : longueur du rouleau (28 m par défaut) et longueur d'une avance (cm), bouton « Rouleau neuf posé » ; chaque seconde de moteur est comptée. Jauge des mètres restants, jours restants d'après les 7 derniers jours, alerte quand il reste 3 jours ou 10 %.
+- **Calibrer une avance** : Start fait tourner le moteur, Stop l'arrête (60 s max.), on saisit le papier sorti en cm ⇒ vitesse du papier, longueur d'une avance calculée.
 - **Modèle 3D** interactif du filtre.
 
 ### Pompes doseuses (3 moteurs 12 V, couleurs des produits Balling Zoanthus)
@@ -61,6 +63,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
   - **Ajustement** : d'après les deux dernières analyses de Ca et de KH et les doses versées, l'onglet calcule la consommation et les ml/jour à programmer. Hausse plafonnée à 20 mg/l de Ca et 0,5 °dKH par jour. Balling 3 au même volume que le Balling 1.
   - **Magnésium** : suivi de la dernière analyse.
   - Le bouton « Répartir » prépare **4 doses par jour**, décalées de **30 min** entre les solutions.
+- **Niveau des bidons** (sur chaque pompe) : capacité + bouton « Bidon rempli » ; chaque dose (et amorçage, calibrage, vérification) est déduite. Jauge, jours restants d'après le volume programmé, alerte quand il reste 5 jours ou 10 %.
 - **Câblage** et **historique** (volumes versés par jour, dernières opérations).
 - Sécurités : une pompe à la fois, 100 ml et 600 s max. par dose, créneau manqué rattrapé dans les 5 min seulement, watchdog de 3 s.
 
@@ -69,7 +72,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - **Mode nourrissage** : à chaque repas, les pompes de brassage qui tournent sont coupées, puis **15 s d'attente pour que l'eau se calme** avant de distribuer (0 à 60 s réglables). Elles repartent seules au bout de 3 min (réglable). L'écumeur n'est pas coupé.
 
 ### Système (sous-onglets)
-- **Monitoring** : température du Pi, espace disque, dernière activité des crons.
+- **Monitoring** : **santé du Pi** (alimentation : sous-tension en ce moment ou depuis le démarrage ; température du CPU et bridage), température du Pi, espace disque, dernière activité des crons.
 - **Log** : journal, mails envoyés, changements d'eau (tableaux triables et filtrables).
 - **Test relais**, **Capteurs** (contact lu en direct, état, sens réglable de chaque capteur), **Liste crons** (expression modifiable, activation, dernière exécution, bouton Run).
 
@@ -88,6 +91,8 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - **Suivi de l'évaporation** : durée de chaque remplissage de l'osmolateur. Alerte chaque matin si l'appoint de la veille est anormal (plus du double de l'habitude : fuite ? ; nul : osmolateur bloqué ?).
 - **Redémarrage** du Pi (coupure de courant) ou du service GPIO : alerte, et les pauses en cours sont réappliquées.
 - **Espace disque** : alerte à partir de 85 % de la carte SD.
+- **Santé du Pi** (toutes les 5 min) : alerte en cas de sous-tension (alimentation trop faible, cause de plantages et de cartes SD abîmées) ou de surchauffe (bridage, CPU à 80 °C).
+- **Réserves** (chaque heure) : alerte quand un bidon des pompes doseuses ou le rouleau du filtre est bientôt vide.
 - **Purge** chaque nuit (températures et journaux de plus de 30 jours) ; **sauvegarde** de la base chaque nuit, envoyée par mail (30 jours conservés).
 - **Mails** : alertes, relances, rappel de 19 h, rapport de 8 h, anti-spam (plus de 10 mails en 2 min ⇒ envoi coupé).
 
