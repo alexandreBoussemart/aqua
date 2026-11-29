@@ -82,7 +82,9 @@ services:
     restart: unless-stopped
     stop_grace_period: 5s
     healthcheck:
-      test: ["CMD", "python3", "-c", "import sys; sys.path.insert(0, 'scripts'); import gpio_service; sys.exit(0 if gpio_service.self_ping(7070) else 1)"]
+      # simple ping TCP, sans importer le service : importer RPi.GPIO (lgpio) en root laisserait dans /tmp un tube
+      # .lgd-nfy* appartenant à root, et le service (www-data) ne pourrait plus redémarrer
+      test: ["CMD", "python3", "-c", "import json, socket, sys; c = socket.create_connection(('127.0.0.1', 7070), 5); c.sendall(b'{\"op\": \"ping\"}\\n'); sys.exit(0 if json.loads(c.makefile('rb').readline()).get('ok') is True else 1)"]
       interval: 30s
       timeout: 10s
       retries: 3
