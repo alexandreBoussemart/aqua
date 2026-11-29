@@ -74,7 +74,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - **Test relais**, **Capteurs** (contact lu en direct, état, sens réglable de chaque capteur), **Liste crons** (expression modifiable, activation, dernière exécution, bouton Run).
 
 ### Câblage et schéma
-- **Câblage** : GPIO (connecteur du Pi), prises (3 rallonges), circuit 12 V, modules relais, capteurs (contact sec et 1-Wire), connecteur des futures sondes pH / ORP / salinité.
+- **Câblage** : GPIO (connecteur du Pi), prises (3 rallonges), circuit 12 V, modules relais, capteurs (contact sec, détecteur de fuite 12 V à sortie relais avec ses 5 fils, 1-Wire), connecteur des futures sondes pH / ORP / salinité.
 - **Schéma de branchement** général.
 
 ### Automatismes et sécurités
