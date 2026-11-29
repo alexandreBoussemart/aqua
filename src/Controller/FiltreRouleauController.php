@@ -57,6 +57,7 @@ final class FiltreRouleauController extends AbstractController
             'motor_on' => $motorOn,
             'enabled' => $status->isEnabled(E::FILTRE_ROULEAU),
             'duration' => $roller->duration(),
+            'duration_txt' => FilterRoller::seconds($roller->duration()),
             'delay' => $roller->delay(),
             'delay_bounds' => array_slice(ConfigRepository::BOUNDS[FilterRoller::DELAY], 0, 2),
             'bounds' => [$min, $max],
@@ -89,9 +90,9 @@ final class FiltreRouleauController extends AbstractController
     public function save(Request $request, ConfigRepository $config, StatusRepository $status, SensorConfigRepository $sensorConfig, LogRepository $logs): Response
     {
         [$min, $max] = ConfigRepository::BOUNDS[FilterRoller::DURATION];
-        $duration = trim((string)$request->request->get('duree'));
-        if (!preg_match('/^\d+$/', $duration) || (int)$duration < $min || (int)$duration > $max) {
-            $this->addFlash('error', sprintf("Durée d'avance : nombre entier de %d à %d secondes (« %s »).", $min, $max, $duration));
+        $duration = str_replace(',', '.', trim((string)$request->request->get('duree')));
+        if (!preg_match('/^\d+(\.\d)?$/', $duration) || (float)$duration < $min || (float)$duration > $max) {
+            $this->addFlash('error', sprintf("Durée d'avance : de %d à %d secondes, au dixième (« %s »).", $min, $max, $duration));
 
             return $this->redirectToRoute('filtre_rouleau');
         }
@@ -166,7 +167,7 @@ final class FiltreRouleauController extends AbstractController
 
     /** Calibrage : papier mesuré (cm) pour la durée de marche ⇒ vitesse (cm/s). */
     #[Route('/calibrage', name: 'filtre_rouleau_calibrate', methods: ['POST'])]
-    public function calibrate(Request $request, \App\Repository\FilterRollRepository $roll, FilterRoller $roller, LogRepository $logs): Response
+    public function calibrate(Request $request, \App\Repository\FilterRollRepository $roll, ConfigRepository $config, LogRepository $logs): Response
     {
         $seconds = (float)str_replace(',', '.', (string)$request->request->get('seconds'));
         $cm = (float)str_replace(',', '.', (string)$request->request->get('cm'));
@@ -175,10 +176,13 @@ final class FiltreRouleauController extends AbstractController
 
             return $this->redirectToRoute('filtre_rouleau');
         }
+        // la marche chronométrée devient la durée d'avance : une avance = le papier mesuré
+        $seconds = round($seconds, 1);
         $speed = $cm / $seconds;
         $roll->setSpeed($speed);
-        $message = sprintf('Filtre à rouleau : calibré à %s cm/s (%s cm en %s s), une avance de %d s = %s cm.',
-            self::num($speed, 2), self::num($cm), self::num($seconds), $roller->duration(), self::num($speed * $roller->duration()));
+        $config->set(FilterRoller::DURATION, (string)$seconds);
+        $message = sprintf("Filtre à rouleau : calibré, durée d'avance réglée à %s s = %s cm de papier (%s cm/s).",
+            FilterRoller::seconds($seconds), self::num($cm), self::num($speed, 2));
         $logs->log($message);
         $this->addFlash('success', $message);
 
@@ -194,7 +198,7 @@ final class FiltreRouleauController extends AbstractController
     public function advance(FilterRoller $roller): Response
     {
         try {
-            $this->addFlash('success', sprintf('Papier avancé (%d s).', $roller->advanceManually()));
+            $this->addFlash('success', sprintf('Papier avancé (%s s).', FilterRoller::seconds($roller->advanceManually())));
         } catch (GpioException $e) {
             $this->addFlash('error', 'Avance impossible : ' . $e->getMessage());
         }

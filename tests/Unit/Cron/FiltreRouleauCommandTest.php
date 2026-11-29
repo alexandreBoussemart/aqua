@@ -109,6 +109,17 @@ final class FiltreRouleauCommandTest extends CronTestCase
         self::assertEqualsWithDelta(5.0, array_sum($this->slept), 0.01, 'hors bornes : valeur par défaut');
     }
 
+    public function testDurationAcceptsTenthsOfSecond(): void
+    {
+        $this->db->executeStatement("UPDATE core_config_value SET value = '4.2' WHERE name = 'temps_moteur_filtre_rouleau'");
+        $this->high();
+        $this->command->tick();
+        self::assertEqualsWithDelta(4.2, array_sum($this->slept), 0.01, 'durée issue du calibrage');
+        self::assertStringContainsString('(4,2 s)', (string)$this->state('filtre_rouleau')['message']);
+        $this->db->executeStatement("UPDATE core_config_value SET value = '4,2' WHERE name = 'temps_moteur_filtre_rouleau'");
+        self::assertSame(4.2, $this->tools->config->getBoundedFloat('temps_moteur_filtre_rouleau'), 'virgule acceptée');
+    }
+
     public function testWaitsForLevelToSettleBeforeNextAdvance(): void
     {
         $this->high();

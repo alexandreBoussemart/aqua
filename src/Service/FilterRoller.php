@@ -45,10 +45,16 @@ class FilterRoller
         return $this->config->getBounded(self::DELAY);
     }
 
-    /** Durée d'une avance (secondes, bornée : ConfigRepository::BOUNDS). */
-    public function duration(): int
+    /** Durée d'une avance (secondes au dixième, bornée : ConfigRepository::BOUNDS ; réglée par le calibrage). */
+    public function duration(): float
     {
-        return $this->config->getBounded(self::DURATION);
+        return $this->config->getBoundedFloat(self::DURATION);
+    }
+
+    /** « 4,2 » / « 5 » */
+    public static function seconds(float $seconds): string
+    {
+        return rtrim(rtrim(number_format($seconds, 1, ',', ''), '0'), ',');
     }
 
     /**
@@ -56,7 +62,7 @@ class FilterRoller
      * moteur coupé quoi qu'il arrive.
      * @throws \App\Gpio\GpioException
      */
-    public function advance(?int $seconds = null): int
+    public function advance(?float $seconds = null): float
     {
         $seconds ??= $this->duration();
         $this->timed->run(self::MOTOR, $seconds);
@@ -66,10 +72,10 @@ class FilterRoller
     }
 
     /** Avance demandée depuis la page (journalisée). */
-    public function advanceManually(): int
+    public function advanceManually(): float
     {
         $seconds = $this->advance();
-        $this->logs->log(sprintf('%s manuelle du papier (%d s)', self::LOG_PREFIX, $seconds));
+        $this->logs->log(sprintf('%s manuelle du papier (%s s)', self::LOG_PREFIX, self::seconds($seconds)));
 
         return $seconds;
     }

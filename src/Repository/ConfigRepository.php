@@ -52,6 +52,18 @@ final class ConfigRepository
         return (int)$value;
     }
 
+    /** Valeur décimale bornée (ConfigRepository::BOUNDS), au dixième : défaut si absente ou hors bornes. */
+    public function getBoundedFloat(string $name): float
+    {
+        [$min, $max, $default] = self::BOUNDS[$name];
+        $value = str_replace(',', '.', (string)$this->getRaw($name));
+        if (!is_numeric($value) || (float)$value < $min || (float)$value > $max) {
+            return (float)$default;
+        }
+
+        return round((float)$value, 1);
+    }
+
     public function set(string $name, string $value): void
     {
         $this->db->executeStatement('UPDATE `core_config_value` SET `value` = ? WHERE `name` = ?', [$value, $name]);

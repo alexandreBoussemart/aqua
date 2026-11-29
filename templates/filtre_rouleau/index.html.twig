@@ -47,7 +47,7 @@
                         <dt>Moteur</dt>
                         <dd>{{ motor_on is null ? 'Inconnu' : (motor_on ? 'En marche' : 'À l\'arrêt') }}</dd>
                         <dt>Avance automatique</dt>
-                        <dd>{{ enabled ? 'Activée' : 'Désactivée' }} · {{ duration }} s par avance · après {{ delay }} s de niveau haut</dd>
+                        <dd>{{ enabled ? 'Activée' : 'Désactivée' }} · {{ duration_txt }} s par avance · après {{ delay }} s de niveau haut</dd>
                         <dt>Avances</dt>
                         <dd><strong>{{ count_day }}</strong> sur 24 h · <strong>{{ count_week }}</strong> sur 7 jours</dd>
                         <dt>Dernière avance</dt>
@@ -81,7 +81,7 @@
                             <button type="submit" name="action" value="change" class="btn btn-default reserve-new" onclick="return confirm('Rouleau de papier neuf posé ? Le compteur repart de 0.')"><i class="fa fa-refresh"></i> Rouleau neuf posé</button>
                         </form>
                         <div class="roll-calib" data-url="{{ path('filtre_rouleau_calib_step', {step: 'start'}) }}" data-max="{{ calib_max }}">
-                            <p><strong><i class="fa fa-crosshairs"></i> Calibrer une avance</strong> : marque le papier à la sortie, <em>Start</em> fait tourner le moteur, <em>Stop</em> l'arrête ({{ calib_max|number_format(0) }} s max.), puis mesure le papier sorti.</p>
+                            <p><strong><i class="fa fa-crosshairs"></i> Calibrer une avance</strong> : marque le papier à la sortie, <em>Start</em> fait tourner le moteur, <em>Stop</em> l'arrête ({{ calib_max|number_format(0) }} s max.), puis mesure le papier sorti : la durée de marche devient la <strong>durée d'avance</strong>.</p>
                             <div class="roll-calib-run">
                                 <button type="button" class="btn btn-default roll-calib-start"><i class="fa fa-play"></i> Start</button>
                                 <button type="button" class="btn btn-danger roll-calib-stop" hidden><i class="fa fa-stop"></i> Stop</button>
@@ -98,8 +98,8 @@
                     </div>
                     <form method="post" action="{{ path('filtre_rouleau_advance') }}">
                         {{ include('_partials/csrf.html.twig') }}
-                        <button type="submit" class="btn btn-success btn-block" onclick="return confirm('Faire avancer le papier pendant {{ duration }} s ?')">
-                            <i class="fa fa-forward"></i> Avancer le papier maintenant ({{ duration }} s)
+                        <button type="submit" class="btn btn-success btn-block" onclick="return confirm('Faire avancer le papier pendant {{ duration_txt }} s ?')">
+                            <i class="fa fa-forward"></i> Avancer le papier maintenant ({{ duration_txt }} s)
                         </button>
                     </form>
                 </div>
@@ -123,7 +123,7 @@
                         <div class="form-group">
                             <label class="control-label col-md-6 col-sm-6 col-xs-6" for="roller-duree">Durée d'avance (secondes)</label>
                             <div class="col-md-6 col-sm-6 col-xs-6">
-                                <input id="roller-duree" name="duree" class="form-control" type="number" required min="{{ bounds[0] }}" max="{{ bounds[1] }}" step="1" inputmode="numeric" value="{{ duration }}">
+                                <input id="roller-duree" name="duree" class="form-control" type="number" required min="{{ bounds[0] }}" max="{{ bounds[1] }}" step="0.1" inputmode="decimal" value="{{ duration }}">
                             </div>
                         </div>
                         <div class="form-group">
@@ -158,7 +158,7 @@
                     <ol class="roller-steps">
                         <li><strong>Le papier s'encrasse</strong> : l'eau passe moins bien et son niveau monte dans le filtre jusqu'au flotteur.</li>
                         <li><strong>Confirmation</strong> : le niveau doit rester haut <strong>{{ delay }} s</strong> sans interruption (une vague ou un remous ne déclenche rien).</li>
-                        <li><strong>Avance</strong> : le moteur tourne <strong>{{ duration }} s</strong> et déroule du papier propre (lecture du flotteur toutes les 5 s).</li>
+                        <li><strong>Avance</strong> : le moteur tourne <strong>{{ duration_txt }} s</strong> et déroule du papier propre (lecture du flotteur toutes les 5 s).</li>
                         <li><strong>Attente</strong> : {{ settle_seconds }} s pour laisser le niveau redescendre avant de relire le flotteur.</li>
                         <li><strong>Sécurité</strong> : après {{ max_advances }} avances sans retour au niveau normal, le filtre passe en <strong>erreur</strong>
                             (rouleau vide ou bloqué) : alerte mail et iPhone, tâche dans la To Do list, et plus d'avance jusqu'au retour du niveau normal.</li>

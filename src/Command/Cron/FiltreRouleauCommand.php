@@ -117,10 +117,10 @@ final class FiltreRouleauCommand extends Command
         }
         $seconds = $this->roller->advance();
         $this->t->states->set(E::FILTRE_ROULEAU, self::ADVANCE_STATES[$done + 1], false, sprintf(
-            'Filtre à rouleau - avance du papier %d/%d (%d s)',
+            'Filtre à rouleau - avance du papier %d/%d (%s s)',
             $done + 1,
             self::MAX_ADVANCES,
-            $seconds
+            FilterRoller::seconds($seconds)
         ));
     }
 
