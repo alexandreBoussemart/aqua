@@ -5,6 +5,11 @@ framework:
     mailer:
         enabled: false
     default_locale: fr
+    # derrière « tailscale serve » (HTTPS https://reef-pi.<tailnet>.ts.net sur le Pi) : les requêtes arrivent du proxy
+    # local via la passerelle Docker (172.16.0.0/12) avec X-Forwarded-Proto: https. Les clients du réseau local
+    # (192.168.x.x) ne sont pas des proxys de confiance : ils ne peuvent pas usurper ces en-têtes.
+    trusted_proxies: '127.0.0.1,::1,172.16.0.0/12'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto']
 
 when@test:
     framework:
