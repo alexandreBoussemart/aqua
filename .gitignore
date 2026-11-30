@@ -35,3 +35,8 @@ __pycache__/
 
 # modèle 3D source du filtre à rouleau (80 Mo) : version allégée dans public/build/models/
 /Assembly_all.stl
+
+# macOS
+.DS_Store
+# photos de référence (matériel)
+/img_1.png
