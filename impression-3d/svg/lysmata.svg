@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90" viewBox="0 0 160 90">
+<!-- crevette Lysmata debelius de l'appli (public/build/img/lysmata.svg) : queue, corps, rostre (pattes et antennes : decor.scad) -->
+<path d="M30 44 L8 30 Q14 46 8 62 Z"/>
+<path d="M28 44 C34 30 56 26 80 30 C100 32 118 32 130 38 C126 48 114 54 94 56 C70 60 44 58 28 44 Z"/>
+<path d="M126 36 L140 32 L128 40 Z"/>
+</svg>

@@ -1,19 +1,47 @@
-# Boîtier des connecteurs (impression 3D)
+# Impression 3D : boîtiers et plaque de montage
 
-Boîtier du Pi côté aquarium : façade aux **15 connecteurs aviation GX-12** (nom au-dessus de chaque trou, nombre de
-broches en dessous), couvercle vissé gravé « Reef-pi / Alex » avec le poisson-clown de l'appli, support de la **carte d'extension GPIO en T** (nappe 40 fils venant du Pi),
-pattes de fixation sur une plaque (vis de 2 mm). Même liste et même brochage que la page **Câblage › Connecteurs**.
+Tout ce qu'il faut imprimer pour l'installation, sur un plateau de **180 × 180 mm** :
+
+- **Boîtier des connecteurs** : façade aux **15 connecteurs aviation GX-12** (nom au-dessus de chaque trou, nombre de
+  broches en dessous), couvercle vissé gravé « Reef-pi / Alex » avec le poisson-clown de l'appli, support de la **carte
+  d'extension GPIO en T** (nappe 40 fils venant du Pi). Même liste et même brochage que la page **Câblage › Connecteurs**.
+- **Boîtier du Raspberry Pi 4** (dans l'esprit des boîtiers Pi 4 de Thingiverse) : base + couvercle coupé au ras de la
+  carte, **ventilateur 30 mm** au-dessus du processeur, fente de la nappe GPIO, aérations.
+- **Plaque de montage** d'une seule pièce (178 × 178 mm) : boîtier des connecteurs, boîtier du Pi **debout** sur une
+  équerre, **convertisseur 12 V → 5 V 5 A** (Greluma) et **support du connecteur d'alimentation 12 V**.
 
 | Fichier | Pièce | Encombrement |
 |---|---|---|
-| `stl/boitier.stl` | corps (façade, côtés, arrière, fond, pattes) | 175 × 144 × 89,5 mm |
-| `stl/couvercle.stl` | couvercle gravé, avec rebord de centrage | 175 × 120 × 5 mm |
+| `stl/boitier.stl` | boîtier des connecteurs : corps (façade, côtés décorés, arrière, fond) | 175 × 121 × 89,5 mm |
+| `stl/couvercle.stl` | boîtier des connecteurs : couvercle gravé, avec rebord de centrage | 175 × 120 × 5 mm |
 | `stl/support_gpio.stl` | support de la carte en T, vissé dans le fond | 66 × 74 × 30 mm |
+| `stl/pi_base.stl` | boîtier du Pi : base (entretoises, accès microSD) | 99 × 78 × 8 mm |
+| `stl/pi_couvercle.stl` | boîtier du Pi : couvercle (ports, ventilateur, nappe) | 99 × 78 × 24 mm |
+| `stl/plaque.stl` | plaque (équerre du Pi et équerre du jack 12 V comprises) | 178 × 178 × 78 mm |
+| `stl/assemblage.stl` / `.3mf` | **ensemble monté** pour visualiser (pas à imprimer) ; le 3MF est en **noir et rouge** (une couleur par pièce : plaque, boîtiers et base du Pi en noir ; couvercles et support GPIO en rouge ; couleurs `noir` / `rouge` en tête de `plaque.scad`) | 178 × 178 × 95,5 mm |
 
-Tout tient sur un plateau de **180 × 180 mm**. Source paramétrable : `boitier-connecteurs.scad` (OpenSCAD ; formes du poisson dans `svg/`) ;
-après modification : `make impression-3d` (OpenSCAD dans Docker, rien à installer).
+Sources paramétrables (OpenSCAD) : `boitier-connecteurs.scad` (formes du poisson dans `svg/`), `boitier-pi.scad`,
+`plaque.scad` (reprend les cotes des deux boîtiers), `decor.scad` (décor récifal). Après modification : `make impression-3d` (OpenSCAD dans Docker,
+rien à installer). `piece = "tout"` dans chaque fichier : vue d'ensemble.
 
-## Carte GPIO
+## Décor récifal
+
+Les illustrations de l'appli (`public/build/img/`) décorent l'ensemble, comme sur le site :
+
+- **Flanc gauche** du boîtier des connecteurs : chirurgien bleu, chelmon, bulles, et en bas coraux (acropora, corail
+  cerveau, corail tubulaire, gorgone, anémone) et algues de `reef-bottom.svg` ;
+- **Flanc droit** : chirurgien jaune et poisson-clown, nageant vers la façade, autres coraux ;
+- **Dos de l'équerre du Pi** : crevette *Lysmata*, petit chirurgien bleu, poisson-clown, coraux, gravés autour des vis.
+
+Le décor est **gravé en creux sur 1 mm** (parois de 2,4 mm) ; les détails (œil, bandes du chelmon et du poisson-clown,
+motif du chirurgien bleu, sillons du corail cerveau, centre des bulles) restent en surface. Rien ne dépasse des faces
+verticales : impression **sans support**.
+
+Silhouettes des poissons : `svg/` (`<poisson>.svg` + `<poisson>-motif.svg`). Coraux, algues, pattes et antennes de la
+crevette sont tracés dans `decor.scad` d'après les SVG de l'appli. Profondeur : `decor_gravure` ; sans décor :
+`decor = false` (boîtier) et `decor_gravure = 0` (plaque).
+
+## Boîtier des connecteurs : carte GPIO
 
 Support prévu pour la carte en T « GPIO Extension Board » rouge (nappe 40 fils, connecteur en haut du T, broches mâles
 dessous) : **2 trous seulement, au bout du pied**. Le support a 2 entretoises vissées sous ces trous et 2 appuis sous
@@ -31,6 +59,38 @@ rebord de centrage de chaque côté). Cotes relevées sur photo avec règle (± 
 Le support est une pièce séparée (≈ 30 min d'impression) : en cas d'écart, seul lui est à réimprimer.
 Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprimante, ajuster de ± 0,2 mm.
 
+## Boîtier du Pi 4
+
+- Carte vissée sur 4 entretoises de 4 mm (4 vis M2 × 6) ; couvercle tenu par 4 vis M2 × 8 dans les oreilles.
+- Découpes : USB-C, 2 micro-HDMI, audio (bord long), 2 × USB et Ethernet (bord court), microSD dans la base.
+- **Ventilateur 30 × 30 × 10 mm, 5 V**, vissé sous le dessus (vis du ventilateur), au-dessus du processeur ; la
+  place laissée dessous accepte un petit dissipateur (≈ 10 mm). La nappe occupant tout le connecteur GPIO, le
+  ventilateur s'alimente sur la sortie 5 V du convertisseur (trou de passage du câble dans le couvercle).
+- Fente au-dessus du connecteur GPIO : la fiche de la nappe passe, le couvercle s'enlève nappe branchée.
+- Monté debout sur l'équerre de la plaque : 4 vis M2 × 8 à tête fraisée passées **par l'arrière de l'équerre**, vissées
+  dans le fond (avant-trous, plots sous la carte). Pour ouvrir le boîtier : dévisser ces 4 vis et le sortir.
+
+## Plaque de montage
+
+- Une seule pièce de 4 mm, 178 × 178 mm, **4 trous de fixation** aux coins (vis Ø 4 à tête fraisée ; les 2 de devant
+  sont sous le boîtier des connecteurs : visser la plaque d'abord).
+- Le boîtier des connecteurs n'a plus de pattes : 4 vis de 2 mm fraisées dans son fond, dans les avant-trous de la
+  plaque. Convertisseur : 2 avant-trous (trous de 4 mm de ses pattes : vis de 2 mm **avec rondelle**).
+- **Pi debout** derrière le boîtier des connecteurs, contre une équerre de 74 mm au bord arrière : couvercle et
+  ventilateur tournés vers le boîtier (21 mm d'air), connecteur GPIO en bas, **en face de la fente « NAPPE GPIO (Pi) »**
+  (nappe courte qui monte de la fente du couvercle à celle du boîtier) ; USB-C, HDMI et audio en haut ; USB / Ethernet
+  vers la gauche, au bord de la plaque ; microSD à droite. Les vis de l'équerre se posent par l'arrière : garder de
+  la place derrière la plaque (ou visser le Pi sur l'équerre avant de fixer la plaque).
+- À droite du Pi : convertisseur posé en long derrière le boîtier, sous les deux presse-étoupes, et équerre du jack
+  12 V au bord arrière.
+- **Support 12 V** : équerre au bord arrière pour une embase jack DC 5,5 × 2,1 (trou de 11 mm, type DC-022 ;
+  `jack_d = 8` pour le modèle DC-099). Une embase jack est limitée à environ 5 A : si la consommation 12 V totale
+  dépasse (pompes, moteurs, éclairage du refuge, convertisseur ≈ 2 A), prendre un connecteur plus costaud (GX-16,
+  bornier) et adapter `jack_d`.
+- Câblage : jack 12 V → entrée du convertisseur + presse-étoupe « ALIM 12 V » du boîtier des connecteurs ; sortie
+  5 V du convertisseur → USB-C du Pi (câble à queue de cochon), ventilateur, presse-étoupe « ALIM 5 V » (VCC des
+  modules relais). Bilan 5 V : Pi ≈ 3 A + 14 modules relais ≈ 1 A + ventilateur ≈ 0,1 A, dans les 5 A.
+
 ## Impression
 
 - PETG de préférence (meuble humide, chaleur des alimentations), sinon PLA ; 0,2 mm, 3 périmètres, 20 % de remplissage.
@@ -40,10 +100,12 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
   **changement de filament à 0,8 mm** (blanc puis orange) ⇒ poisson orange à bandes blanches, textes orange.
   Titre, nom et taille du poisson : section « Couvercle : gravure » du fichier.
 - **Support GPIO** : à plat, entretoises vers le haut.
+- **Base du Pi** : à plat. **Couvercle du Pi** : dessus sur le plateau (grille du ventilateur en première couche).
+- **Plaque** : à plat, équerres vers le haut (sans support ; trous de vis de l'équerre du Pi à l'horizontale).
 
-## Montage
+## Montage du boîtier des connecteurs
 
-1. Visser le boîtier sur sa plaque : 4 pattes, trous de 2,4 mm (vis de 2 mm).
+1. Visser le boîtier sur la plaque **avant les connecteurs** : 4 vis M2 × 6 à tête fraisée dans le fond.
 2. Monter les GX-12 (écrou par l'intérieur). Embases **femelles** pour les connecteurs sous tension, **mâles** pour les
    contacts secs (règle de détrompage de la page Câblage › Connecteurs) :
 
@@ -59,7 +121,17 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 4. Passer la nappe du Pi par la fente « NAPPE GPIO (Pi) », les alimentations 12 V et 5 V par deux presse-étoupes PG7.
 5. Couvercle : 4 vis M2 × 8 à tête fraisée.
 
-**Visserie** : 10 vis M2 autotaraudeuses (6 × 6 mm, 4 × 8 mm tête fraisée) + 4 vis de 2 mm pour la fixation du boîtier.
+**Visserie** (vis de 2 mm autotaraudeuses) :
+
+| Pièce | Vis |
+|---|---|
+| Boîtier des connecteurs : support GPIO + carte, couvercle, fond sur la plaque | 6 × M2 × 6, 4 × M2 × 8 tête fraisée, 4 × M2 × 6 tête fraisée |
+| Boîtier du Pi : carte, couvercle, fond sur l'équerre | 4 × M2 × 6, 4 × M2 × 8, 4 × M2 × 8 tête fraisée |
+| Convertisseur | 2 × M2 × 6 + 2 rondelles |
+| Plaque sur son support | 4 vis Ø 4 tête fraisée |
+
+À prévoir aussi : ventilateur 30 × 30 × 10 mm 5 V, embase jack DC 5,5 × 2,1 (11 mm), 2 presse-étoupes PG7, câble
+USB-C coudé à queue de cochon.
 
 La place libre de part et d'autre du support (≈ 50 × 90 mm de chaque côté, derrière les connecteurs) peut recevoir le bornier de masse, la
 résistance de 4,7 kΩ du bus 1-Wire ou des modules relais 12 V.
