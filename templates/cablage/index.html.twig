@@ -20,6 +20,9 @@
                 <li role="presentation">
                     <a href="#cablage-capteurs" aria-controls="cablage-capteurs" role="tab" data-toggle="tab"><i class="fa fa-sliders"></i> Câblage capteurs</a>
                 </li>
+                <li role="presentation">
+                    <a href="#cablage-connecteurs" aria-controls="cablage-connecteurs" role="tab" data-toggle="tab"><i class="fa fa-dot-circle-o"></i> Connecteurs</a>
+                </li>
             </ul>
         </div>
     </div>
@@ -39,6 +42,9 @@
         </div>
         <div role="tabpanel" class="tab-pane" id="cablage-capteurs">
             {{ include('cablage/_capteurs.html.twig') }}
+        </div>
+        <div role="tabpanel" class="tab-pane" id="cablage-connecteurs">
+            {{ include('cablage/_connecteurs.html.twig') }}
         </div>
     </div>
 {% endblock %}
