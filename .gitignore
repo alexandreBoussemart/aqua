@@ -39,4 +39,5 @@ __pycache__/
 # macOS
 .DS_Store
 # photos de référence (matériel)
+/img.png
 /img_1.png
