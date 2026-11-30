@@ -149,7 +149,7 @@ En local, le GPIO est simulé : un faux `RPi.GPIO` lit les entrées dans `docker
 | `make e2e` | test de bout en bout, puis suppression des données qu'il a créées |
 | `make e2e-ci` | test de bout en bout dans un environnement neuf, comme la CI GitHub |
 | `make css` / `make css-watch` | compile le SCSS (Dart Sass + Autoprefixer) |
-| `make impression-3d` | régénère les STL du boîtier des connecteurs (`impression-3d/stl`, OpenSCAD dans Docker) |
+| `make impression-3d` | régénère les STL (boîtier des connecteurs, boîtier du Pi, plaque, ensemble monté `assemblage.stl` / `.3mf` ; `impression-3d/stl`, OpenSCAD dans Docker) |
 | `make db` / `make pma` / `make mail` | client MariaDB / phpMyAdmin / Mailpit |
 | `make deploy` | depuis le Mac : met à jour le Pi par SSH (`make pi-deploy`) |
 
@@ -183,8 +183,8 @@ Sécurités :
 - en cas d'erreur, le cron osmolateur coupe la pompe avant toute autre action ;
 - auto-contrôle du service et du planificateur (relancés par Docker s'ils se figent).
 
-### Boîtier des connecteurs (impression 3D)
-Boîtier à imprimer (plateau 180 × 180) : façade aux 15 connecteurs GX-12 nommés, couvercle vissé gravé « Reef-pi » avec le poisson-clown, support de la carte d'extension GPIO en T, pattes de fixation (vis de 2 mm), passages pour la nappe du Pi et les alimentations 12 V / 5 V. STL prêts à imprimer, mesures à vérifier et montage : [`impression-3d/`](impression-3d/README.md).
+### Impression 3D : boîtiers et plaque de montage
+Tout s'imprime sur un plateau de 180 × 180 : **boîtier des connecteurs** (façade aux 15 connecteurs GX-12 nommés, couvercle vissé gravé « Reef-pi » avec le poisson-clown, support de la carte d'extension GPIO en T, passages pour la nappe du Pi et les alimentations 12 V / 5 V), **boîtier du Raspberry Pi 4** (ventilateur 30 mm, découpes des ports, fente de la nappe) et **plaque de montage** d'une seule pièce de 178 × 178 (boîtier des connecteurs devant, Pi debout derrière sur une équerre, nappe GPIO en face de la fente du boîtier, convertisseur 12 V → 5 V 5 A, support du connecteur 12 V). Décor récifal repris du site : poissons (chirurgiens bleu et jaune, chelmon, poisson-clown), crevette, coraux et algues, gravés en creux sur les flancs du boîtier et au dos de l'équerre du Pi (sans support). STL prêts à imprimer, ensemble monté à visualiser (`assemblage.3mf`), visserie et montage : [`impression-3d/`](impression-3d/README.md).
 
 ## Planification des tâches
 

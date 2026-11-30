@@ -1,10 +1,13 @@
 // Boîtier AQUA à imprimer en 3D : façade aux 15 connecteurs aviation GX-12 (nom au-dessus de chaque trou, nombre
-// de broches en dessous), couvercle vissé, support de la carte d'extension GPIO en T, pattes de fixation (vis de 2 mm).
+// de broches en dessous), couvercle vissé, support de la carte d'extension GPIO en T, fixation sur la plaque par 4 vis
+// de 2 mm fraisées dans le fond (posées avant les connecteurs).
 // Même liste de connecteurs que la page Câblage › Connecteurs (src/Domain/Connectors.php).
 //
 // Rendu des STL : make impression-3d  (OpenSCAD dans Docker) → impression-3d/stl/
 // Une pièce à la fois : piece = "boitier" | "couvercle" | "support_gpio" ; "tout" = vue d'ensemble ;
 // "plan_facade" / "plan_arriere" / "plan_couvercle" = plans 2D (SVG, DXF).
+
+use <decor.scad>
 
 piece = "tout";
 
@@ -17,9 +20,8 @@ couvercle = 2;
 vis_d = 2.4;            // passage des vis de 2 mm
 avant_trou = 1.7;       // avant-trou d'une vis de 2 mm autotaraudeuse dans le plastique
 
-/* [Fixation sur une plaque] */
-patte_long = 11;        // débord des pattes devant et derrière
-patte_ep = 3;
+/* [Fixation sur la plaque] */
+vis_fond = [[14, 36], [161, 36], [14, 106], [161, 106]];   // vis de 2 mm fraisées côté intérieur (hors connecteurs et support)
 
 /* [Façade : trous GX-12] */
 marge = 10;             // bords gauche / droit
@@ -36,6 +38,10 @@ taille_broches = 2.0;
 serrage = 0.78;         // police resserrée (largeur des lettres)
 police = "DejaVu Sans:style=Bold";
 
+/* [Décor des flancs (decor.scad)] */
+decor = true;           // poissons et coraux de l'appli gravés sur les côtés (en creux : rien en saillie, sans support)
+decor_gravure = 1;      // profondeur en mm (paroi de 2,4 ; détails laissés en surface)
+
 /* [Couvercle : gravure] */
 titre = "Reef-pi";
 nom = "Alex";
@@ -45,9 +51,12 @@ poisson_l = 72;         // longueur du poisson-clown (mm)
 gravure = 0.8;          // profondeur ; changement de filament à cette hauteur pour un poisson orange à bandes blanches
 
 /* [Arrière : passages] */
+// (u = distance depuis le bord gauche vu de derrière ; décalés vers le Pi et le convertisseur de la plaque)
 nappe = [62, 12];       // fente de la nappe 40 fils (la fiche IDC passe)
+nappe_u = 106;          // en face du connecteur GPIO du Pi posé debout derrière le boîtier
 nappe_z = 62;
-passe_fil_d = 12.5;     // presse-étoupe PG7 : alimentations 12 V et 5 V
+passe_fil_d = 12.5;     // presse-étoupe PG7 : alimentations 12 V et 5 V, au-dessus du convertisseur
+passe_fil_u = [20, 45]; // ALIM 12 V, ALIM 5 V
 passe_fil_z = 40;
 
 /* [Carte GPIO en T (« GPIO Extension Board », mesurée sur photo avec règle)] */
@@ -71,7 +80,6 @@ $fn = 64;
 colonnes = max([for (r = rangees) len(r)]);
 largeur = colonnes * pas_x + 2 * marge;           // 5 colonnes : 175 mm (plateau 180 × 180)
 hauteur = len(rangees) * pas_y + 2 * marge_v;     // corps sans le couvercle : 89,5 mm
-pattes_x = marge + pas_x;                         // pattes entre 2 colonnes de connecteurs (hors des textes)
 
 // ---------------------------------------------------------------- façade (2D : x vers la droite, y vers le haut)
 function centre(i, j) = [
@@ -110,14 +118,14 @@ module sur_facade(e) { rotate([90, 0, 0]) linear_extrude(e) children(); }
 module sur_arriere(e) { translate([largeur, profondeur, 0]) rotate([90, 0, 180]) linear_extrude(e) children(); }
 
 module arriere_trous() {
-    translate([largeur / 2, nappe_z]) square(nappe, center = true);
-    for (u = [30, largeur - 30]) translate([u, passe_fil_z]) trou_goutte(passe_fil_d);
+    translate([nappe_u, nappe_z]) square(nappe, center = true);
+    for (u = passe_fil_u) translate([u, passe_fil_z]) trou_goutte(passe_fil_d);
 }
 
 module arriere_textes() {
-    translate([largeur / 2, nappe_z + nappe[1] / 2 + 2]) texte("NAPPE GPIO (Pi)", taille_nom, "bottom");
-    translate([30, passe_fil_z + passe_fil_d / 2 + 3]) texte("ALIM 12 V", taille_nom, "bottom");
-    translate([largeur - 30, passe_fil_z + passe_fil_d / 2 + 3]) texte("ALIM 5 V", taille_nom, "bottom");
+    translate([nappe_u, nappe_z + nappe[1] / 2 + 2]) texte("NAPPE GPIO (Pi)", taille_nom, "bottom");
+    translate([passe_fil_u[0], passe_fil_z + passe_fil_d / 2 + 3]) texte("ALIM 12 V", taille_nom, "bottom");
+    translate([passe_fil_u[1], passe_fil_z + passe_fil_d / 2 + 3]) texte("ALIM 5 V", taille_nom, "bottom");
 }
 
 // ---------------------------------------------------------------- couvercle (2D, vu de dessus, façade en bas)
@@ -160,23 +168,10 @@ support_y = profondeur - paroi - recul_carte;
 function dans_boitier(p) = [support_x - p[0], support_y - p[1]];
 
 // ---------------------------------------------------------------- pièces
-module patte(x, sens) {
-    y0 = sens < 0 ? 0 : profondeur;
-    ytrou = y0 + sens * (patte_long - 4);
-    difference() {
-        union() {
-            hull() {
-                translate([x - 7, sens < 0 ? 0 : profondeur - 1, 0]) cube([14, 1, patte_ep]);
-                translate([x, ytrou, 0]) cylinder(d = 10, h = patte_ep);
-            }
-            // nervures de part et d'autre de la vis
-            for (dx = [-6, 4.5]) hull() {
-                translate([x + dx, sens < 0 ? -0.01 : profondeur, 0]) cube([1.5, 0.01, 8]);
-                translate([x + dx, y0 + sens * 3.5, 0]) cube([1.5, 0.01, patte_ep]);
-            }
-        }
-        translate([x, ytrou, -1]) cylinder(d = vis_d, h = patte_ep + 2);
-    }
+// flanc gauche : u de l'arrière vers la façade ; flanc droit : u de la façade vers l'arrière (v = hauteur)
+module decor_flancs() {
+    translate([0, profondeur, 0]) rotate([0, 0, -90]) rotate([90, 0, 0]) gravure_decor(decor_gravure) { scene_gauche(0); scene_gauche(1); }
+    translate([largeur, 0, 0]) rotate([0, 0, 90]) rotate([90, 0, 0]) gravure_decor(decor_gravure) { scene_droite(0); scene_droite(1); }
 }
 
 module boitier() {
@@ -188,12 +183,12 @@ module boitier() {
             }
             for (c = coins) translate([c[0], c[1], 0]) cylinder(d = 7, h = hauteur);
             for (p = vis_support) let(q = dans_boitier(p)) translate([q[0], q[1], 0]) cylinder(d = 6.5, h = fond + 4);
-            for (x = [pattes_x, largeur - pattes_x], s = [-1, 1]) patte(x, s);
             if (relief > 0) {
                 sur_facade(relief) facade_textes();
                 sur_arriere(relief) arriere_textes();
             }
         }
+        if (decor) decor_flancs();
         translate([0, facade + 1, 0]) sur_facade(facade + 2) facade_trous();
         translate([0, -paroi - 1, 0]) sur_arriere(paroi + 2) arriere_trous();
         if (relief < 0) {
@@ -202,6 +197,10 @@ module boitier() {
         }
         for (c = coins) translate([c[0], c[1], hauteur - 12]) cylinder(d = avant_trou, h = 13);
         for (p = vis_support) let(q = dans_boitier(p)) translate([q[0], q[1], 1.2]) cylinder(d = avant_trou, h = fond + 4);
+        for (v = vis_fond) translate([v[0], v[1], -1]) {
+            cylinder(d = vis_d, h = fond + 2);
+            translate([0, 0, fond + 1 - 1.2]) cylinder(d1 = vis_d, d2 = 4.4, h = 1.21);   // fraisure côté intérieur
+        }
     }
 }
 
@@ -272,3 +271,12 @@ else {
     }
     color("LightSteelBlue", 0.6) translate([largeur, 0, hauteur + couvercle + 40]) rotate([0, 180, 0]) couvercle_piece();
 }
+
+// ---------------------------------------------------------------- pour plaque.scad (use <boitier-connecteurs.scad>)
+function connecteurs_dimensions() = [largeur, profondeur, hauteur];
+// vis de fixation dans le fond, repère du boîtier (x = 0 bord gauche, y = 0 face avant)
+function connecteurs_vis_fond() = vis_fond;
+// centre de la fente de la nappe (x dans le repère du boîtier, hauteur)
+function connecteurs_nappe() = [largeur - nappe_u, nappe_z];
+// position du support de la carte GPIO dans le boîtier (tourné de 180°)
+function connecteurs_support() = [support_x, support_y, fond + 4];

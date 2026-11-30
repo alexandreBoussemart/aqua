@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="112" viewBox="0 0 160 112">
+<!-- Chelmon rostratus de l'appli (public/build/img/chelmon.svg) : silhouette (queue + corps) -->
+<path d="M24 49 L6 42 Q2 56 6 70 L24 63 Z"/>
+<path d="M156 58 C146 57 134 56 124 55 C118 48 112 40 104 33 C96 22 88 14 76 12 C60 10 44 12 34 20 C26 27 22 37 22 48 L22 64 C22 74 28 86 38 94 C48 100 64 101 76 98 C90 94 104 84 114 72 C118 66 121 63 124 61 C134 60 146 59 156 58 Z"/>
+</svg>

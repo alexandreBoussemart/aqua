@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="124" viewBox="0 0 150 124">
+<!-- chirurgien jaune : œil, scalpel, pectorale, limite corps / nageoires (détails en creux) -->
+<circle cx="111" cy="47" r="4.6"/>
+<path d="M33 62 L46 59 L46 65 Z"/>
+<path d="M96 62 C86 64 80 70 82 74 C90 74 98 70 96 62 Z"/>
+<path d="M46 44 C62 34 82 30 100 30 L100 32.4 C82 32.4 62 36.4 47 46 Z"/>
+<path d="M46 80 C64 88 84 90 104 86 L104 83.6 C84 87.6 64 85.6 47 78 Z"/>
+</svg>

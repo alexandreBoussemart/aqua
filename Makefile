@@ -104,12 +104,16 @@ css-watch: ## Recompile le SCSS à chaque modification
 	$(DC) run --rm assets --watch
 
 ##@ Impression 3D
-impression-3d: ## STL du boîtier des connecteurs (impression-3d/stl : boîtier, couvercle, support GPIO)
+impression-3d: ## STL à imprimer (impression-3d/stl : boîtier des connecteurs, boîtier du Pi, plaque) + ensemble monté (assemblage.stl / .3mf)
 	@mkdir -p impression-3d/stl
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w openscad/openscad:dev sh -c '\
-	  for p in boitier couvercle support_gpio; do \
-	    openscad --backend=manifold --export-format=binstl -D "piece=\"$$p\"" -o stl/$$p.stl boitier-connecteurs.scad || exit 1; \
-	  done'
+	  rendu() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$2\"" -o stl/$$2.stl $$1.scad || exit 1; }; \
+	  for p in boitier couvercle support_gpio; do rendu boitier-connecteurs $$p; done; \
+	  for p in pi_base pi_couvercle; do rendu boitier-pi $$p; done; \
+	  rendu plaque plaque; \
+	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl plaque.scad && \
+	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf plaque.scad'
+	python3 -I scripts/tools/3mf_opaque.py impression-3d/stl/assemblage.3mf
 
 ##@ Base de données
 db: ## Client MariaDB dans le conteneur (base aqua)

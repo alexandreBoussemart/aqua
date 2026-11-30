@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="70" viewBox="0 0 120 70">
+<!-- chirurgien bleu de l'appli (public/build/img/bluetang.svg) : silhouette (queue, dorsale, anale, corps) -->
+<path d="M19 35 L2 16 Q10 35 2 54 Z"/>
+<path d="M30 18 Q60 0 92 18 Q60 12 30 18 Z"/>
+<path d="M30 52 Q60 70 90 52 Q60 58 30 52 Z"/>
+<ellipse cx="60" cy="35" rx="44" ry="21"/>
+</svg>
