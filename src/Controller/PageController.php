@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Domain\Connectors;
 use App\Domain\GpioWiring;
 use App\Repository\ActivityRepository;
 use App\Repository\LogRepository;
@@ -60,13 +61,14 @@ final class PageController extends AbstractController
         return $this->redirectToRoute('cablage', [], Response::HTTP_MOVED_PERMANENTLY);
     }
 
-    /** Câblage : onglets « Câblage GPIO » (connecteur du Pi), « Câblage prises » (3 rallonges de 5 prises) et « Câblage relais » (modules 1 relais). */
+    /** Câblage : onglets « Câblage GPIO » (connecteur du Pi), « Câblage prises » (3 rallonges de 5 prises) et « Câblage relais » (modules 1 relais), « Câblage capteurs », « Connecteurs » (GX-12 du boîtier). */
     #[Route('/cablage', name: 'cablage', methods: ['GET'])]
     public function cablage(#[Autowire('%kernel.project_dir%')] string $projectDir, SensorConfigRepository $sensorConfig): Response
     {
         $config = json_decode((string)file_get_contents($projectDir . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR);
         $connections = GpioWiring::CONNECTIONS;
         ksort($connections);
+        $connectors = Connectors::all($config);
 
         return $this->render('cablage/index.html.twig', [
             'sockets' => GpioWiring::sockets($config['relays']),
@@ -78,6 +80,9 @@ final class PageController extends AbstractController
             'boot_config' => GpioWiring::bootConfig($config['relays']),
             'sensors' => GpioWiring::sensors($config['inputs'], $sensorConfig->inversions()),
             'probe_connector' => GpioWiring::PROBE_CONNECTOR,
+            'connectors' => $connectors,
+            'lookalikes' => Connectors::lookalikes($connectors),
+            'kinds' => Connectors::KINDS,
         ]);
     }
 

@@ -78,6 +78,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 
 ### Câblage et schéma
 - **Câblage** : GPIO (connecteur du Pi), prises (3 rallonges), circuit 12 V, modules relais, capteurs (contact sec, détecteur de fuite 12 V à sortie relais avec ses 5 fils, 1-Wire), connecteur des futures sondes pH / ORP / salinité.
+- **Câblage › Connecteurs** : les 15 connecteurs aviation GX-12 en façade du boîtier (rallonges 1 et 2, pompe osmolateur, éclairage refuge, filtre à rouleau, pompes doseuses, nourrisseur, détecteur de fuite, capteurs osmolateur, réserve d'eau osmosée, bailling, écumeur, sondes de température eau et air, sondes pH / ORP / salinité) : dessin de la face avec la couleur de chaque broche, tableau broche par broche (côté boîtier : broche du Pi / relais / alimentation ; côté appareil : fil), règles de détrompage (embase femelle pour tout connecteur sous tension, connecteurs de même genre et même nombre de broches à repérer) et conseils de montage.
 - **Schéma de branchement** général.
 
 ### Automatismes et sécurités
@@ -148,6 +149,7 @@ En local, le GPIO est simulé : un faux `RPi.GPIO` lit les entrées dans `docker
 | `make e2e` | test de bout en bout, puis suppression des données qu'il a créées |
 | `make e2e-ci` | test de bout en bout dans un environnement neuf, comme la CI GitHub |
 | `make css` / `make css-watch` | compile le SCSS (Dart Sass + Autoprefixer) |
+| `make impression-3d` | régénère les STL du boîtier des connecteurs (`impression-3d/stl`, OpenSCAD dans Docker) |
 | `make db` / `make pma` / `make mail` | client MariaDB / phpMyAdmin / Mailpit |
 | `make deploy` | depuis le Mac : met à jour le Pi par SSH (`make pi-deploy`) |
 
@@ -180,6 +182,9 @@ Sécurités :
 - watchdogs : la pompe de l'osmolateur est coupée sans confirmation pendant 15 s, les pompes doseuses, le nourrisseur et le moteur du filtre au bout de 3 s ;
 - en cas d'erreur, le cron osmolateur coupe la pompe avant toute autre action ;
 - auto-contrôle du service et du planificateur (relancés par Docker s'ils se figent).
+
+### Boîtier des connecteurs (impression 3D)
+Boîtier à imprimer (plateau 180 × 180) : façade aux 15 connecteurs GX-12 nommés, couvercle vissé gravé « Reef-pi » avec le poisson-clown, support de la carte d'extension GPIO en T, pattes de fixation (vis de 2 mm), passages pour la nappe du Pi et les alimentations 12 V / 5 V. STL prêts à imprimer, mesures à vérifier et montage : [`impression-3d/`](impression-3d/README.md).
 
 ## Planification des tâches
 

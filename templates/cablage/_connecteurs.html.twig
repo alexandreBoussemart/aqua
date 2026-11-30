@@ -1,0 +1,101 @@
+{# Onglet « Connecteurs » : connecteurs aviation GX-12 en façade du boîtier du Pi (connectors = Connectors::all(), lookalikes = Connectors::lookalikes()). #}
+{% macro face(c, kinds) %}
+    <svg class="gx-face" viewBox="-60 -60 120 120" role="img" aria-label="Face du connecteur GX-12 {{ c.count }} broches : {{ c.label }}">
+        {# écrou hexagonal, bague filetée, isolant, ergot de détrompage en haut #}
+        <polygon points="0,-57 49.4,-28.5 49.4,28.5 0,57 -49.4,28.5 -49.4,-28.5" class="gx-nut"/>
+        <circle r="42" class="gx-ring"/>
+        <circle r="34" class="gx-insulator"/>
+        <rect x="-5" y="-38" width="10" height="9" rx="2" class="gx-key"/>
+        {% for p in c.pins %}
+            {% set pos = c.face[loop.index0] %}
+            <circle cx="{{ pos.x }}" cy="{{ pos.y }}" r="7.5" fill="{{ p.color }}" stroke="#fff" stroke-width="1.5"/>
+            <text x="{{ pos.x }}" y="{{ pos.y + 3.6 }}" class="gx-num" text-anchor="middle">{{ p.n }}</text>
+        {% endfor %}
+    </svg>
+{% endmacro %}
+
+<div class="row">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title">
+                <h2><i class="fa fa-dot-circle-o"></i> Connecteurs du boîtier <small>{{ connectors|length }} connecteurs aviation GX-12 (2 à 7 broches) · {{ connectors|reduce((sum, c) => sum + c.count, 0) }} broches au total</small></h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content2">
+                <ul class="gx-legend">
+                    {% for kind, k in kinds %}
+                        <li><span class="gx-dot" style="background: {{ k[1] }}"></span>{{ k[0] }}</li>
+                    {% endfor %}
+                </ul>
+                <p class="info"><i class="fa fa-info-circle"></i> Dessins vus <strong>de face, côté broches de l'embase</strong>, ergot de détrompage en haut. La disposition est indicative : ce sont les <strong>numéros gravés sur l'isolant</strong> qui font foi (la fiche, vue de face, est en miroir).</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="gx-grid">
+    {% for c in connectors %}
+        <div class="x_panel gx-card{{ c.powered ? ' is-powered' : '' }}" id="connecteur-{{ c.key }}">
+            <div class="gx-head">
+                {{ _self.face(c, kinds) }}
+                <div>
+                    <h3><i class="fa {{ c.icon }}"></i> {{ c.label }}</h3>
+                    <span class="gx-badge">{{ c.count }} broches</span>
+                    <span class="gx-badge {{ c.powered ? 'is-powered' : 'is-contact' }}">{{ c.powered ? 'sous tension · embase femelle' : 'contact sec · embase mâle' }}</span>
+                    <p class="gx-detail">{{ c.detail }}</p>
+                </div>
+            </div>
+            <table class="table table-condensed gx-table">
+                <thead><tr><th>N°</th><th>Fonction</th><th>Côté boîtier</th><th>Côté appareil</th></tr></thead>
+                <tbody>
+                {% for p in c.pins %}
+                    <tr>
+                        <td><span class="gx-dot is-num" style="background: {{ p.color }}">{{ p.n }}</span></td>
+                        <td><strong>{{ p.role }}</strong></td>
+                        <td>{{ p.box }}</td>
+                        <td>{{ p.device }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="row">
+    <div class="col-md-6 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title"><h2><i class="fa fa-exclamation-triangle"></i> Détrompage <small>ne pas pouvoir brancher du 12 V sur un GPIO</small></h2><div class="clearfix"></div></div>
+            <div class="x_content2">
+                <ol class="relay-steps">
+                    <li><strong>Deux genres</strong> : connecteurs <em>sous tension</em> (12 V, 5 V ou 3,3 V sortent du boîtier) en <strong>embase femelle</strong> sur le boîtier, fiche mâle côté câble (version « inversée » des GX-12) ;
+                        connecteurs <em>contact sec</em> (flotteurs seuls) en embase mâle. Une fiche d'une famille n'entre pas dans l'autre, et aucune broche sous tension n'est à nu boîtier débranché.</li>
+                    <li><strong>Même genre, même nombre de broches</strong> : ces connecteurs restent enfichables entre eux. Les repérer par une <strong>bague de couleur</strong> ou une étiquette identique sur l'embase et la fiche :
+                        <ul class="gx-groups">
+                            {% for g in lookalikes %}
+                                <li><span class="gx-badge {{ g.powered ? 'is-powered' : 'is-contact' }}">{{ g.count }} broches · {{ g.powered ? 'sous tension' : 'contact sec' }}</span> {{ g.labels|join(', ') }}</li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    <li><strong>Ordre des broches</strong> : sur les connecteurs 12 V, le <strong>− 12 V est toujours en broche 1</strong> et le + en broche 2 ; les signaux du Pi viennent après. Les sondes de température (eau et air) sont câblées à l'identique : les intervertir est sans risque (chaque sonde est reconnue par son identifiant).</li>
+                    <li>Ne jamais brancher ou débrancher un connecteur 12 V <strong>appareil en marche</strong> : couper le relais ou l'alimentation avant (étincelle sur les contacts).</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title"><h2><i class="fa fa-wrench"></i> Montage <small>boîtier, câbles et masses</small></h2><div class="clearfix"></div></div>
+            <div class="x_content2">
+                <ol class="relay-steps">
+                    <li><strong>Perçage</strong> : embase GX-12 = trou de <strong>12 mm</strong>, écrou par l'intérieur ; prévoir ~25 mm entre deux embases pour serrer les bagues.</li>
+                    <li><strong>Intensité</strong> : environ 5 A par contact (selon le fabricant), largement assez pour les moteurs et pompes 12 V. Les pompes doseuses ne tournent jamais ensemble : le − commun ne porte qu'un moteur à la fois.</li>
+                    <li><strong>Soudure</strong> : souder chaque fil sur sa cosse, gaine thermorétractable sur chaque cosse, puis serrer le presse-étoupe de la fiche sur la gaine du câble.</li>
+                    <li><strong>Masses</strong> : dans le boîtier, toutes les masses du Pi (GND) sont reliées entre elles ; un petit <strong>bornier de masse</strong> évite d'empiler les fils sur une broche (la broche indiquée est la plus proche). Le − 12 V n'est pas une masse du Pi : il reste sur l'alimentation 12 V, hors de ce bornier.</li>
+                    <li><strong>Câbles des capteurs</strong> : torsadés ou blindés au-delà de 2 m, à l'écart des câbles 230 V ; la résistance de 4,7 kΩ du bus 1-Wire est <strong>dans le boîtier</strong>, une seule pour les deux sondes.</li>
+                    <li><strong>Sondes pH / ORP / salinité</strong> : 4 broches (SDA, SCL, + 3,3 V, GND) vers les cartes isolées, câble court (moins de 50 cm) ; ce sont les câbles BNC des sondes qui peuvent être longs.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>

@@ -13,7 +13,7 @@ URL     ?= http://localhost:8080/aqua
 
 .PHONY: certs
 .PHONY: help up start down stop restart reset build ps logs logs-web shell console migrate status-sync \
-        cron crons gpio logs-gpio composer cc test test-php test-python stan lint e2e e2e-ci css css-watch db pma mail \
+        cron crons gpio logs-gpio composer cc test test-php test-python stan lint e2e e2e-ci css css-watch impression-3d db pma mail \
         deploy pi-deploy pi-up pi-down pi-logs pi-migrate pi-shell pi-gpio
 
 help: ## Affiche cette aide
@@ -102,6 +102,14 @@ css: ## Compile le SCSS (public/build/css)
 	$(DC) run --rm assets
 css-watch: ## Recompile le SCSS à chaque modification
 	$(DC) run --rm assets --watch
+
+##@ Impression 3D
+impression-3d: ## STL du boîtier des connecteurs (impression-3d/stl : boîtier, couvercle, support GPIO)
+	@mkdir -p impression-3d/stl
+	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w openscad/openscad:dev sh -c '\
+	  for p in boitier couvercle support_gpio; do \
+	    openscad --backend=manifold --export-format=binstl -D "piece=\"$$p\"" -o stl/$$p.stl boitier-connecteurs.scad || exit 1; \
+	  done'
 
 ##@ Base de données
 db: ## Client MariaDB dans le conteneur (base aqua)
