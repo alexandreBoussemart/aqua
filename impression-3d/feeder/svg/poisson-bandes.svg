@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="84" viewBox="0 0 140 84">
+<!-- 3 bandes blanches (découpées par le corps dans OpenSCAD) -->
+<path d="M100 6 C112 26 112 62 100 82 L90 82 C100 62 100 26 90 6 Z"/>
+<path d="M66 4 C64 22 70 34 76 44 C70 54 64 66 66 84 L54 84 C52 66 58 54 63 44 C58 34 52 22 54 4 Z"/>
+<path d="M36 6 C40 26 40 62 36 82 L28 82 C32 62 32 26 28 6 Z"/>
+</svg>

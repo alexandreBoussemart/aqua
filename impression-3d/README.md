@@ -2,27 +2,43 @@
 
 Tout ce qu'il faut imprimer pour l'installation, sur un plateau de **180 × 180 mm** :
 
-- **Boîtier des connecteurs** : façade aux **15 connecteurs aviation GX-12** (nom au-dessus de chaque trou, nombre de
+- **Boîtier des connecteurs** : façade aux **16 connecteurs aviation GX-12** en 4 rangées de 4 (nom au-dessus de chaque trou, nombre de
   broches en dessous), couvercle vissé gravé « Reef-pi / Alex » avec le poisson-clown de l'appli, support de la **carte
   d'extension GPIO en T** (nappe 40 fils venant du Pi). Même liste et même brochage que la page **Câblage › Connecteurs**.
 - **Boîtier du Raspberry Pi 4** (dans l'esprit des boîtiers Pi 4 de Thingiverse) : base + couvercle coupé au ras de la
-  carte, **ventilateur 30 mm** au-dessus du processeur, fente de la nappe GPIO, aérations.
+  carte, **ventilateur 40 mm 12 V** au-dessus du processeur, fente de la nappe GPIO, aérations.
 - **Plaque de montage** d'une seule pièce (178 × 178 mm) : boîtier des connecteurs, boîtier du Pi **debout** sur une
   équerre, **convertisseur 12 V → 5 V 5 A** (Greluma) et **support du connecteur d'alimentation 12 V**.
 
+Toutes les pièces du **boîtier Reef Pi** (boîtier des connecteurs, boîtier du Pi, plaque) sont dans `boitier-reef-pi/` :
+
 | Fichier | Pièce | Encombrement |
 |---|---|---|
-| `stl/boitier.stl` | boîtier des connecteurs : corps (façade, côtés décorés, arrière, fond) | 175 × 121 × 89,5 mm |
-| `stl/couvercle.stl` | boîtier des connecteurs : couvercle gravé, avec rebord de centrage | 175 × 120 × 5 mm |
-| `stl/support_gpio.stl` | support de la carte en T, vissé dans le fond | 66 × 74 × 30 mm |
-| `stl/pi_base.stl` | boîtier du Pi : base (entretoises, accès microSD) | 99 × 78 × 8 mm |
-| `stl/pi_couvercle.stl` | boîtier du Pi : couvercle (ports, ventilateur, nappe) | 99 × 78 × 24 mm |
-| `stl/plaque.stl` | plaque (équerre du Pi et équerre du jack 12 V comprises) | 178 × 178 × 78 mm |
-| `stl/assemblage.stl` / `.3mf` | **ensemble monté** pour visualiser (pas à imprimer) ; le 3MF est en **noir et rouge** (une couleur par pièce : plaque, boîtiers et base du Pi en noir ; couvercles et support GPIO en rouge ; couleurs `noir` / `rouge` en tête de `plaque.scad`) | 178 × 178 × 95,5 mm |
+| `boitier-reef-pi/boitier.stl` | boîtier des connecteurs : corps (façade, côtés décorés, arrière, fond) | 175 × 121 × 117 mm |
+| `boitier-reef-pi/couvercle.stl` | boîtier des connecteurs : couvercle gravé, avec rebord de centrage | 175 × 120 × 5 mm |
+| `boitier-reef-pi/support_gpio.stl` | support de la carte en T, vissé dans le fond | 66 × 74 × 30 mm |
+| `boitier-reef-pi/pi_base.stl` | boîtier du Pi : base (entretoises, accès microSD) | 99 × 78 × 8 mm |
+| `boitier-reef-pi/pi_couvercle.stl` | boîtier du Pi : couvercle (ports, ventilateur, nappe) | 99 × 78 × 24 mm |
+| `boitier-reef-pi/plaque.stl` | plaque (équerre du Pi et équerre du jack 12 V comprises) | 178 × 178 × 78 mm |
+| `boitier-reef-pi/assemblage.stl` / `.3mf` | **ensemble monté** pour visualiser (pas à imprimer) ; le 3MF est en **noir et rouge** (une couleur par pièce : plaque, boîtiers et base du Pi en noir ; couvercles et support GPIO en rouge ; couleurs `noir` / `rouge` en tête de `plaque.scad`) | 178 × 178 × 123 mm |
 
 Sources paramétrables (OpenSCAD) : `boitier-connecteurs.scad` (formes du poisson dans `svg/`), `boitier-pi.scad`,
 `plaque.scad` (reprend les cotes des deux boîtiers), `decor.scad` (décor récifal). Après modification : `make impression-3d` (OpenSCAD dans Docker,
 rien à installer). `piece = "tout"` dans chaque fichier : vue d'ensemble.
+
+## Filtre à rouleau en triangle
+
+`roller-filter-triangle/` : le Rollermat « Paragon » (printables.com/model/80776) rétréci à 113 mm (rouleaux Red Sea),
+**replié en triangle** pour une décante de 23 × 32 cm (bac en V, rouleaux
+au-dessus du bac, tuyaux d'arrivée entre eux : 280 mm au lieu de ≈ 356 mm). Seuls le bac (avec un bord de déversement
+comme l'original) et les 4 plaques des supports de rouleau sont à réimprimer, le reste est conservé. Détails, montage et commande de régénération : `roller-filter-triangle/README.md`.
+
+## Nourrisseur automatique
+
+`feeder/` : nourrisseur à disque doseur pour la page Nourrissage (moteur N20 12 V 10 tr/min, 0,5 s = 1 alvéole,
+alvéoles de 0,13 ou 0,06 ml), **hors de l'aquarium** (seul un tube de descente passe au-dessus de l'eau), accroché
+par une potence à pince sur la vitre (8 mm ou 10 mm), couvercle à dessiccant et capuchon au poisson-clown. STL dans
+`feeder/stl/` (générés par `make impression-3d`), pièces, montage et réglage : `feeder/README.md`.
 
 ## Décor récifal
 
@@ -63,9 +79,10 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 
 - Carte vissée sur 4 entretoises de 4 mm (4 vis M2 × 6) ; couvercle tenu par 4 vis M2 × 8 dans les oreilles.
 - Découpes : USB-C, 2 micro-HDMI, audio (bord long), 2 × USB et Ethernet (bord court), microSD dans la base.
-- **Ventilateur 30 × 30 × 10 mm, 5 V**, vissé sous le dessus (vis du ventilateur), au-dessus du processeur ; la
-  place laissée dessous accepte un petit dissipateur (≈ 10 mm). La nappe occupant tout le connecteur GPIO, le
-  ventilateur s'alimente sur la sortie 5 V du convertisseur (trou de passage du câble dans le couvercle).
+- **Ventilateur 40 × 40 × 10 mm, 12 V** (vis à 32 mm d'entraxe, trous Ø 3,2), vissé sous le dessus, sur le
+  processeur, décalé vers l'USB-C pour laisser 1 mm avant la fente de la nappe ; la place laissée dessous accepte un
+  petit dissipateur (≈ 10 mm). La nappe occupant tout le connecteur GPIO, le ventilateur s'alimente sur la prise
+  « OUT 12 V » du boîtier des connecteurs (trou de passage du câble dans le couvercle).
 - Fente au-dessus du connecteur GPIO : la fiche de la nappe passe, le couvercle s'enlève nappe branchée.
 - Monté debout sur l'équerre de la plaque : 4 vis M2 × 8 à tête fraisée passées **par l'arrière de l'équerre**, vissées
   dans le fond (avant-trous, plots sous la carte). Pour ouvrir le boîtier : dévisser ces 4 vis et le sortir.
@@ -87,9 +104,12 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
   `jack_d = 8` pour le modèle DC-099). Une embase jack est limitée à environ 5 A : si la consommation 12 V totale
   dépasse (pompes, moteurs, éclairage du refuge, convertisseur ≈ 2 A), prendre un connecteur plus costaud (GX-16,
   bornier) et adapter `jack_d`.
-- Câblage : jack 12 V → entrée du convertisseur + presse-étoupe « ALIM 12 V » du boîtier des connecteurs ; sortie
-  5 V du convertisseur → USB-C du Pi (câble à queue de cochon), ventilateur, presse-étoupe « ALIM 5 V » (VCC des
-  modules relais). Bilan 5 V : Pi ≈ 3 A + 14 modules relais ≈ 1 A + ventilateur ≈ 0,1 A, dans les 5 A.
+- Câblage : jack 12 V → entrée du convertisseur + presse-étoupe « IN 12 V » du boîtier des connecteurs ; sortie
+  5 V du convertisseur → presse-étoupe « IN 5 V » (VCC des modules relais). Le Pi et son ventilateur sont alimentés
+  **depuis le boîtier** par deux embases jack DC 5,5 × 2,1 à visser au dos (filetage 12 mm, collerette Ø 20,
+  fils rouge = +, noir = −) : « OUT 5 V » → USB-C du Pi (cordon jack 5,5 × 2,1 mâle → USB-C, ≥ 3 A), « OUT 12 V » →
+  ventilateur 40 mm 12 V (cordon jack 5,5 × 2,1 mâle à fils). Trou :
+  `jack_out_d` (12,2 mm) dans `boitier-connecteurs.scad` si le filetage mesuré diffère. Bilan 5 V : Pi ≈ 3 A + 14 modules relais ≈ 1 A, dans les 5 A (le ventilateur est sur le 12 V).
 
 ## Impression
 
@@ -111,14 +131,15 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 
    | Broches | Embase femelle (sous tension) | Embase mâle (contact sec) |
    |---|---|---|
-   | 2 | pompe osmolateur, éclairage refuge, nourrisseur | cuve d'eau osmosée, écumeur |
+   | 2 | pompe osmolateur, éclairage refuge, nourrisseur | cuve d'eau osmosée, écumeur, trop-plein du refuge |
    | 3 | température eau, température air | capteurs osmolateur |
    | 4 | filtre à rouleau, pompes doseuses, fuite, rallonge 2, sondes pH / ORP / salinité | bailling |
    | 7 | rallonge 1 | — |
 
 3. Poser la carte en T sur le support (barre sur les appuis) et la visser au bout du pied (2 vis M2 × 6, autotaraudeuses dans les entretoises), puis le support dans le
    fond (4 vis M2 × 6), connecteur de nappe vers l'arrière.
-4. Passer la nappe du Pi par la fente « NAPPE GPIO (Pi) », les alimentations 12 V et 5 V par deux presse-étoupes PG7.
+4. Passer la nappe du Pi par la fente « NAPPE GPIO (Pi) », les alimentations 12 V et 5 V par deux presse-étoupes PG7
+   (« IN 12 V », « IN 5 V ») ; visser les deux embases jack « OUT 12 V » et « OUT 5 V » au-dessus (écrou à l'intérieur).
 5. Couvercle : 4 vis M2 × 8 à tête fraisée.
 
 **Visserie** (vis de 2 mm autotaraudeuses) :
@@ -130,7 +151,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 | Convertisseur | 2 × M2 × 6 + 2 rondelles |
 | Plaque sur son support | 4 vis Ø 4 tête fraisée |
 
-À prévoir aussi : ventilateur 30 × 30 × 10 mm 5 V, embase jack DC 5,5 × 2,1 (11 mm), 2 presse-étoupes PG7, câble
+À prévoir aussi : ventilateur 40 × 40 × 10 mm 12 V, embase jack DC 5,5 × 2,1 (11 mm), 2 embases jack DC 5,5 × 2,1 à visser (OUT 12 V / OUT 5 V, filetage 12 mm), 2 presse-étoupes PG7, câble
 USB-C coudé à queue de cochon.
 
 La place libre de part et d'autre du support (≈ 50 × 90 mm de chaque côté, derrière les connecteurs) peut recevoir le bornier de masse, la
