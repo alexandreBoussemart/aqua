@@ -72,7 +72,7 @@ class Reserves
         $perDay = round($this->roller->countSince($now->modify('-' . self::WINDOW_DAYS . ' days')) / self::WINDOW_DAYS, 1);
         $used = $known ? round($roll['motor_seconds'] * $roll['cm_per_s'] / 100, 2) : null;
         $remaining = $known ? max(0.0, round($roll['length_m'] - (float)$used, 2)) : null;
-        $remainingAdvances = $remaining !== null && $advanceCm ? (int)floor($remaining * 100 / $advanceCm) : null;
+        $remainingAdvances = $remaining !== null ? (int)floor($remaining * 100 / $advanceCm) : null;   // $remaining connu ⇒ $advanceCm > 0
         $percent = $remaining !== null ? (int)round(100 * $remaining / $roll['length_m']) : null;
         $days = $remainingAdvances !== null && $perDay > 0 ? round($remainingAdvances / $perDay, 1) : null;
 
