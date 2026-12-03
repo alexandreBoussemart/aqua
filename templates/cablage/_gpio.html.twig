@@ -68,10 +68,11 @@
                         <i class="fa fa-th"></i>
                         Pour que les relais restent au repos pendant le démarrage du Pi (avant le service GPIO), ajouter dans <code>/boot/firmware/config.txt</code> :
                     </p>
-                    <pre>{{ boot_config|join("\n") }}</pre>
+                    <pre>{{ boot_config|join("\n") }}
+force_eeprom_read=0</pre>
                     <p class="info">
                         <i class="fa fa-exclamation-triangle"></i>
-                        Laisser le SPI et l'UART désactivés (broches 8, 19, 21 et 23 utilisées par un capteur et des relais). Modules relais 5 V actifs à l'état haut
+                        Laisser le SPI et l'UART désactivés (broches 8, 19, 21 et 23 utilisées par un capteur et des relais). <code>force_eeprom_read=0</code> : le firmware ne cherche plus l'EEPROM d'une carte HAT sur GPIO 0 / 1 (broches 27 et 28) au démarrage, GPIO 0 sert au trop-plein du refuge. Modules relais 5 V actifs à l'état haut
                         (VCC / GND / IN) : tous les relais sont sur des broches tirées à l'état bas dès la mise sous tension (GPIO 9 à 27).
                     </p>
                 </div>

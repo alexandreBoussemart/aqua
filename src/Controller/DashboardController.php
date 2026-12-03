@@ -39,6 +39,7 @@ final class DashboardController extends AbstractController
         E::CUVE_OSMOSE => 'fa-database',
         E::FILTRE_ROULEAU => 'fa-film',
         E::FUITE => 'fa-umbrella',
+        E::REFUGE_TROP_PLEIN => 'fa-leaf',
         E::DOSAGE => 'fa-eyedropper',
         E::NOURRISSAGE => 'fa-cutlery',
     ];
@@ -57,7 +58,7 @@ final class DashboardController extends AbstractController
         \App\Repository\FeedingRepository $feedingRepository,
     ): Response {
         $equipments = [];
-        foreach ($states->findByPaths([E::OSMOLATEUR, E::ECUMEUR, E::TEMPERATURE, E::CUVE_OSMOSE, E::FILTRE_ROULEAU, E::FUITE, E::DOSAGE, E::NOURRISSAGE]) as $state) {
+        foreach ($states->findByPaths([E::OSMOLATEUR, E::ECUMEUR, E::TEMPERATURE, E::CUVE_OSMOSE, E::FILTRE_ROULEAU, E::FUITE, E::REFUGE_TROP_PLEIN, E::DOSAGE, E::NOURRISSAGE]) as $state) {
             // arrêt volontaire (interrupteur d'activation coupé) : état exclu des alertes, affiché « arrêté » et non en erreur
             $stopped = $state['error'] && $state['exclude_check'] && isset(self::STOP_SWITCHES[$state['path']]);
             // pause minutée (bouton Pause écumeur / osmolateur ou changement d'eau) : affichée en orange tant qu'elle court ;

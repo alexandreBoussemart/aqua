@@ -103,6 +103,10 @@ final class Connectors
             [self::INPUT, 'ecumeur_godet', null, 'flotteur, fil 1'],
             [self::GND, null, 14, 'flotteur, fil 2'],
         ]],
+        'refuge_trop_plein' => ['label' => 'Trop-plein refuge', 'icon' => 'fa-leaf', 'detail' => 'flotteur anti-débordement du refuge (coupe la pompe du refuge)', 'pins' => [
+            [self::INPUT, 'refuge_trop_plein', null, 'flotteur, fil 1'],
+            [self::GND, null, 25, 'flotteur, fil 2'],
+        ]],
         'temperature_eau' => ['label' => 'Sonde température eau', 'icon' => 'fa-thermometer-half', 'detail' => 'DS18B20 ; résistance 4,7 kΩ DATA ↔ 3,3 V dans le boîtier (une seule pour les 2 sondes)', 'pins' => [
             [self::GND, null, 6, 'fil noir (GND)'],
             [self::ONEWIRE, null, 7, 'fil jaune (DATA)'],

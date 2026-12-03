@@ -129,7 +129,7 @@
                             <ol class="relay-steps">
                                 <li><strong>Commande</strong> : module relais 5 V (VCC au + 5 V externe, GND à la masse commune avec le Pi, IN sur GPIO {{ wiring.bcm }} broche {{ wiring.pin }}).</li>
                                 <li><strong>Puissance</strong> : + 12 V sur <code>COM</code>, borne <code>NO</code> vers le + du moteur, − 12 V directement au moteur. Si le tambour tourne à l'envers, inverser les deux fils du moteur.</li>
-                                <li><strong>Réglage d'une portion</strong> : « Tester une portion » puis ajuster la durée jusqu'à obtenir la quantité voulue (un tour de tambour, une case…).</li>
+                                <li><strong>Réglage d'une portion</strong> : « Tester une portion » puis ajuster la durée jusqu'à obtenir la quantité voulue (un tour de tambour, une case…). Nourrisseur à imprimer du dépôt (<code>impression-3d/feeder</code>, moteur N20 10 tr/min) : 0,5 s = 1 alvéole.</li>
                                 <li><strong>Sécurité</strong> : borne NO (moteur arrêté si le Pi est éteint), watchdog de {{ wiring.watchdog }} s côté service GPIO, broche tirée à l'état bas au démarrage (pas de distribution au redémarrage du Pi).</li>
                             </ol>
                         </div>

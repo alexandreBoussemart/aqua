@@ -79,7 +79,7 @@ final class ConnectorsTest extends TestCase
     {
         $groups = Connectors::lookalikes(Connectors::all(self::gpioConfig()));
         $twoPinContacts = array_values(array_filter($groups, fn(array $g) => !$g['powered'] && $g['count'] === 2));
-        self::assertSame(["Niveau réserve d'eau osmosée", 'Capteur écumeur'], $twoPinContacts[0]['labels']);
+        self::assertSame(["Niveau réserve d'eau osmosée", 'Capteur écumeur', 'Trop-plein refuge'], $twoPinContacts[0]['labels']);
         foreach ($groups as $g) {
             self::assertGreaterThan(1, count($g['labels']));
         }

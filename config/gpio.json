@@ -9,7 +9,8 @@
     "bailling_3": 22,
     "cuve_osmose": 14,
     "filtre_rouleau": 5,
-    "fuite": 7
+    "fuite": 7,
+    "refuge_trop_plein": 0
   },
   "relays": {
     "brassage_1": {"n": 1, "pin": 17, "active_low": false, "contact": "NC"},

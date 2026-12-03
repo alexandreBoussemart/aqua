@@ -14,6 +14,7 @@ final class Equipment
     public const CHAUFFAGE = 'chauffage';
     public const FILTRE_ROULEAU = 'filtre_rouleau';
     public const FUITE = 'fuite';
+    public const REFUGE_TROP_PLEIN = 'refuge_trop_plein';
     public const DISQUE = 'disque';
     public const BIDONS = 'bidons';
     public const ROULEAU = 'rouleau';
@@ -31,6 +32,7 @@ final class Equipment
     public const CONTROLE_CUVE_OSMOSE = 'controle_cuve_osmose';
     public const CONTROLE_FILTRE_ROULEAU = 'controle_filtre_rouleau';
     public const CONTROLE_FUITE = 'controle_fuite';
+    public const CONTROLE_REFUGE_TROP_PLEIN = 'controle_refuge_trop_plein';
     public const CONTROLE_DOSAGE = 'controle_dosage';
     public const CONTROLE_NOURRISSAGE = 'controle_nourrissage';
 
@@ -43,6 +45,7 @@ final class Equipment
         self::CONTROLE_CUVE_OSMOSE => 'Cron - ERREUR - script cuve eau osmosée',
         self::CONTROLE_FILTRE_ROULEAU => 'Cron - ERREUR - script filtre à rouleau',
         self::CONTROLE_FUITE => 'Cron - ERREUR - script détecteur de fuite',
+        self::CONTROLE_REFUGE_TROP_PLEIN => 'Cron - ERREUR - script trop-plein du refuge',
         self::CONTROLE_DOSAGE => 'Cron - ERREUR - script pompes doseuses',
         self::CONTROLE_NOURRISSAGE => 'Cron - ERREUR - script nourrissage',
     ];
@@ -78,7 +81,7 @@ final class Equipment
         'brassage_1' => ['label' => 'Pompe de brassage 1', 'icon' => 'fa-refresh'],
         'brassage_2' => ['label' => 'Pompe de brassage 2', 'icon' => 'fa-refresh'],
         'brassage_3' => ['label' => 'Pompe de brassage 3', 'icon' => 'fa-refresh'],
-        'pompe_refuge' => ['label' => 'Pompe du refuge', 'icon' => 'fa-recycle'],
+        'pompe_refuge' => ['label' => 'Pompe du refuge', 'icon' => 'fa-recycle', 'auto' => 'coupée si le refuge déborde (flotteur trop-plein)'],
         'chauffage' => ['label' => 'Chauffage', 'icon' => 'fa-fire', 'auto' => 'coupé si l\'eau dépasse la température max.'],
         'ecumeur' => ['label' => 'Écumeur', 'icon' => 'fa-filter', 'auto' => 'cron écumeur', 'switch' => 'on_off_ecumeur'],
         'pompe_remontee' => ['label' => 'Pompe de remontée', 'icon' => 'fa-arrow-circle-up'],

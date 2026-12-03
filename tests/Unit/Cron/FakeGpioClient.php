@@ -9,9 +9,9 @@ use App\Gpio\GpioException;
 final class FakeGpioClient extends GpioClient
 {
     /** @var array<string, int> */
-    public array $inputs = ['osmolateur_trop_haut' => 0, 'osmolateur_niveau_ok' => 1, 'ecumeur_godet' => 1, 'bailling_1' => 1, 'bailling_2' => 1, 'bailling_3' => 1, 'cuve_osmose' => 1, 'filtre_rouleau' => 1, 'fuite' => 1];
+    public array $inputs = ['osmolateur_trop_haut' => 0, 'osmolateur_niveau_ok' => 1, 'ecumeur_godet' => 1, 'bailling_1' => 1, 'bailling_2' => 1, 'bailling_3' => 1, 'cuve_osmose' => 1, 'filtre_rouleau' => 1, 'fuite' => 1, 'refuge_trop_plein' => 1];
     /** @var array<string, bool> */
-    public array $relays = ['brassage_1' => true, 'brassage_2' => true, 'brassage_3' => true, 'pompe_remontee' => true, 'ecumeur' => false, 'pompe_osmolateur' => false, 'refuge_eclairage' => false, 'moteur_filtre_rouleau' => false, 'dose_1' => false, 'dose_2' => false, 'dose_3' => false, 'nourrisseur' => false];
+    public array $relays = ['brassage_1' => true, 'brassage_2' => true, 'brassage_3' => true, 'pompe_remontee' => true, 'pompe_refuge' => true, 'ecumeur' => false, 'pompe_osmolateur' => false, 'refuge_eclairage' => false, 'moteur_filtre_rouleau' => false, 'dose_1' => false, 'dose_2' => false, 'dose_3' => false, 'nourrisseur' => false];
     /** @var list<string> */
     public array $commands = [];
     public bool $down = false;
