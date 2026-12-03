@@ -1,6 +1,6 @@
 """Rend opaques les couleurs d'un 3MF exporté par OpenSCAD (displaycolor="#RRGGBB00" → "#RRGGBBFF").
 
-Usage : python3 scripts/tools/3mf_opaque.py impression-3d/stl/assemblage.3mf
+Usage : python3 scripts/tools/3mf_opaque.py impression-3d/boitier-reef-pi/assemblage.3mf
 """
 import re
 import sys

@@ -1,9 +1,9 @@
-// Boîtier AQUA à imprimer en 3D : façade aux 15 connecteurs aviation GX-12 (nom au-dessus de chaque trou, nombre
+// Boîtier AQUA à imprimer en 3D : façade aux 16 connecteurs aviation GX-12 (nom au-dessus de chaque trou, nombre
 // de broches en dessous), couvercle vissé, support de la carte d'extension GPIO en T, fixation sur la plaque par 4 vis
 // de 2 mm fraisées dans le fond (posées avant les connecteurs).
 // Même liste de connecteurs que la page Câblage › Connecteurs (src/Domain/Connectors.php).
 //
-// Rendu des STL : make impression-3d  (OpenSCAD dans Docker) → impression-3d/stl/
+// Rendu des STL : make impression-3d  (OpenSCAD dans Docker) → impression-3d/boitier-reef-pi/
 // Une pièce à la fois : piece = "boitier" | "couvercle" | "support_gpio" ; "tout" = vue d'ensemble ;
 // "plan_facade" / "plan_arriere" / "plan_couvercle" = plans 2D (SVG, DXF).
 
@@ -24,9 +24,9 @@ avant_trou = 1.7;       // avant-trou d'une vis de 2 mm autotaraudeuse dans le p
 vis_fond = [[14, 36], [161, 36], [14, 106], [161, 106]];   // vis de 2 mm fraisées côté intérieur (hors connecteurs et support)
 
 /* [Façade : trous GX-12] */
-marge = 10;             // bords gauche / droit
+largeur = 175;          // façade (plateau 180 × 180, plaque de montage inchangée)
 marge_v = 3.5;          // bords haut / bas
-pas_x = 31;             // entraxe horizontal (écrou et clé)
+pas_x = 38;             // entraxe horizontal (écrou, clé et nom)
 pas_y = 27.5;             // entraxe vertical
 diametre_trou = 12.2;   // filetage M12 + jeu
 degage = 9;             // rayon libre autour du trou (collerette de l'embase)
@@ -56,8 +56,11 @@ nappe = [62, 12];       // fente de la nappe 40 fils (la fiche IDC passe)
 nappe_u = 106;          // en face du connecteur GPIO du Pi posé debout derrière le boîtier
 nappe_z = 62;
 passe_fil_d = 12.5;     // presse-étoupe PG7 : alimentations 12 V et 5 V, au-dessus du convertisseur
-passe_fil_u = [20, 45]; // ALIM 12 V, ALIM 5 V
+passe_fil_u = [20, 45]; // IN 12 V, IN 5 V
 passe_fil_z = 40;
+jack_out_d = 12.2;      // embase jack DC 5,5 × 2,1 à visser (filetage 12 mm, collerette Ø 20 à l'extérieur, corps 18 mm)
+jack_out_u = [20, 45];  // OUT 12 V (ventilateur du Pi), OUT 5 V (Raspberry), au-dessus des presse-étoupes IN
+jack_out_z = 80;
 
 /* [Carte GPIO en T (« GPIO Extension Board », mesurée sur photo avec règle)] */
 longueur_carte = 72;    // du bord arrière (connecteur de nappe) au bout du pied
@@ -68,18 +71,19 @@ appui_y = 7;            // bord arrière → appuis sous les extrémités de la 
 entretoise = 25;        // hauteur sous la carte : broches mâles + fiches Dupont femelles
 recul_carte = 6;        // paroi arrière → bord arrière de la carte
 
-// 3 rangées de 5 (plateau 180 × 180) : 1 = appareils 12 V commutés · 2 = détecteur 12 V, rallonges (5 V), sondes de
-// température (3,3 V) · 3 = sondes I²C (3,3 V) puis contacts secs (embases mâles)
+// 4 rangées de 4 (plateau 180 × 180) : 1 = appareils 12 V commutés · 2 = nourrisseur, détecteur 12 V, rallonges (5 V) ·
+// 3 = sondes de température et I²C (3,3 V), niveau osmolateur · 4 = contacts secs (embases mâles)
 rangees = [
-    [["POMPE OSMO", 2], ["ÉCL. REFUGE", 2], ["FILTRE", 4], ["DOSEUSES", 4], ["NOURRISSEUR", 2]],
-    [["FUITE", 4], ["RALLONGE 1", 7], ["RALLONGE 2", 4], ["T° EAU", 3], ["T° AIR", 3]],
-    [["pH ORP SAL", 4], ["NIVEAU OSMO", 3], ["CUVE OSMO", 2], ["BAILLING", 4], ["ÉCUMEUR", 2]],
+    [["POMPE OSMO", 2], ["ÉCL. REFUGE", 2], ["FILTRE", 4], ["DOSEUSES", 4]],
+    [["NOURRISSEUR", 2], ["FUITE", 4], ["RALLONGE 1", 7], ["RALLONGE 2", 4]],
+    [["T° EAU", 3], ["T° AIR", 3], ["pH ORP SAL", 4], ["NIVEAU OSMO", 3]],
+    [["CUVE OSMO", 2], ["BAILLING", 4], ["ÉCUMEUR", 2], ["REFUGE HAUT", 2]],
 ];
 
 $fn = 64;
 colonnes = max([for (r = rangees) len(r)]);
-largeur = colonnes * pas_x + 2 * marge;           // 5 colonnes : 175 mm (plateau 180 × 180)
-hauteur = len(rangees) * pas_y + 2 * marge_v;     // corps sans le couvercle : 89,5 mm
+marge = (largeur - colonnes * pas_x) / 2;         // bords gauche / droit : 11,5 mm
+hauteur = len(rangees) * pas_y + 2 * marge_v;     // corps sans le couvercle : 117 mm
 
 // ---------------------------------------------------------------- façade (2D : x vers la droite, y vers le haut)
 function centre(i, j) = [
@@ -120,12 +124,15 @@ module sur_arriere(e) { translate([largeur, profondeur, 0]) rotate([90, 0, 180])
 module arriere_trous() {
     translate([nappe_u, nappe_z]) square(nappe, center = true);
     for (u = passe_fil_u) translate([u, passe_fil_z]) trou_goutte(passe_fil_d);
+    for (u = jack_out_u) translate([u, jack_out_z]) trou_goutte(jack_out_d);
 }
 
 module arriere_textes() {
     translate([nappe_u, nappe_z + nappe[1] / 2 + 2]) texte("NAPPE GPIO (Pi)", taille_nom, "bottom");
-    translate([passe_fil_u[0], passe_fil_z + passe_fil_d / 2 + 3]) texte("ALIM 12 V", taille_nom, "bottom");
-    translate([passe_fil_u[1], passe_fil_z + passe_fil_d / 2 + 3]) texte("ALIM 5 V", taille_nom, "bottom");
+    translate([passe_fil_u[0], passe_fil_z + passe_fil_d / 2 + 3]) texte("IN 12 V", taille_nom, "bottom");
+    translate([passe_fil_u[1], passe_fil_z + passe_fil_d / 2 + 3]) texte("IN 5 V", taille_nom, "bottom");
+    translate([jack_out_u[0], jack_out_z + 10 + 1.5]) texte("OUT 12 V", taille_nom, "bottom");
+    translate([jack_out_u[1], jack_out_z + 10 + 1.5]) texte("OUT 5 V", taille_nom, "bottom");
 }
 
 // ---------------------------------------------------------------- couvercle (2D, vu de dessus, façade en bas)

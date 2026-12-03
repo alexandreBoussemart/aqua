@@ -1,10 +1,10 @@
 // Boîtier du Raspberry Pi 4 à imprimer en 3D, dans l'esprit des boîtiers Pi 4 de Thingiverse : base (entretoises,
-// accès microSD) + couvercle coupé au ras de la carte (découpes des ports, ventilateur 30 mm au-dessus du SoC,
+// accès microSD) + couvercle coupé au ras de la carte (découpes des ports, ventilateur 40 mm 12 V au-dessus du SoC,
 // fente de la nappe GPIO 40 fils, aérations), assemblés par 4 vis M2. Monté debout sur l'équerre de la plaque :
 // 4 vis M2 × 8 passées par l'arrière de l'équerre, vissées dans le fond (avant-trous + plots sous la carte).
 // Cotes du Pi 4 : plan mécanique officiel (carte 85 × 56, trous à 3,5 mm des bords, entraxe 58 × 49).
 //
-// Rendu des STL : make impression-3d → impression-3d/stl/pi_base.stl, pi_couvercle.stl
+// Rendu des STL : make impression-3d → impression-3d/boitier-reef-pi/pi_base.stl, pi_couvercle.stl
 // piece = "pi_base" | "pi_couvercle" | "tout" (vue d'ensemble).
 
 piece = "tout";
@@ -21,11 +21,11 @@ vis_d = 2.4;            // vis de 2 mm
 avant_trou = 1.7;
 
 /* [Ventilateur] */
-ventilo = 30;           // 30 × 30 × 10 mm, 5 V (un 40 mm déborderait sur la fente de la nappe)
-ventilo_entraxe = 24;
+ventilo = 40;           // 40 × 40 × 10 mm, 12 V (prise « OUT 12 V » du boîtier des connecteurs)
+ventilo_entraxe = 32;
 ventilo_vis_d = 3.2;    // vis fournies avec le ventilateur (M3 / M2,5)
-ventilo_centre = [29.5, 31];  // au-dessus du SoC BCM2711 (repère de la carte)
-fil_ventilo_d = 5;      // passage du câble du ventilateur (alimenté par le convertisseur 5 V : la nappe occupe tout le connecteur GPIO)
+ventilo_centre = [29.5, 24];  // sur le SoC BCM2711, décalé vers l'USB-C pour laisser 1 mm avant la fente de la nappe
+fil_ventilo_d = 5;      // passage du câble du ventilateur (alimenté en 12 V par le boîtier des connecteurs : la nappe occupe tout le connecteur GPIO)
 
 $fn = 48;
 
@@ -146,3 +146,7 @@ else if (piece == "tout") {
     pi_fantome();
     color("LightSteelBlue", 0.55) translate([0, 0, 25]) pi_couvercle();
 }
+
+// le cadre du ventilateur ne doit pas mordre sur la fente de la nappe ni sur les parois
+assert(ventilo_centre[1] + (ventilo + 3) / 2 <= nappe[0][1], "ventilateur sur la fente de la nappe");
+assert(ventilo_centre[1] - (ventilo + 3) / 2 >= -jeu, "ventilateur dans la paroi côté USB-C");

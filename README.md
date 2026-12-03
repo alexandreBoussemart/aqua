@@ -9,7 +9,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 ## Fonctionnalités
 
 ### Accueil (tableau de bord)
-- **To Do list** : tâches signalées par les capteurs (cuve d'eau osmosée vide, fuite, filtre à rouleau bloqué, bidon Balling ou rouleau de papier bientôt vide, alimentation trop faible ou surchauffe du Pi, carte SD presque pleine) et entretiens en retard (analyses, changement d'eau, nettoyages).
+- **To Do list** : tâches signalées par les capteurs (cuve d'eau osmosée vide, fuite, refuge sur le point de déborder, filtre à rouleau bloqué, bidon Balling ou rouleau de papier bientôt vide, alimentation trop faible ou surchauffe du Pi, carte SD presque pleine) et entretiens en retard (analyses, changement d'eau, nettoyages).
 - **Actions rapides** : interrupteur « Activer l'osmolateur » et boutons de pause minutée, chacun avec sa croix ✕ pour reprendre tout de suite.
   - **Pause écumeur**, **Pause osmolateur**, **Pause brassage**, **Pause pompe de remontée** : seules les pompes qui tournaient sont coupées, et seules elles sont rallumées à la fin.
   - **Changement d'eau** : met les quatre en pause d'un coup.
@@ -68,7 +68,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - Sécurités : une pompe à la fois, 100 ml et 600 s max. par dose, créneau manqué rattrapé dans les 5 min seulement, watchdog de 3 s.
 
 ### Nourrissage
-- Nourrisseur à moteur 12 V : créneaux (heure, portions, jours), durée d'une portion, test d'une portion, historique.
+- Nourrisseur à moteur 12 V : créneaux (heure, portions, jours), durée d'une portion, test d'une portion, historique. Nourrisseur à imprimer fourni (`impression-3d/feeder/`) : disque doseur à 12 alvéoles et moteur N20 12 V 10 tr/min, **0,5 s = 1 alvéole** (≈ 0,06 ou 0,13 ml selon le disque).
 - **Mode nourrissage** : à chaque repas, les pompes de brassage qui tournent sont coupées, puis **15 s d'attente pour que l'eau se calme** avant de distribuer (0 à 60 s réglables). Elles repartent seules au bout de 3 min (réglable). L'écumeur n'est pas coupé.
 
 ### Système (sous-onglets)
@@ -78,7 +78,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 
 ### Câblage et schéma
 - **Câblage** : GPIO (connecteur du Pi), prises (3 rallonges), circuit 12 V, modules relais, capteurs (contact sec, détecteur de fuite 12 V à sortie relais avec ses 5 fils, 1-Wire), connecteur des futures sondes pH / ORP / salinité.
-- **Câblage › Connecteurs** : les 15 connecteurs aviation GX-12 en façade du boîtier (rallonges 1 et 2, pompe osmolateur, éclairage refuge, filtre à rouleau, pompes doseuses, nourrisseur, détecteur de fuite, capteurs osmolateur, réserve d'eau osmosée, bailling, écumeur, sondes de température eau et air, sondes pH / ORP / salinité) : dessin de la face avec la couleur de chaque broche, tableau broche par broche (côté boîtier : broche du Pi / relais / alimentation ; côté appareil : fil), règles de détrompage (embase femelle pour tout connecteur sous tension, connecteurs de même genre et même nombre de broches à repérer) et conseils de montage.
+- **Câblage › Connecteurs** : les 16 connecteurs aviation GX-12 en façade du boîtier (rallonges 1 et 2, pompe osmolateur, éclairage refuge, filtre à rouleau, pompes doseuses, nourrisseur, détecteur de fuite, capteurs osmolateur, réserve d'eau osmosée, bailling, écumeur, trop-plein du refuge, sondes de température eau et air, sondes pH / ORP / salinité) : dessin de la face avec la couleur de chaque broche, tableau broche par broche (côté boîtier : broche du Pi / relais / alimentation ; côté appareil : fil), règles de détrompage (embase femelle pour tout connecteur sous tension, connecteurs de même genre et même nombre de broches à repérer) et conseils de montage.
 - **Schéma de branchement** général.
 
 ### Automatismes et sécurités
@@ -87,6 +87,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - **Cuve d'eau osmosée** vide : alerte et tâche (l'osmolateur continue normalement).
 - **Bailling** : surveillance des 3 réservoirs.
 - **Détecteur de fuite** : alerte critique.
+- **Trop-plein du refuge** : flotteur anti-débordement (GPIO 0, broche 27, masse broche 25). S'il se déclenche, la pompe du refuge (prise n° 4) est coupée tout de suite, et recoupée tant que le niveau reste haut, même si on la rallume ; alerte critique (mail, iPhone) et tâche dans la To Do list. Elle n'est **pas rallumée automatiquement** (l'écoulement est sans doute bouché) : une fois le niveau redescendu, la tuile reste en erreur « pompe toujours coupée » jusqu'à ce qu'on rallume la prise n° 4 depuis l'accueil. Surveillance activable (Configuration › Interrupteurs), sens du flotteur réglable (page Capteurs). Sur le Pi : `force_eeprom_read=0` dans `/boot/firmware/config.txt` (GPIO 0 sert normalement à lire l'EEPROM d'une carte HAT).
 - **Sécurité chauffage** : relais coupé au-dessus de la température max., rallumé 0,5 °C en dessous.
 - **Éclairage du refuge** en plage horaire.
 - **Suivi de l'évaporation** : durée de chaque remplissage de l'osmolateur. Alerte chaque matin si l'appoint de la veille est anormal (plus du double de l'habitude : fuite ? ; nul : osmolateur bloqué ?).
@@ -149,7 +150,7 @@ En local, le GPIO est simulé : un faux `RPi.GPIO` lit les entrées dans `docker
 | `make e2e` | test de bout en bout, puis suppression des données qu'il a créées |
 | `make e2e-ci` | test de bout en bout dans un environnement neuf, comme la CI GitHub |
 | `make css` / `make css-watch` | compile le SCSS (Dart Sass + Autoprefixer) |
-| `make impression-3d` | régénère les STL (boîtier des connecteurs, boîtier du Pi, plaque, ensemble monté `assemblage.stl` / `.3mf` ; `impression-3d/stl`, OpenSCAD dans Docker) |
+| `make impression-3d` | régénère les STL (boîtier des connecteurs, boîtier du Pi, plaque, ensemble monté `assemblage.stl` / `.3mf` ; `impression-3d/boitier-reef-pi`, OpenSCAD dans Docker) |
 | `make db` / `make pma` / `make mail` | client MariaDB / phpMyAdmin / Mailpit |
 | `make deploy` | depuis le Mac : met à jour le Pi par SSH (`make pi-deploy`) |
 
@@ -184,7 +185,9 @@ Sécurités :
 - auto-contrôle du service et du planificateur (relancés par Docker s'ils se figent).
 
 ### Impression 3D : boîtiers et plaque de montage
-Tout s'imprime sur un plateau de 180 × 180 : **boîtier des connecteurs** (façade aux 15 connecteurs GX-12 nommés, couvercle vissé gravé « Reef-pi » avec le poisson-clown, support de la carte d'extension GPIO en T, passages pour la nappe du Pi et les alimentations 12 V / 5 V), **boîtier du Raspberry Pi 4** (ventilateur 30 mm, découpes des ports, fente de la nappe) et **plaque de montage** d'une seule pièce de 178 × 178 (boîtier des connecteurs devant, Pi debout derrière sur une équerre, nappe GPIO en face de la fente du boîtier, convertisseur 12 V → 5 V 5 A, support du connecteur 12 V). Décor récifal repris du site : poissons (chirurgiens bleu et jaune, chelmon, poisson-clown), crevette, coraux et algues, gravés en creux sur les flancs du boîtier et au dos de l'équerre du Pi (sans support). STL prêts à imprimer, ensemble monté à visualiser (`assemblage.3mf`), visserie et montage : [`impression-3d/`](impression-3d/README.md).
+Tout s'imprime sur un plateau de 180 × 180 : **boîtier des connecteurs** (façade aux 16 connecteurs GX-12 nommés, couvercle vissé gravé « Reef-pi » avec le poisson-clown, support de la carte d'extension GPIO en T, passages pour la nappe du Pi et les alimentations 12 V / 5 V « IN », deux jacks DC « OUT 5 V » / « OUT 12 V » au dos pour alimenter le Pi et son ventilateur), **boîtier du Raspberry Pi 4** (ventilateur 40 mm 12 V, découpes des ports, fente de la nappe) et **plaque de montage** d'une seule pièce de 178 × 178 (boîtier des connecteurs devant, Pi debout derrière sur une équerre, nappe GPIO en face de la fente du boîtier, convertisseur 12 V → 5 V 5 A, support du connecteur 12 V). Décor récifal repris du site : poissons (chirurgiens bleu et jaune, chelmon, poisson-clown), crevette, coraux et algues, gravés en creux sur les flancs du boîtier et au dos de l'équerre du Pi (sans support). STL prêts à imprimer, ensemble monté à visualiser (`assemblage.3mf`), visserie et montage : [`impression-3d/`](impression-3d/README.md).
+
+**Nourrisseur automatique** (`impression-3d/feeder/`) : trémie de ≈ 150 ml à fond en entonnoir, disque doseur à 12 alvéoles (Ø 5 ou Ø 3,5 pour de très petites quantités) entraîné par un motoréducteur N20 12 V 10 tr/min (une alvéole toutes les 0,5 s), tout le nourrisseur hors de l'aquarium, côté pièce (seul le bout d'un tube de descente incliné passe au-dessus de l'eau, contre l'humidité), potence à pince pour vitre de 8 mm ou de 10 mm collée sous le socle, couvercle avec godet à dessiccant et capuchon au poisson-clown en relief, tout imprimable sans support ; moteur sans polarité à respecter, branché sur le connecteur « NOURRISSEUR ».
 
 ## Planification des tâches
 

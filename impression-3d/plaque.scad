@@ -4,8 +4,8 @@
 // de 4 mm à 51 mm) et l'équerre du connecteur d'alimentation 12 V.
 // Vis de 2 mm autotaraudeuses (avant-trous) ; plaque fixée à son support par 4 vis Ø 4 fraisées.
 //
-// Rendu des STL : make impression-3d → impression-3d/stl/plaque.stl
-// piece = "plaque" | "tout" (ensemble monté : stl/assemblage.stl, assemblage.3mf en couleurs).
+// Rendu des STL : make impression-3d → impression-3d/boitier-reef-pi/plaque.stl
+// piece = "plaque" | "tout" (ensemble monté : boitier-reef-pi/assemblage.stl, assemblage.3mf en couleurs).
 
 use <boitier-connecteurs.scad>
 use <boitier-pi.scad>
