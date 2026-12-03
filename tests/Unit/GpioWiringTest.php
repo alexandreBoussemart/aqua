@@ -43,7 +43,7 @@ final class GpioWiringTest extends TestCase
     {
         $config = self::gpioConfig();
         self::assertSame(array_keys(Equipment::RELAYS), array_keys($config['relays']));
-        foreach ([...Levels::ECUMEUR_INPUTS, ...Levels::OSMOLATEUR_INPUTS, ...Levels::BAILLING_INPUTS, ...Levels::CUVE_OSMOSE_INPUTS, ...Levels::FILTRE_ROULEAU_INPUTS] as $input) {
+        foreach ([...Levels::ECUMEUR_INPUTS, ...Levels::OSMOLATEUR_INPUTS, ...Levels::BAILLING_INPUTS, ...Levels::CUVE_OSMOSE_INPUTS, ...Levels::FILTRE_ROULEAU_INPUTS, ...Levels::FUITE_INPUTS, ...Levels::REFUGE_TROP_PLEIN_INPUTS] as $input) {
             self::assertArrayHasKey($input, $config['inputs']);
         }
     }
@@ -157,6 +157,7 @@ final class GpioWiringTest extends TestCase
         self::assertSame(['Niveau bas', 'Niveau OK'], [$sensors['bailling_2']['closed_means'], $sensors['bailling_2']['open_means']], 'sens par défaut');
         self::assertSame(['Niveau OK', 'Niveau bas'], [$sensors['bailling_1']['closed_means'], $sensors['bailling_1']['open_means']], 'sens inversé');
         self::assertSame(25, GpioWiring::nearestGround(26), 'détecteur de fuite : masse broche 25');
+        self::assertSame(25, GpioWiring::nearestGround(27), 'trop-plein du refuge (GPIO 0) : masse broche 25');
     }
 
     public function testProbeConnectorIsReservedAndFree(): void

@@ -54,6 +54,10 @@ final class Reminders
     public const STATE_TASKS = [
         Equipment::CUVE_OSMOSE => ['state_1' => "Remplir la cuve d'eau osmosée (niveau bas) !"],
         Equipment::FUITE => ['state_1' => 'Fuite détectée : vérifier autour de l\'aquarium et de la décante !'],
+        Equipment::REFUGE_TROP_PLEIN => [
+            'state_1' => "Refuge sur le point de déborder (pompe coupée) : vérifier l'écoulement du refuge !",
+            'state_5' => "Déboucher l'écoulement du refuge puis rallumer sa pompe (prise n° 4) !",
+        ],
         Equipment::DISQUE => ['state_1' => 'Libérer de la place sur la carte SD du Pi (espace disque presque plein) !'],
         Equipment::BIDONS => ['state_1' => 'Remplir le bidon Balling bientôt vide (voir Pompes doseuses) !'],
         Equipment::ROULEAU => ['state_1' => 'Prévoir un rouleau de papier neuf pour le filtre à rouleau (bientôt fini) !'],

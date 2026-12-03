@@ -15,6 +15,7 @@ final class Levels
     public const CUVE_OSMOSE_INPUTS = ['cuve_osmose'];
     public const FILTRE_ROULEAU_INPUTS = ['filtre_rouleau'];
     public const FUITE_INPUTS = ['fuite'];
+    public const REFUGE_TROP_PLEIN_INPUTS = ['refuge_trop_plein'];
 
     /**
      * Capteurs de niveau (page Capteurs) : libellé, état normal, état d'alerte et valeur brute qui signale l'alerte
@@ -25,6 +26,7 @@ final class Levels
         'osmolateur_trop_haut' => ['label' => 'Osmolateur : niveau trop haut', 'ok' => 'Niveau normal', 'alert' => 'Niveau trop haut', 'alert_raw' => 1],
         'cuve_osmose' => ['label' => "Cuve d'eau osmosée", 'ok' => 'Niveau OK', 'alert' => 'Niveau bas', 'alert_raw' => 0],
         'fuite' => ['label' => 'Détecteur de fuite', 'ok' => 'Sec', 'alert' => 'Fuite détectée', 'alert_raw' => 0],
+        'refuge_trop_plein' => ['label' => 'Refuge : trop-plein', 'ok' => 'Niveau normal', 'alert' => 'Niveau trop haut', 'alert_raw' => 0],
         'filtre_rouleau' => ['label' => 'Filtre à rouleau : niveau', 'ok' => 'Niveau normal', 'alert' => 'Niveau trop haut (papier encrassé)', 'alert_raw' => 0],
         'ecumeur_godet' => ['label' => 'Écumeur : godet', 'ok' => 'Godet OK', 'alert' => 'Godet trop plein', 'alert_raw' => 0],
         'bailling_1' => ['label' => 'Bailling : capteur 1', 'ok' => 'Niveau OK', 'alert' => 'Niveau bas', 'alert_raw' => 0],
@@ -92,6 +94,15 @@ final class Levels
         return (int)$values['fuite'] === 0
             ? ['state_1', true, 'Détecteur de fuite - ERREUR - fuite détectée !']
             : ['state_2', false, 'Détecteur de fuite - sec'];
+    }
+
+    /**
+     * Refuge : true si le flotteur anti-débordement est déclenché (contact fermé, sens réglable page Capteurs).
+     * @param array<string, int> $values
+     */
+    public static function refugeTropPlein(array $values): bool
+    {
+        return (int)$values['refuge_trop_plein'] === 0;
     }
 
     /**
