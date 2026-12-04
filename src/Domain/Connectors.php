@@ -39,7 +39,7 @@ final class Connectors
 
     /**
      * Dans l'ordre de la façade (rangées de 4, de gauche à droite, de haut en bas : rangees de
-     * impression-3d/boitier-connecteurs.scad) : le numéro gravé à côté de chaque trou est la position dans cette liste.
+     * impression-3d/boitier-reef-pi/boitier-connecteurs.scad) : le numéro gravé à côté de chaque trou est la position dans cette liste.
      * @var array<string, array{label: string, icon: string, detail: string, pins: list<array{string, ?string, ?int, string}>}>
      */
     public const CONNECTORS = [

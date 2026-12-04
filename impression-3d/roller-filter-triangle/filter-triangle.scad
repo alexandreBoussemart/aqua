@@ -25,7 +25,7 @@ noir  = "#1E1E1E";
 rouge = "#C81E1E";
 
 ORIG = "sources/";            // supports 113 mm d'origine déjà imprimés (on en reprend les têtes, pas à réimprimer)
-ICI  = "";                    // pièces inchangées copiées dans ce dossier
+ICI  = "stl/";                // STL à imprimer (pièces conservées et plaques réimprimées)
 
 // ---------------------------------------------------------------- cotes
 // Largeur (X) : celle du bac 113 mm. Faces des parois latérales et des plaques des supports.
@@ -208,8 +208,8 @@ module a_plat(cote) {
 function fichier_support(r, c) = str(r == "propre" ? "2. Clean Roll Holder triangle " : "3. Dirty Roll Holder triangle ",
                                      c == "gauche" ? "left" : "right", r == "sale" && c == "gauche" ? " motor" : "", " black - reprint.stl");
 module support_stl(r, c) {
-    if (c == "gauche") rotate([0, -90, 0]) translate([0, 0, -plaque_g[1]]) import(fichier_support(r, c));
-    else               rotate([0, 90, 0]) translate([0, 0, plaque_d[0]]) import(fichier_support(r, c));
+    if (c == "gauche") rotate([0, -90, 0]) translate([0, 0, -plaque_g[1]]) import(str(ICI, fichier_support(r, c)));
+    else               rotate([0, 90, 0]) translate([0, 0, plaque_d[0]]) import(str(ICI, fichier_support(r, c)));
 }
 
 // ---------------------------------------------------------------- pièces conservées (assemblage)

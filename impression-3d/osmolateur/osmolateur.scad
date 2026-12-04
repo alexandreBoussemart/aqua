@@ -112,7 +112,7 @@ module pont_fils(z0) {
 // cercle de l'œil et contour de la pectorale laissés à la surface (svg/poisson-*.svg, 140 × 84)
 module poisson(l) {
     k = l / 140;
-    module forme(f) scale(k) import(str("../svg/poisson-", f, ".svg"), dpi = 25.4);
+    module forme(f) scale(k) import(str("svg/poisson-", f, ".svg"), dpi = 25.4);
     oeil = [115 * k, (84 - 38) * k];
     translate([-70 * k, -42 * k]) difference() {
         forme("silhouette");

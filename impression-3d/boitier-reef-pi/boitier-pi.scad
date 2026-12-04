@@ -7,7 +7,7 @@
 // mêmes vis ferment le boîtier et le fixent.
 // Cotes du Pi 4 : plan mécanique officiel (carte 85 × 56, trous à 3,5 mm des bords, entraxe 58 × 49).
 //
-// Rendu des STL : make impression-3d → impression-3d/boitier-reef-pi/pi_base noir.stl, pi_couvercle rouge.stl
+// Rendu des STL : make impression-3d → impression-3d/boitier-reef-pi/stl/4. Base Pi noir.stl, 5. Couvercle Pi rouge.stl
 // piece = "pi_base" | "pi_couvercle" | "tout" (vue d'ensemble).
 
 use <decor.scad>

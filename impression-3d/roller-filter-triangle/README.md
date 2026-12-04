@@ -13,12 +13,12 @@ tuyau Ø 25**.
 | Hauteur (sous le bac → haut des flasques) | ≈ 221 mm | **255 mm** |
 | Bac | 161 × 174 × 155, U | **130 × 176 × 174, V de 145 mm de profondeur** (pentes à 20°, fond de 60 mm) |
 
-`preview-3d.png` / `preview-profile.png` : ensemble monté. `Assembly_triangle.stl` / `.3mf` (noir, rouge, papier, tuyaux en bleu) :
+`preview-3d.png` / `preview-profile.png` : ensemble monté. `stl/Assembly_triangle.stl` / `.3mf` (noir, rouge, papier, tuyaux en bleu) :
 à ouvrir dans le trancheur pour voir le résultat, **pas à imprimer**.
 
 ## À imprimer (5 pièces nouvelles, toutes < 180 × 180 × 180)
 
-| Fichier | Pièce | Encombrement | Impression |
+| Fichier (`stl/`) | Pièce | Encombrement | Impression |
 |---|---|---|---|
 | `1. Tank triangle 113mm black - reprint.stl` | bac en V (avec les 12 pions des plaques et le bord de déversement) | 151 × 176 × 174 | debout, ouverture en haut, sans support (pentes à 20° de la verticale, pions horizontaux de 6 mm, dessous du bec à 45°) |
 | `2. Clean Roll Holder triangle left black - reprint.stl` | rouleau propre, plaque côté moteur | 143 × 95 × 9 | à plat (rebord vers le haut) |
@@ -82,16 +82,7 @@ ont pas besoin : l'assemblage reprend les plaques déjà exportées). Le dossier
 `roller-filter/` (bac en U) n'est plus dans le dépôt. Régénérer :
 
 ```bash
-cd impression-3d && docker run --rm -v "$PWD":/w -w /w/roller-filter-triangle openscad/openscad:dev sh -c '
-  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$1\"" -o "$2" filter-triangle.scad; }
-  r bac "1. Tank triangle 113mm black - reprint.stl"
-  r propre_gauche "2. Clean Roll Holder triangle left black - reprint.stl"
-  r propre_droite "2. Clean Roll Holder triangle right black - reprint.stl"
-  r sale_gauche "3. Dirty Roll Holder triangle left motor black - reprint.stl"
-  r sale_droite "3. Dirty Roll Holder triangle right black - reprint.stl"
-  openscad --backend=manifold --export-format=binstl -o Assembly_triangle.stl filter-triangle.scad
-  openscad --backend=manifold --enable=lazy-union -o Assembly_triangle.3mf filter-triangle.scad'
-python3 -I ../scripts/tools/3mf_opaque.py roller-filter-triangle/Assembly_triangle.3mf
+make impression-3d     # tous les STL, dont roller-filter-triangle/stl/ (seuls les 5 « - reprint » et l'assemblage sont régénérés)
 ```
 
 Vérifié sur l'ensemble monté (intersections calculées) : aucune collision entre les nouvelles pièces et les pièces

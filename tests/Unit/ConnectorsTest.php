@@ -89,7 +89,7 @@ final class ConnectorsTest extends TestCase
     /** Numéros gravés sur la façade : même ordre et mêmes nombres de broches que rangees dans boitier-connecteurs.scad. */
     public function testNumbersFollowTheFacadeOfThePrintedBox(): void
     {
-        $scad = (string)file_get_contents(dirname(__DIR__, 2) . '/impression-3d/boitier-connecteurs.scad');
+        $scad = (string)file_get_contents(dirname(__DIR__, 2) . '/impression-3d/boitier-reef-pi/boitier-connecteurs.scad');
         self::assertSame(1, preg_match('/^rangees = \[(.*?)^\];/ms', $scad, $m));
         preg_match_all('/\["[^"]+", (\d+)\]/', $m[1], $pins);
         $connectors = Connectors::all(self::gpioConfig());
