@@ -39,9 +39,9 @@
             <div class="gx-head">
                 {{ _self.face(c, kinds) }}
                 <div>
-                    <h3><i class="fa {{ c.icon }}"></i> {{ c.label }}</h3>
+                    <h3><span class="gx-number" title="Numéro gravé sur la façade du boîtier">{{ c.number }}</span> <i class="fa {{ c.icon }}"></i> {{ c.label }}</h3>
                     <span class="gx-badge">{{ c.count }} broches</span>
-                    <span class="gx-badge {{ c.powered ? 'is-powered' : 'is-contact' }}">{{ c.powered ? 'sous tension · embase femelle' : 'contact sec · embase mâle' }}</span>
+                    <span class="gx-badge {{ c.powered ? 'is-powered' : 'is-contact' }}">{{ c.powered ? 'sous tension' : 'contact sec' }}</span>
                     <p class="gx-detail">{{ c.detail }}</p>
                 </div>
             </div>
@@ -65,20 +65,19 @@
 <div class="row">
     <div class="col-md-6 col-sm-12 col-xs-12">
         <div class="x_panel">
-            <div class="x_title"><h2><i class="fa fa-exclamation-triangle"></i> Détrompage <small>ne pas pouvoir brancher du 12 V sur un GPIO</small></h2><div class="clearfix"></div></div>
+            <div class="x_title"><h2><i class="fa fa-exclamation-triangle"></i> Détrompage <small>ne jamais brancher du 12 V sur un GPIO</small></h2><div class="clearfix"></div></div>
             <div class="x_content2">
                 <ol class="relay-steps">
-                    <li><strong>Deux genres</strong> : connecteurs <em>sous tension</em> (12 V, 5 V ou 3,3 V sortent du boîtier) en <strong>embase femelle</strong> sur le boîtier, fiche mâle côté câble (version « inversée » des GX-12) ;
-                        connecteurs <em>contact sec</em> (flotteurs seuls) en embase mâle. Une fiche d'une famille n'entre pas dans l'autre, et aucune broche sous tension n'est à nu boîtier débranché.</li>
-                    <li><strong>Même genre, même nombre de broches</strong> : ces connecteurs restent enfichables entre eux. Les repérer par une <strong>bague de couleur</strong> ou une étiquette identique sur l'embase et la fiche :
+                    <li><strong>Paires standard partout</strong> : <strong>embase mâle</strong> sur le boîtier, fiche femelle côté câble, pour les {{ connectors|length }} connecteurs (ils sont branchés une fois pour toutes). Seul le nombre de broches empêche d'en intervertir deux, et les broches des connecteurs sous tension sont à nu boîtier débranché.</li>
+                    <li><strong>Même nombre de broches</strong> : ces connecteurs sont enfichables entre eux. Chaque trou de la façade porte son <strong>numéro gravé</strong> (celui de la carte ci-dessus) : écrire le même numéro sur le câble, près de la fiche, <strong>avant le premier branchement</strong>. Groupes à ne pas confondre :
                         <ul class="gx-groups">
                             {% for g in lookalikes %}
-                                <li><span class="gx-badge {{ g.powered ? 'is-powered' : 'is-contact' }}">{{ g.count }} broches · {{ g.powered ? 'sous tension' : 'contact sec' }}</span> {{ g.labels|join(', ') }}</li>
+                                <li><span class="gx-badge{{ g.mixed ? ' is-powered' : '' }}">{{ g.count }} broches</span> {{ g.labels|join(', ') }}{% if g.mixed %} <em>(mélange sous tension et capteurs : une erreur envoie du 12 V sur un GPIO)</em>{% endif %}</li>
                             {% endfor %}
                         </ul>
                     </li>
                     <li><strong>Ordre des broches</strong> : sur les connecteurs 12 V, le <strong>− 12 V est toujours en broche 1</strong> et le + en broche 2 ; les signaux du Pi viennent après. Les sondes de température (eau et air) sont câblées à l'identique : les intervertir est sans risque (chaque sonde est reconnue par son identifiant).</li>
-                    <li>Ne jamais brancher ou débrancher un connecteur 12 V <strong>appareil en marche</strong> : couper le relais ou l'alimentation avant (étincelle sur les contacts).</li>
+                    <li>Ne jamais brancher ou débrancher un connecteur <strong>boîtier sous tension</strong> (broches mâles à nu) ni un connecteur 12 V <strong>appareil en marche</strong> : couper le relais ou l'alimentation avant (étincelle sur les contacts).</li>
                 </ol>
             </div>
         </div>
