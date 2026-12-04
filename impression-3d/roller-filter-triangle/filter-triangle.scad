@@ -6,16 +6,16 @@
 // Plaques collées sur des pions imprimés avec le bac (pas de vis).
 // Toutes les autres pièces sont celles déjà imprimées (copiées dans ce dossier, inchangées).
 //
-//   piece = "bac"            -> 1. Kosz_triangle_113mm noir - à réimprimer.stl
+//   piece = "bac"            -> 1. Tank triangle 113mm black - reprint.stl
 //   piece = "propre_gauche"  -> 2. support rouleau propre, côté moteur (gauche)
 //   piece = "propre_droite"  -> 2. support rouleau propre, côté flotteur (droite)
 //   piece = "sale_gauche"    -> 3. support rouleau sale, côté moteur (reçoit le support moteur)
-//   piece = "sale_droite"    -> 3. support rouleau sale, côté flotteur (reçoit le docisk du moteur)
+//   piece = "sale_droite"    -> 3. support rouleau sale, côté flotteur (reçoit le clamp du moteur)
 //   piece = "tout"           -> ensemble monté (assemblage, pas à imprimer)
 //
 // Repère : X = axe des rouleaux (celui du STL d'origine, version 113 mm : tout ce qui est à droite décalé de -37),
 //          Y = 0 au milieu du filtre (rouleau propre côté -Y, rouleau sale côté +Y), Z = 0 sous le bac.
-// Les têtes des plaques (encoche de l'axe, fentes du support moteur et des docisk TPU) sont reprises
+// Les têtes des plaques (encoche de l'axe, fentes du support moteur et des clamps TPU) sont reprises
 // telles quelles des supports 113 mm déjà imprimés : toutes les pièces qui s'y fixent restent compatibles.
 
 piece = "tout";
@@ -50,13 +50,13 @@ u_bourrelet = u_levre + th / 2;            // axe du bourrelet de la lèvre (bor
 // Rouleaux
 y_rouleau = 91;     // entraxe 182 mm (280 mm hors tout) : place pour les tuyaux d'arrivée entre les rouleaux
 z_rouleau = 206;
-// Tiges du bas (6. Prowadnice Dolne) : dans les angles du V, à 8,2 mm du fond et de la paroi (comme l'original)
+// Tiges du bas (6. Bottom Guides) : dans les angles du V, à 8,2 mm du fond et de la paroi (comme l'original)
 z_tige = fond_z + 8.2;
 y_tige = a + 8.2 * k - 8.2 * sqrt(1 + k * k) + 0;
-// Languette du flotteur (7. Mocowanie Pływaka) et de la fixation sur la vitre (4. Uchwyt Filtra) : paroi droite
+// Languette du flotteur (7. Float Mount) et de la fixation sur la vitre (4. Filter Holder) : paroi droite
 z_languette = 162;
-// Butées (4. Uchwyt Filtra P1 + TPU P3) : paroi droite
-// Butée (4. Uchwyt Filtra P1 + TPU P3) : UNE seule, tout en bas de la paroi droite, au milieu, entre les têtes des
+// Butées (4. Filter Holder P1 + TPU P3) : paroi droite
+// Butée (4. Filter Holder P1 + TPU P3) : UNE seule, tout en bas de la paroi droite, au milieu, entre les têtes des
 // deux tiges ; logement de 1 mm (Ø 22,8) comme l'original. Le support vertical P5 doit s'arrêter au-dessus (z > 27).
 butee = [0, 14];
 x_logement_butee = 93.0;
@@ -165,7 +165,7 @@ module bac() {
 // Profil de la plaque sous la tête (u = distance au milieu du filtre, z)
 plaque_pts = [[36, 190], [131, 190], [131, 170], [86, 100], [68, 80], [42, 80], [36, 90]];
 nervure = 2.4;      // largeur du rebord raidisseur
-z_nervure = 174;    // pas de rebord au-dessus (place du support moteur et des docisk)
+z_nervure = 174;    // pas de rebord au-dessus (place du support moteur et des clamps)
 
 function sens(rouleau) = rouleau == "propre" ? -1 : 1;
 module vers_rouleau(rouleau) // assemblage d'origine -> filtre en triangle
@@ -173,8 +173,8 @@ module vers_rouleau(rouleau) // assemblage d'origine -> filtre en triangle
                                   : [0,  y_rouleau - o_sale[0],   z_rouleau - o_sale[1]]) children();
 
 module tete(rouleau, x) vers_rouleau(rouleau) intersection() {
-    if (rouleau == "propre") translate([-36.6, 478.7, 316.6]) import(str(ORIG, "2. Uchwyt_Rolki_Czysta_Strona_113mm noir.stl"));
-    else                     translate([-36.6, 739.5, 316.6]) import(str(ORIG, "3. Uchwyt_Rolki_Brudna_Strona_113mm noir.stl"));
+    if (rouleau == "propre") translate([-36.6, 478.7, 316.6]) import(str(ORIG, "2. Clean Roll Holder 113mm black.stl"));
+    else                     translate([-36.6, 739.5, 316.6]) import(str(ORIG, "3. Dirty Roll Holder 113mm black.stl"));
     translate([x[0] - 0.01, 0, 399]) cube([x[1] - x[0] + 0.02, 2000, 100]);
 }
 
@@ -204,9 +204,9 @@ module a_plat(cote) {
     else                  translate([0, 0, -plaque_d[0]]) rotate([0, -90, 0]) children();
 }
 
-// Plaques déjà exportées (« - à réimprimer ») remises en place : l'assemblage n'a pas besoin de sources/
-function fichier_support(r, c) = str(r == "propre" ? "2. Uchwyt_Rolki_Czysta_Strona_triangle_" : "3. Uchwyt_Rolki_Brudna_Strona_triangle_",
-                                     c, r == "sale" && c == "gauche" ? "_moteur" : "", " noir - à réimprimer.stl");
+// Plaques déjà exportées (« - reprint ») remises en place : l'assemblage n'a pas besoin de sources/
+function fichier_support(r, c) = str(r == "propre" ? "2. Clean Roll Holder triangle " : "3. Dirty Roll Holder triangle ",
+                                     c == "gauche" ? "left" : "right", r == "sale" && c == "gauche" ? " motor" : "", " black - reprint.stl");
 module support_stl(r, c) {
     if (c == "gauche") rotate([0, -90, 0]) translate([0, 0, -plaque_g[1]]) import(fichier_support(r, c));
     else               rotate([0, 90, 0]) translate([0, 0, plaque_d[0]]) import(fichier_support(r, c));
@@ -238,52 +238,52 @@ module papier() {
 module pieces_conservees() {
     // rouleau propre : mandrin 38, flasques
     groupe_rouleau("propre") {
-        color(noir) translate([-39.2, o_propre[0] - 19.2, o_propre[1] - 19.2]) stl("5__Rolki_Włókniny_-_P3__Prowadnica_Czysta_Strona__113mm_mandrin38 noir.stl");
-        color(rouge) for (dx = [0, 156.4 + dx_113]) translate([dx, 0, 0]) stl("5. Rolki Włókniny - P1 (Dysk Czysta Strona x2) rouge.stl");
+        color(noir) translate([-39.2, o_propre[0] - 19.2, o_propre[1] - 19.2]) stl("5. Fleece Rollers - P3 (Clean Side Guide) 113mm core38 black.stl");
+        color(rouge) for (dx = [0, 156.4 + dx_113]) translate([dx, 0, 0]) stl("5. Fleece Rollers - P1 (Clean Side Disc x2) red.stl");
     }
-    // rouleau sale : axe, flasques, docisk, moteur
+    // rouleau sale : axe, flasques, clamps, moteur
     groupe_rouleau("sale") {
-        color(noir) translate([-39.2, 784.1, 408]) stl("5__Rolki_Włókniny_-_P4__Prowadnica_Brudna_Strona__113mm noir.stl");
-        color(rouge) translate([-22.2, 788.9, 406.8]) stl("5__Rolki_Włókniny_-_P6__Docisk_Brudna_Strona__113mm rouge.stl");
-        color(rouge) for (dx = [0, 153.4 + dx_113]) translate([dx, 0, 0]) stl("5. Rolki Włókniny - P2 (Dysk Brudna Strona x2) rouge.stl");
-        color(rouge) stl("8. Mocowanie Silnik - P1 (Osłona Silnika) rouge.stl");
-        color(rouge) stl("8. Mocowanie Silnik - P2 (Mocowanie Silnika) rouge .stl");
-        color(rouge) translate([dx_113, 0, 0]) stl("8. Mocowanie Silnik - P3 (Docisk Mocowania) rouge.stl");
+        color(noir) translate([-39.2, 784.1, 408]) stl("5. Fleece Rollers - P4 (Dirty Side Guide) 113mm black.stl");
+        color(rouge) translate([-22.2, 788.9, 406.8]) stl("5. Fleece Rollers - P6 (Dirty Side Clamp) 113mm red.stl");
+        color(rouge) for (dx = [0, 153.4 + dx_113]) translate([dx, 0, 0]) stl("5. Fleece Rollers - P2 (Dirty Side Disc x2) red.stl");
+        color(rouge) stl("8. Motor Mount - P1 (Motor Cover) red.stl");
+        color(rouge) stl("8. Motor Mount - P2 (Motor Bracket) red.stl");
+        color(rouge) translate([dx_113, 0, 0]) stl("8. Motor Mount - P3 (Bracket Clamp) red.stl");
         color(noir) for (dx = [-166.6, dx_113]) translate([dx, 0, 0]) {
-            stl("10. TPU - P1 (Docisk 1 x2) noir.stl");
-            stl("10. TPU - P2 (Docisk 2 x2) noir.stl");
+            stl("10. TPU - P1 (Clamp 1 x2) black.stl");
+            stl("10. TPU - P2 (Clamp 2 x2) black.stl");
         }
     }
     // tiges du bas, manchons filetés et écrous (côté moteur)
     for (s = [-1, 1]) translate([0, s * y_tige - o_tige[0], z_tige - o_tige[1]]) {
-        color(rouge) translate([-34.03, 575.95, 250.75]) stl("6__Prowadnice_Dolne_-_P1_x2_113mm rouge.stl");
-        color(rouge) stl("6. Prowadnice Dolne - P2 (Nakrętki x2) rouge.stl");
-        color(rouge) stl("6. Prowadnice Dolne - P3 (Gwintowana Nasada x2) rouge.stl");
+        color(rouge) translate([-34.03, 575.95, 250.75]) stl("6. Bottom Guides - P1 x2 113mm red.stl");
+        color(rouge) stl("6. Bottom Guides - P2 (Nuts x2) red.stl");
+        color(rouge) stl("6. Bottom Guides - P3 (Threaded Cap x2) red.stl");
     }
     // flotteur et fixation sur la vitre (sur la languette de la paroi droite)
     groupe_languette() {
         color(noir) {
-            stl("7. Mocowanie Pływaka - P1 (Główne) noir.stl");
-            stl("7. Mocowanie Pływaka - P2 (Nasada Gwintowana) noir.stl");
-            stl("7. Mocowanie Pływaka - P3 (Nakrętka) noir.stl");
-            stl("7. Mocowanie Pływaka - P4 (Dystans Czujnika) noir.stl");
-            translate([0, 8.5, 52]) stl("7. Mocowanie Pływaka - P4 (Dystans Czujnika) noir.stl");
+            stl("7. Float Mount - P1 (Main) black.stl");
+            stl("7. Float Mount - P2 (Threaded Cap) black.stl");
+            stl("7. Float Mount - P3 (Nut) black.stl");
+            stl("7. Float Mount - P4 (Sensor Spacer) black.stl");
+            translate([0, 8.5, 52]) stl("7. Float Mount - P4 (Sensor Spacer) black.stl");
         }
         color(rouge) {
-            stl("4. Uchwyt Filtra - P2 (Mocowanie Filtra) rouge.stl");
+            stl("4. Filter Holder - P2 (Filter Mount) red.stl");
             for (dy = [0, 49.7]) translate([0, dy, 0]) {
-                stl("4. Uchwyt Filtra - P3 (Mocowanie Filtra Wkłady x2) rouge.stl");
-                stl("4. Uchwyt Filtra - P4 (Mocowanie Filtra Śruby x2) rouge.stl");
-                stl("4. Uchwyt Filtra - P7 (Mocowanie Szyba Śruby x2) rouge.stl");
+                stl("4. Filter Holder - P3 (Filter Mount Inserts x2) red.stl");
+                stl("4. Filter Holder - P4 (Filter Mount Screws x2) red.stl");
+                stl("4. Filter Holder - P7 (Glass Mount Screws x2) red.stl");
             }
-            translate([147.2, 608, 443 - 171]) stl("4. Uchwyt Filtra - P5 (Mocowanie Szyba)_171mm rouge.stl");
-            stl("4. Uchwyt Filtra - P9 (Na Szybę 8mm) rouge.stl");
+            translate([147.2, 608, 443 - 171]) stl("4. Filter Holder - P5 (Glass Mount) 171mm red.stl");
+            stl("4. Filter Holder - P9 (For 8mm Glass) red.stl");
         }
     }
     // butées
     translate([dx_113 + x_logement_butee - 93.0, butee[0] - o_butee[0], butee[1] - o_butee[1]]) {
-        color(rouge) stl("4. Uchwyt Filtra - P1 (Odbojnik x2) rouge.stl");
-        color(noir) translate([0, o_butee[0] - 722.5, 0]) stl("10. TPU - P3 (Odbojnik x2) noir.stl");  // fichier placé sur la 2e butée
+        color(rouge) stl("4. Filter Holder - P1 (Bumper x2) red.stl");
+        color(noir) translate([0, o_butee[0] - 722.5, 0]) stl("10. TPU - P3 (Bumper x2) black.stl");  // fichier placé sur la 2e butée
     }
 }
 

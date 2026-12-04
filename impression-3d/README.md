@@ -78,7 +78,8 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 
 ## Boîtier du Pi 4
 
-- Carte vissée sur 4 entretoises de 4 mm (4 vis M2 × 6) ; couvercle tenu par 4 vis M2 × 8 dans les oreilles.
+- Carte vissée sur 4 entretoises de 4 mm (4 vis M2 × 6) ; couvercle tenu par 4 vis M2 × 14 passées par les oreilles
+  (couvercle + base percés de part en part) et vissées dans les avant-trous de l'équerre de la plaque.
 - Inspiré du boîtier `boitier-reef-pi/boitier pi/` (`pi4_bottom.stl`, `TOPrpi4_fan_40mm.stl`, gardés pour mémoire) :
   couvercle bas (17 mm au-dessus de la carte, juste les USB), ventilateur dehors, bout des ports ouvert, fond à fentes.
 - Découpes : USB-C, 2 micro-HDMI, audio (bord long), microSD dans la base ; **bout USB / Ethernet ouvert** sur toute
@@ -98,7 +99,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
   sont sous le boîtier des connecteurs : visser la plaque d'abord).
 - Le boîtier des connecteurs n'a plus de pattes : 4 vis de 2 mm fraisées dans son fond, dans les avant-trous de la
   plaque. Convertisseur : 2 avant-trous (trous de 4 mm de ses pattes : vis de 2 mm **avec rondelle**).
-- **Pi debout** derrière le boîtier des connecteurs, contre une équerre de 74 mm au bord arrière : couvercle et
+- **Pi debout** derrière le boîtier des connecteurs, contre une équerre de 81 mm au bord arrière (elle porte les 4 oreilles du boîtier) : couvercle et
   ventilateur tournés vers le boîtier (16 mm d'air devant le ventilateur), connecteur GPIO en bas, **en face de la fente « NAPPE GPIO (Pi) »**
   (nappe courte qui monte de la fente du couvercle à celle du boîtier) ; USB-C, HDMI et audio en haut ; USB / Ethernet
   vers la gauche, au bord de la plaque ; microSD à droite. Les vis de l'équerre se posent par l'arrière : garder de
@@ -152,7 +153,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 | Pièce | Vis |
 |---|---|
 | Boîtier des connecteurs : support GPIO + carte, couvercle, fond sur la plaque | 6 × M2 × 6, 4 × M2 × 8 tête fraisée, 4 × M2 × 6 tête fraisée |
-| Boîtier du Pi : carte, couvercle, fond sur l'équerre | 4 × M2 × 6, 4 × M2 × 8, 4 × M2 × 8 tête fraisée |
+| Boîtier du Pi : carte, couvercle + oreilles dans l'équerre, fond sur l'équerre | 4 × M2 × 6, 4 × M2 × 14, 4 × M2 × 8 tête fraisée |
 | Convertisseur | 2 × M2 × 6 + 2 rondelles |
 | Plaque sur son support | 4 vis Ø 4 tête fraisée |
 

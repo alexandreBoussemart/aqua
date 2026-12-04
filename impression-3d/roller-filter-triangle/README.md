@@ -13,26 +13,26 @@ tuyau Ø 25**.
 | Hauteur (sous le bac → haut des flasques) | ≈ 221 mm | **255 mm** |
 | Bac | 161 × 174 × 155, U | **130 × 176 × 174, V de 145 mm de profondeur** (pentes à 20°, fond de 60 mm) |
 
-`apercu-3d.png` / `apercu-profil.png` : ensemble monté. `Assembly_triangle.stl` / `.3mf` (noir, rouge, papier, tuyaux en bleu) :
+`preview-3d.png` / `preview-profile.png` : ensemble monté. `Assembly_triangle.stl` / `.3mf` (noir, rouge, papier, tuyaux en bleu) :
 à ouvrir dans le trancheur pour voir le résultat, **pas à imprimer**.
 
 ## À imprimer (5 pièces nouvelles, toutes < 180 × 180 × 180)
 
 | Fichier | Pièce | Encombrement | Impression |
 |---|---|---|---|
-| `1. Kosz_triangle_113mm noir - à réimprimer.stl` | bac en V (avec les 12 pions des plaques et le bord de déversement) | 151 × 176 × 174 | debout, ouverture en haut, sans support (pentes à 20° de la verticale, pions horizontaux de 6 mm, dessous du bec à 45°) |
-| `2. Uchwyt_Rolki_Czysta_Strona_triangle_gauche noir - à réimprimer.stl` | rouleau propre, plaque côté moteur | 143 × 95 × 9 | à plat (rebord vers le haut) |
-| `2. Uchwyt_Rolki_Czysta_Strona_triangle_droite noir - à réimprimer.stl` | rouleau propre, plaque côté flotteur | 143 × 95 × 6 | à plat |
-| `3. Uchwyt_Rolki_Brudna_Strona_triangle_gauche_moteur noir - à réimprimer.stl` | rouleau sale, plaque du support moteur | 136 × 95 × 9 | à plat |
-| `3. Uchwyt_Rolki_Brudna_Strona_triangle_droite noir - à réimprimer.stl` | rouleau sale, plaque côté flotteur | 136 × 95 × 6 | à plat |
+| `1. Tank triangle 113mm black - reprint.stl` | bac en V (avec les 12 pions des plaques et le bord de déversement) | 151 × 176 × 174 | debout, ouverture en haut, sans support (pentes à 20° de la verticale, pions horizontaux de 6 mm, dessous du bec à 45°) |
+| `2. Clean Roll Holder triangle left black - reprint.stl` | rouleau propre, plaque côté moteur | 143 × 95 × 9 | à plat (rebord vers le haut) |
+| `2. Clean Roll Holder triangle right black - reprint.stl` | rouleau propre, plaque côté flotteur | 143 × 95 × 6 | à plat |
+| `3. Dirty Roll Holder triangle left motor black - reprint.stl` | rouleau sale, plaque du support moteur | 136 × 95 × 9 | à plat |
+| `3. Dirty Roll Holder triangle right black - reprint.stl` | rouleau sale, plaque côté flotteur | 136 × 95 × 6 | à plat |
 
 Les supports de rouleau ne sont plus une pièce en U qui s'accroche sur le bac mais **4 plaques plates** collées
 sur les flancs du bac (sans vis métallique) (impression facile, sans support). **Le haut de chaque plaque est repris tel quel des supports
-113 mm** : encoche de l'axe (mandrin 38 compris), fentes du support moteur et des docisk TPU.
+113 mm** : encoche de l'axe (mandrin 38 compris), fentes du support moteur et des clamps TPU.
 
 ## Pièces conservées (déjà imprimées, copiées ici sans modification)
 
-Toutes les autres : mandrin 38 et axe moteur, flasques, docisk du rouleau sale, support et capot du moteur, docisk
+Toutes les autres : mandrin 38 et axe moteur, flasques, clamp du rouleau sale, support et capot du moteur, clamps
 TPU, tiges du bas avec manchons et écrous, support du flotteur, fixation sur la vitre (P2, P3, P4, P5 171 mm, P7, P9),
 butées. Le bac en reprend les interfaces : trous Ø 10,8 et lamage de la tête des tiges, languette du flotteur
 (3,4 mm, trou Ø 11).
@@ -75,7 +75,7 @@ par-dessus le papier ou les rouleaux. Côté moteur comme l'original : le jet ne
 
 ## Modifier
 
-Source paramétrable : `filtre-triangle.scad` (entraxe et hauteur des rouleaux, pente et profondeur du V, fentes,
+Source paramétrable : `filter-triangle.scad` (entraxe et hauteur des rouleaux, pente et profondeur du V, fentes,
 position des pions, bord de déversement `*_deversoir`…). Les plaques reprennent les têtes des supports d'origine
 gardés dans `sources/` (supports 113 mm déjà imprimés, **pas à réimprimer** ; le bac et l'ensemble monté n'en
 ont pas besoin : l'assemblage reprend les plaques déjà exportées). Le dossier est autonome : l'ancien
@@ -83,14 +83,14 @@ ont pas besoin : l'assemblage reprend les plaques déjà exportées). Le dossier
 
 ```bash
 cd impression-3d && docker run --rm -v "$PWD":/w -w /w/roller-filter-triangle openscad/openscad:dev sh -c '
-  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$1\"" -o "$2" filtre-triangle.scad; }
-  r bac "1. Kosz_triangle_113mm noir - à réimprimer.stl"
-  r propre_gauche "2. Uchwyt_Rolki_Czysta_Strona_triangle_gauche noir - à réimprimer.stl"
-  r propre_droite "2. Uchwyt_Rolki_Czysta_Strona_triangle_droite noir - à réimprimer.stl"
-  r sale_gauche "3. Uchwyt_Rolki_Brudna_Strona_triangle_gauche_moteur noir - à réimprimer.stl"
-  r sale_droite "3. Uchwyt_Rolki_Brudna_Strona_triangle_droite noir - à réimprimer.stl"
-  openscad --backend=manifold --export-format=binstl -o Assembly_triangle.stl filtre-triangle.scad
-  openscad --backend=manifold --enable=lazy-union -o Assembly_triangle.3mf filtre-triangle.scad'
+  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$1\"" -o "$2" filter-triangle.scad; }
+  r bac "1. Tank triangle 113mm black - reprint.stl"
+  r propre_gauche "2. Clean Roll Holder triangle left black - reprint.stl"
+  r propre_droite "2. Clean Roll Holder triangle right black - reprint.stl"
+  r sale_gauche "3. Dirty Roll Holder triangle left motor black - reprint.stl"
+  r sale_droite "3. Dirty Roll Holder triangle right black - reprint.stl"
+  openscad --backend=manifold --export-format=binstl -o Assembly_triangle.stl filter-triangle.scad
+  openscad --backend=manifold --enable=lazy-union -o Assembly_triangle.3mf filter-triangle.scad'
 python3 -I ../scripts/tools/3mf_opaque.py roller-filter-triangle/Assembly_triangle.3mf
 ```
 
