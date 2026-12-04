@@ -68,7 +68,8 @@ module equerre_pi() {
     e = pi_exterieur();                       // [x0, y0, long, large, haut]
     x1 = pi_x - (e[0] + e[2]) - 4;            // côté USB / Ethernet
     x2 = pi_x - e[0] + 12;                    // côté microSD (oreilles comprises)
-    h = pi_z - e[1] + 2;                      // jusqu'au bord USB-C
+    // jusqu'au bord USB-C, oreilles du couvercle comprises (Ø 8 : sinon celle du haut est dans le vide)
+    h = max(pi_z - e[1] + 2, max([for (o = pi_oreilles()) pi_z - o[1] + 4 + 2]));
     difference() {
         union() {
             translate([x1, pi_dos, 0]) cube([x2 - x1, equerre_ep, h]);
@@ -82,6 +83,9 @@ module equerre_pi() {
             cylinder(d = vis_d, h = equerre_ep + 2);
             translate([0, 0, equerre_ep + 1 - 1.4]) cylinder(d1 = vis_d, d2 = 4.6, h = 1.41);
         }
+        // avant-trous des oreilles du boîtier du Pi (vis M2 × 14 : couvercle 3 + base 8, 3 mm dans l'équerre)
+        for (o = pi_oreilles()) let(q = sur_pi(o)) translate([q[0], pi_dos - 1, q[2]]) rotate([-90, 0, 0])
+            cylinder(d = avant_trou, h = equerre_ep + 2);
         // fentes du fond du boîtier du Pi, reprises dans l'équerre : l'air soufflé par le ventilateur ressort derrière
         for (f = pi_fentes_fond()) hull() for (y = [f[1], f[2]]) let(q = sur_pi([f[0], y]))
             translate([q[0], pi_dos - 1, q[2]]) rotate([-90, 0, 0]) cylinder(d = f[3], h = equerre_ep + 2);

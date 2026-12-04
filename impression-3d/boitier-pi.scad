@@ -3,7 +3,8 @@
 // de la plaque, l'air traverse) + couvercle bas, juste au-dessus des USB, **ventilateur 40 mm 12 V vissé dehors**
 // sur le dessus (trou Ø 38), **bout USB / Ethernet ouvert** (languettes entre les prises), fente de la nappe GPIO
 // 40 fils, rangée de fentes à côté du ventilateur ; assemblés par 4 vis M2. Monté debout sur l'équerre de la plaque :
-// 4 vis M2 × 8 passées par l'arrière de l'équerre, vissées dans le fond (avant-trous + plots sous la carte).
+// 4 vis M2 × 8 passées par l'arrière de l'équerre, vissées dans le fond (avant-trous + plots sous la carte), et
+// 4 vis M2 × 14 par les oreilles (couvercle + base) dans les avant-trous de l'équerre.
 // Cotes du Pi 4 : plan mécanique officiel (carte 85 × 56, trous à 3,5 mm des bords, entraxe 58 × 49).
 //
 // Rendu des STL : make impression-3d → impression-3d/boitier-reef-pi/pi_base.stl, pi_couvercle.stl
@@ -81,7 +82,8 @@ module pi_base() {
         // microSD (sous la carte), ports du bord USB-C (les fiches descendent sous le dessus de la carte)
         translate([x0 - 1, microsd[0] - microsd[1] / 2, fond + 0.5]) cube([paroi + 2, microsd[1], z_carte]);
         for (p = ports_bas) translate([p[0] - p[1] / 2, y0 - 1, z_carte - p[3]]) cube([p[1], paroi + 2, p[3] + 1]);
-        for (o = oreilles) translate([o[0], o[1], z_carte - 6]) cylinder(d = avant_trou, h = 7);
+        // oreilles percées de part en part : vis M2 × 14 couvercle + base, vissées dans l'équerre de la plaque
+        for (o = oreilles) translate([o[0], o[1], -1]) cylinder(d = vis_d, h = z_carte + 2);
         for (v = vis_plaque) translate([v[0], v[1], -1]) cylinder(d = avant_trou, h = fond + plot_vis + 0.5);
         translate([0, 0, -1]) linear_extrude(fond + 2) fentes_fond_2d();
     }
