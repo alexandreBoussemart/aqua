@@ -4,7 +4,7 @@
 // de 4 mm à 51 mm) et l'équerre du connecteur d'alimentation 12 V.
 // Vis de 2 mm autotaraudeuses (avant-trous) ; plaque fixée à son support par 4 vis Ø 4 fraisées.
 //
-// Rendu des STL : make impression-3d → impression-3d/boitier-reef-pi/plaque.stl
+// Rendu des STL : make impression-3d → impression-3d/boitier-reef-pi/plaque noir.stl
 // piece = "plaque" | "tout" (ensemble monté : boitier-reef-pi/assemblage.stl, assemblage.3mf en couleurs).
 
 use <boitier-connecteurs.scad>
@@ -63,7 +63,7 @@ module fixations() {
     }
 }
 
-// équerre du Pi : paroi au bord arrière, vis par l'arrière (têtes fraisées) dans le fond du boîtier
+// équerre du Pi : paroi au bord arrière, avant-trous des 4 oreilles du boîtier (vis par devant), fentes d'aération
 module equerre_pi() {
     e = pi_exterieur();                       // [x0, y0, long, large, haut]
     x1 = pi_x - (e[0] + e[2]) - 4;            // côté USB / Ethernet
@@ -79,18 +79,14 @@ module equerre_pi() {
             translate([x1, 0, 0]) rotate([90, 0, 90]) linear_extrude(3)
                 polygon([[pi_dos + 0.01, 0], [pi_dos - 16, 0], [pi_dos + 0.01, 13]]);
         }
-        for (v = pi_vis_plaque()) let(q = sur_pi(v)) translate([q[0], pi_dos - 1, q[2]]) rotate([-90, 0, 0]) {
-            cylinder(d = vis_d, h = equerre_ep + 2);
-            translate([0, 0, equerre_ep + 1 - 1.4]) cylinder(d1 = vis_d, d2 = 4.6, h = 1.41);
-        }
-        // avant-trous des oreilles du boîtier du Pi (vis M2 × 14 : couvercle 3 + base 8, 3 mm dans l'équerre)
+        // seule fixation du boîtier du Pi : avant-trous des oreilles (vis M2 × 14 : couvercle 3 + base 8, 3 mm dans l'équerre)
         for (o = pi_oreilles()) let(q = sur_pi(o)) translate([q[0], pi_dos - 1, q[2]]) rotate([-90, 0, 0])
             cylinder(d = avant_trou, h = equerre_ep + 2);
         // fentes du fond du boîtier du Pi, reprises dans l'équerre : l'air soufflé par le ventilateur ressort derrière
         for (f = pi_fentes_fond()) hull() for (y = [f[1], f[2]]) let(q = sur_pi([f[0], y]))
             translate([q[0], pi_dos - 1, q[2]]) rotate([-90, 0, 0]) cylinder(d = f[3], h = equerre_ep + 2);
-        // décor gravé au dos (u de droite à gauche vu de derrière), autour des vis
-        if (decor_gravure > 0) let(trous = [for (v = pi_vis_plaque()) let(q = sur_pi(v)) [x2 - q[0], q[2]]])
+        // décor gravé au dos (u de droite à gauche vu de derrière), autour des vis des oreilles
+        if (decor_gravure > 0) let(trous = [for (o = pi_oreilles()) let(q = sur_pi(o)) [x2 - q[0], q[2]]])
             translate([x2, pi_dos + equerre_ep, 0]) rotate([0, 0, 180]) rotate([90, 0, 0])
                 gravure_decor(decor_gravure) { scene_equerre(x2 - x1, h, trous, 0); scene_equerre(x2 - x1, h, trous, 1); }
     }
