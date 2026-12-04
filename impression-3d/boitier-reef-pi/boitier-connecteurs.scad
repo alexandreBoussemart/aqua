@@ -56,7 +56,8 @@ gravure = 0.8;          // profondeur ; changement de filament à cette hauteur 
 nappe = [68, 16];       // fente de la nappe 40 fils : la fiche IDC femelle (≈ 56 × 9, 13 avec le serre-câble) passe à plat
                         // ou de chant, avec du jeu
 nappe_u = 97;           // entre le connecteur GPIO du Pi (debout derrière le boîtier) et celui de la carte en T : nappe droite
-nappe_z = 62;
+nappe_z = 17.5;         // à la hauteur du connecteur GPIO du Pi debout (sous son ventilateur) : la nappe passe à plat,
+                        // sans monter devant le ventilateur ; dedans elle remonte entre la paroi et la carte en T
 passe_fil_d = 12.5;     // presse-étoupe PG7 : alimentations 12 V et 5 V, au-dessus du convertisseur
 passe_fil_u = [20, 45]; // IN 12 V, IN 5 V
 passe_fil_z = 40;
@@ -306,6 +307,6 @@ function connecteurs_dimensions() = [largeur, profondeur, hauteur];
 // vis de fixation dans le fond, repère du boîtier (x = 0 bord gauche, y = 0 face avant)
 function connecteurs_vis_fond() = vis_fond;
 // centre de la fente de la nappe (x dans le repère du boîtier, hauteur)
-function connecteurs_nappe() = [largeur - nappe_u, nappe_z];
+function connecteurs_nappe() = [largeur - nappe_u, nappe_z, nappe[0], nappe[1]];
 // position du support de la carte GPIO dans le boîtier (tourné de 180°)
 function connecteurs_support() = [support_x, support_y, fond + 4];

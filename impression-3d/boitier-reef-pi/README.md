@@ -103,7 +103,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
   plaque. Convertisseur : 2 avant-trous (trous de 4 mm de ses pattes : vis de 2 mm **avec rondelle**).
 - **Pi debout** derrière le boîtier des connecteurs, contre une équerre de 81 mm au bord arrière (elle porte les 4 oreilles du boîtier) : couvercle et
   ventilateur tournés vers le boîtier (16 mm d'air devant le ventilateur), connecteur GPIO en bas, **en face de la fente « NAPPE GPIO (Pi) »**
-  (nappe courte qui monte de la fente du couvercle à celle du boîtier) ; USB-C, HDMI et audio en haut ; USB / Ethernet
+  (nappe courte et droite, en largeur comme en hauteur : la fente du boîtier est à la hauteur du connecteur GPIO, sous le ventilateur, qu'elle ne masque pas ; dans le boîtier, la nappe remonte entre la paroi arrière et la carte en T jusqu'au connecteur gris ; vérifié par un `assert` de `plaque.scad`) ; USB-C, HDMI et audio en haut ; USB / Ethernet
   vers la gauche, au bord de la plaque ; microSD à droite. Les vis du Pi se posent par devant (oreilles), sans
   accès à l'arrière de la plaque.
 - À droite du Pi : convertisseur posé en long derrière le boîtier, sous les deux presse-étoupes, et équerre du jack

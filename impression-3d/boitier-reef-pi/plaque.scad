@@ -138,3 +138,11 @@ else {
     translate([0, 0, ep]) pose_pi() pi_ventilo();
     alim5_fantome();
 }
+
+// nappe GPIO : le connecteur du Pi debout (50,8 mm de broches) est en face de la fente du boîtier des connecteurs,
+// en largeur et en hauteur (nappe droite, sous le ventilateur du couvercle)
+let(n = connecteurs_nappe(), g = sur_pi(pi_connecteur_gpio()), fx = cx_origine[0] + n[0], fz = n[1]) {
+    assert(abs(g[0] - fx) + 50.8 / 2 <= n[2] / 2, "connecteur GPIO du Pi pas en face de la fente de la nappe (largeur)");
+    assert(abs(g[2] - fz) + 2.5 <= n[3] / 2, "connecteur GPIO du Pi pas en face de la fente de la nappe (hauteur)");
+    echo(gpio_pi = g, fente = [fx, fz]);
+}
