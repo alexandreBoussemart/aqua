@@ -3,7 +3,7 @@
 // de 2 mm fraisées dans le fond (posées avant les connecteurs).
 // Même liste de connecteurs que la page Câblage › Connecteurs (src/Domain/Connectors.php).
 //
-// Rendu des STL : make impression-3d  (OpenSCAD dans Docker) → impression-3d/boitier-reef-pi/
+// Rendu des STL : make impression-3d  (OpenSCAD dans Docker) → impression-3d/boitier-reef-pi/stl/
 // Une pièce à la fois : piece = "boitier" | "couvercle" | "support_gpio" ; "tout" = vue d'ensemble ;
 // "plan_facade" / "plan_arriere" / "plan_couvercle" = plans 2D (SVG, DXF).
 
@@ -53,8 +53,9 @@ gravure = 0.8;          // profondeur ; changement de filament à cette hauteur 
 
 /* [Arrière : passages] */
 // (u = distance depuis le bord gauche vu de derrière ; décalés vers le Pi et le convertisseur de la plaque)
-nappe = [62, 12];       // fente de la nappe 40 fils (la fiche IDC passe)
-nappe_u = 106;          // en face du connecteur GPIO du Pi posé debout derrière le boîtier
+nappe = [68, 16];       // fente de la nappe 40 fils : la fiche IDC femelle (≈ 56 × 9, 13 avec le serre-câble) passe à plat
+                        // ou de chant, avec du jeu
+nappe_u = 97;           // entre le connecteur GPIO du Pi (debout derrière le boîtier) et celui de la carte en T : nappe droite
 nappe_z = 62;
 passe_fil_d = 12.5;     // presse-étoupe PG7 : alimentations 12 V et 5 V, au-dessus du convertisseur
 passe_fil_u = [20, 45]; // IN 12 V, IN 5 V
@@ -63,12 +64,16 @@ jack_out_d = 12.2;      // embase jack DC 5,5 × 2,1 à visser (filetage 12 mm, 
 jack_out_u = [20, 45];  // OUT 12 V (ventilateur du Pi), OUT 5 V (Raspberry), au-dessus des presse-étoupes IN
 jack_out_z = 80;
 
-/* [Carte GPIO en T (« GPIO Extension Board », mesurée sur photo avec règle)] */
+/* [Carte GPIO en T (« GPIO Extension Board », mesurée sur photo quadrillée, échelle prise sur le pas de 2,54 des broches)] */
 longueur_carte = 72;    // du bord arrière (connecteur de nappe) au bout du pied
 largeur_barre = 60;     // largeur de la barre du T
-entraxe_trous = 14.1;   // les 2 seuls trous, au bout du pied
-trous_bord = 2.6;       // bout du pied → centre des trous
-appui_y = 7;            // bord arrière → appuis sous les extrémités de la barre (pas de trou sur la barre)
+profondeur_barre = 13.7;   // bord arrière → bord avant de la barre
+largeur_pied = 20.5;
+connecteur_p = 9;       // connecteur gris (et ses soudures dessous) depuis le bord arrière : rien dessous
+entraxe_trous = 14.4;   // les 2 seuls trous, au bout du pied
+trous_bord = 2.8;       // bout du pied → centre des trous
+entretoise_d = 7;       // entretoises des 2 vis
+trou_vis_carte = 2;     // trou des vis dans les entretoises (demande de l'utilisateur : Ø 2)
 entretoise = 25;        // hauteur sous la carte : broches mâles + fiches Dupont femelles
 recul_carte = 6;        // paroi arrière → bord arrière de la carte
 
@@ -169,7 +174,8 @@ coins = [
 
 // carte GPIO (repère du support : x centré, y = 0 au bord arrière de la carte, vers l'avant)
 trous_carte = [for (sx = [-1, 1]) [sx * entraxe_trous / 2, longueur_carte - trous_bord]];
-appuis_carte = [for (sx = [-1, 1]) [sx * (largeur_barre / 2 - 3), appui_y]];
+// appuis sous les bouts de la barre, devant le connecteur gris (bande de 4,7 mm entre le connecteur et le bord avant)
+appuis_carte = [for (sx = [-1, 1]) [sx * (largeur_barre / 2 - 3), (connecteur_p + 0.5 + profondeur_barre) / 2]];
 support_l = largeur_barre + 6;
 support_p = longueur_carte + 2;
 // vis du support dans le fond : sur les bords, hors de l'ajourage central
@@ -244,16 +250,19 @@ module support_gpio() {
         union() {
             translate([-support_l / 2, 0, 0]) linear_extrude(ep) offset(r = 3) offset(delta = -3) square([support_l, support_p]);
             for (t = trous_carte) translate([t[0], t[1], 0]) {
-                cylinder(d = 6, h = ep + entretoise);
-                cylinder(d1 = 10, d2 = 6, h = ep + 3);
+                cylinder(d = entretoise_d, h = ep + entretoise);
+                cylinder(d1 = entretoise_d + 4, d2 = entretoise_d, h = ep + 3);
             }
-            // appuis sous la barre (sans vis) : reprennent l'effort quand on enfiche la nappe ; rebord extérieur de centrage
-            for (a = appuis_carte) translate([a[0], a[1], 0]) {
-                translate([-2.5, -4, 0]) cube([5, 8, ep + entretoise]);
-                translate([a[0] < 0 ? -5.6 : 3.6, -4, 0]) cube([2, 8, ep + entretoise + 2]); // 0,6 mm de jeu au bord de la carte
-            }
+            // appuis sous les bouts de la barre (sans vis), d'un seul morceau : reprennent l'effort quand on enfiche
+            // la nappe. Devant le connecteur gris (ni ses soudures ni ses débords) ; petit rebord de centrage devant le
+            // bord avant de la barre, plus bas que le dessus de la carte
+            for (a = appuis_carte) translate([a[0], 0, 0]) rotate([90, 0, 90]) translate([0, 0, -2.75])
+                linear_extrude(5.5) polygon([
+                    [connecteur_p + 0.5 - 2, 0], [profondeur_barre + 2.6, 0], [profondeur_barre + 2.6, ep + entretoise + 1.2],
+                    [profondeur_barre + 0.6, ep + entretoise + 1.2], [profondeur_barre + 0.6, ep + entretoise],
+                    [connecteur_p + 0.5, ep + entretoise], [connecteur_p + 0.5, ep + 3]]);
         }
-        for (t = trous_carte) translate([t[0], t[1], ep + entretoise - 8]) cylinder(d = avant_trou, h = 9);
+        for (t = trous_carte) translate([t[0], t[1], ep + entretoise - 10]) cylinder(d = trou_vis_carte, h = 11);
         for (v = vis_support) translate([v[0], v[1], -1]) cylinder(d = vis_d, h = ep + 2);
         // ajourage central (matière, passage des fils)
         translate([0, support_p / 2 - 1, -1]) linear_extrude(ep + 2) offset(r = 3) square([support_l - 30, support_p - 34], center = true);
@@ -263,10 +272,18 @@ module support_gpio() {
 // carte en T schématique (vue d'ensemble seulement)
 module carte_fantome() {
     color("red", 0.8) linear_extrude(1.6) {
-        translate([-largeur_barre / 2, 0]) square([largeur_barre, 13]);
-        translate([-9.5, 0]) square([19, longueur_carte]);
+        translate([-largeur_barre / 2, 0]) square([largeur_barre, profondeur_barre]);
+        translate([-largeur_pied / 2, 0]) square([largeur_pied, longueur_carte]);
     }
 }
+
+assert(largeur_barre / 2 - 3 + 2.75 <= largeur_barre / 2, "appui hors de la barre");
+assert(entraxe_trous / 2 + entretoise_d / 2 <= largeur_pied / 2 + 1, "entretoise trop large pour le pied");
+
+// la nappe va droit du connecteur de la carte à la fente : la fente couvre la largeur de la nappe (51 mm) au droit
+// du connecteur (centré sur support_x), à 3 mm près
+assert(abs((largeur - nappe_u) - support_x) + 51 / 2 <= nappe[0] / 2 + 3, "fente de la nappe décalée du connecteur de la carte");
+assert(nappe_u - nappe[0] / 2 > max(jack_out_u) + 10 + 3, "fente de la nappe sur un passage (collerette Ø 20 des jacks OUT)");
 
 // ---------------------------------------------------------------- sortie
 if (piece == "boitier") boitier();

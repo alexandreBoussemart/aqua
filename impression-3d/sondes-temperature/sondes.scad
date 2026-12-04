@@ -1,0 +1,160 @@
+// Supports des 2 sondes de température DS18B20 étanches (tube inox Ø 6 × 50 mm, câble Ø 4), à pincer sur une
+// vitre de 8 mm, sans vis ni colle : la sonde se clipse dans des pinces en C.
+//
+// - Sonde de l'EAU (noir) : sur la vitre de la décante, à côté du support de l'osmolateur. Plaque côté eau jusqu'à
+//   168 mm sous le haut de la vitre, pince en C en bas : le tube de la sonde y glisse (réglage de la profondeur),
+//   le câble remonte sous de petits ponts, passe dans un tunnel au-dessus de la vitre et ressort à l'extérieur.
+//   Pas de boîte de soudure (câble d'origine).
+// - Sonde de l'AIR (noir, discret) : sur la vitre du fond de l'aquarium, petite pince de 12 mm de large ; la sonde
+//   est tenue côté pièce (derrière l'aquarium), à 9 mm de la vitre, pointe en haut, câble qui descend.
+//
+// Repère : x = largeur (support de l'eau imprimé sur le côté, x vers le haut ; support de l'air debout, pince sur
+// le plateau ; les deux sans support), vitre entre
+// y = -vitre - jeu_vitre et y = 0, z = 0 au haut de la vitre.
+// Rendu des STL : make impression-3d → sondes-temperature/stl/
+// piece = "eau" | "air" | "tout" (les 2 supports montés, sondes et vitres schématiques).
+
+use <../osmolateur/osmolateur.scad>
+
+piece = "tout";
+$fn = 48;
+
+noir  = "#1E1E1E";
+
+/* [Vitre et sonde] */
+vitre = 8;
+jeu_vitre = 0.3;
+g = vitre + jeu_vitre;
+h_vitre = 340;          // décante
+niveau_eau = 150;
+tube = [6, 50];         // tube inox de la sonde (Ø, longueur)
+cable_d = 4;
+pince_jeu = 0.1;        // Ø 6,1 : la sonde glisse en forçant un peu
+pince_ouv = 4.8;        // ouverture de la pince en C (le tube s'y clipse)
+pince_ep = 2;
+
+/* [Sonde de l'eau] */
+We = 24;                // largeur (gousset de la pince compris)
+ep = 5;                 // plaque côté eau
+pont = 4;               // au-dessus de la vitre
+jambe = 25;
+ep_jambe = 4;
+z_bas = -168;           // bas de la plaque (hauteur ≤ 180 : posée sur le côté)
+clip_eau = 12;          // longueur de la pince du tube, en bas de la plaque
+ponts_z = [-30, -70, -110, -150];
+pont_l = 6;
+grav = 0.6;
+
+/* [Sonde de l'air] */
+Wa = 12;
+air_int = 12;           // patte côté aquarium (reste au-dessus de l'eau)
+air_ext = 66;           // patte côté pièce
+air_ep = 3.5;
+air_clips = [[-64, -56], [-30, -22]];   // 2 pinces (bas, haut)
+air_tube_bas = -62;     // bout câble du tube ; pointe à -12
+
+y_ext = -(g + ep_jambe);
+r_clip = (tube[0] + pince_jeu) / 2;
+
+// pince en C (plan x, y), centre à l'origine, ouverte vers +y, fixée vers -y sur une paroi à y = -dos ;
+// gousset : dessous à 45° vers -x (pièce imprimée sur le côté, x vers le haut)
+module pince_c_2d(dos, gousset = false) {
+    r = r_clip + pince_ep;
+    difference() {
+        union() {
+            circle(r = r);
+            translate([-r * 0.8, -dos - 0.5]) square([2 * r * 0.8, dos + 0.5]);
+            if (gousset) hull() {
+                circle(r = r);
+                translate([-(r * sqrt(2) + dos), -dos - 0.5]) square([r * sqrt(2) + dos, 0.5]);
+            }
+        }
+        circle(r = r_clip);
+        // ouverture, évasée pour clipser
+        polygon([[-pince_ouv / 2, 0], [pince_ouv / 2, 0], [pince_ouv / 2 + 2, r_clip + pince_ep + 0.1],
+                 [-pince_ouv / 2 - 2, r_clip + pince_ep + 0.1]]);
+    }
+}
+
+// petit pont sous lequel passe le câble Ø 4 (passage triangulaire à 45°, cercle inscrit Ø 4,5) ; plan (u, v),
+// base sur v = 0, extrudé suivant la 3e direction
+module arche_2d() {
+    difference() {
+        polygon([[-8, -0.01], [8, -0.01], [0.5, 7.5], [-0.5, 7.5]]);
+        polygon([[-6.5, -1], [6.5, -1], [0, 5.5]]);
+    }
+}
+
+// ---------------------------------------------------------------- sonde de l'eau
+module eau_profil() {
+    conge(1.5) union() {
+        arrondi(1.5) translate([0, z_bas]) square([ep, -z_bas + pont]);
+        arrondi(1.5) translate([y_ext, -jambe]) square([ep_jambe, jambe + pont]);
+        translate([y_ext + 1, 0]) square([ep - y_ext - 1, pont]);
+    }
+    translate([-g, -jambe + 4]) circle(r = 0.5, $fn = 16);   // bosse de serrage
+}
+
+module support_eau() {
+    c = We / 2;
+    difference() {
+        union() {
+            profil_x(We) eau_profil();
+            // pince du tube, en bas de la plaque
+            translate([c, ep + r_clip + 1.2, z_bas]) linear_extrude(clip_eau) pince_c_2d(r_clip + 1.2, true);
+            // petits ponts du câble sur la plaque
+            for (z = ponts_z) translate([c, ep, z]) linear_extrude(pont_l) arche_2d();
+            // tunnel du câble au-dessus de la vitre (dépasse côté eau pour recevoir le câble qui monte)
+            translate([c, ep + 7, pont]) rotate([90, 0, 0]) linear_extrude(ep + 7 - y_ext) arche_2d();
+        }
+        // poisson-clown gravé sur la face extérieure de la jambe (visible depuis la pièce)
+        translate([c, y_ext + grav, -jambe / 2 + 1]) rotate([90, 0, 0]) linear_extrude(grav + 0.01) poisson(16);
+    }
+}
+
+// ---------------------------------------------------------------- sonde de l'air
+module air_profil() {
+    conge(1) union() {
+        arrondi(1) translate([0, -air_int]) square([2.5, air_int + 2.5]);
+        arrondi(1) translate([-g - air_ep, -air_ext]) square([air_ep, air_ext + 2.5]);
+        translate([-g - air_ep + 1, 0]) square([g + air_ep + 1.5, 2.5]);
+    }
+    translate([0, -air_int + 3]) circle(r = 0.5, $fn = 16);   // bosse de serrage
+}
+
+module support_air() {
+    profil_x(Wa) air_profil();
+    // 2 pinces côté pièce, ouvertes vers l'extérieur
+    for (cz = air_clips) translate([Wa / 2, -g - air_ep - r_clip - 1.2, cz[0]]) linear_extrude(cz[1] - cz[0])
+        mirror([0, 1]) pince_c_2d(r_clip + 1.2);
+}
+
+// ---------------------------------------------------------------- vue d'ensemble
+module sonde(z_haut_tube, tete) {
+    color("Silver") translate([0, 0, z_haut_tube - tube[1]]) cylinder(d = tube[0], h = tube[1]);
+    color("DimGray") translate([0, 0, tete ? z_haut_tube : z_haut_tube - tube[1] - 30]) cylinder(d = cable_d, h = 30);
+}
+
+module ensemble() {
+    // sonde de l'eau : vitre de la décante, eau
+    color(noir) support_eau();
+    translate([We / 2, ep + r_clip + 1.2, 0]) sonde(z_bas + clip_eau, true);
+    color("LightBlue", 0.35) translate([-15, -vitre, -h_vitre + 120]) cube([We + 30, vitre, h_vitre - 120]);
+    color("DeepSkyBlue", 0.25) translate([-15, 0, -h_vitre + 120]) cube([We + 30, 40, niveau_eau - 120]);
+    // sonde de l'air : vitre du fond de l'aquarium (pointe en haut, câble vers le bas)
+    translate([70, 0, 0]) {
+        color(noir) support_air();
+        translate([Wa / 2, -g - air_ep - r_clip - 1.2, 0]) sonde(air_tube_bas + tube[1], false);
+        color("LightBlue", 0.35) translate([-15, -vitre, -100]) cube([Wa + 30, vitre, 100]);
+    }
+}
+
+if (piece == "eau") rotate([0, -90, 0]) support_eau();       // sur le côté : sans support
+else if (piece == "air") translate([0, 0, 2.5]) rotate([180, 0, 0]) support_air();   // debout, pince sur le plateau
+else ensemble();
+
+// ---------------------------------------------------------------- vérifications
+assert(We / 2 - (r_clip + pince_ep) * sqrt(2) - (r_clip + 1.2) >= 0, "gousset de la pince hors de la plaque");
+assert(pont + 7.5 - z_bas <= 180, "support de l'eau plus haut que le plateau");
+assert(h_vitre + z_bas + clip_eau - tube[1] <= niveau_eau - 15, "pointe de la sonde trop près de la surface");
+assert(ponts_z[len(ponts_z) - 1] >= z_bas + clip_eau + 2, "pont sur la pince");

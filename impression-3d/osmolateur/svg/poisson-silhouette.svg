@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="84" viewBox="0 0 140 84">
+<!-- poisson-clown de l'appli (public/build/img/clownfish.svg) : corps + nageoires, une seule couleur -->
+<path d="M27 38 C18 28 9 24 4 28 C0 36 0 52 4 60 C9 64 18 60 27 50 Z"/>
+<path d="M94 18 C92 10 86 6 80 8 C76 9 74 12 72 15 C70 10 64 8 60 12 L58 17 Z"/>
+<path d="M58 17 C56 6 46 2 38 6 C33 9 31 15 32 22 Z"/>
+<path d="M60 70 C58 80 46 84 38 78 C35 75 34 70 36 66 Z"/>
+<path d="M90 70 C90 79 82 83 76 79 C74 77 74 74 75 71 Z"/>
+<path d="M130 44 C128 30 116 20 98 17 C80 14 58 15 42 22 C34 26 28 31 25 37 L25 51 C28 57 34 62 42 66 C58 72 80 73 98 70 C116 67 128 58 130 44 Z"/>
+</svg>

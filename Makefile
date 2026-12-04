@@ -104,18 +104,27 @@ css-watch: ## Recompile le SCSS à chaque modification
 	$(DC) run --rm assets --watch
 
 ##@ Impression 3D
-impression-3d: ## STL à imprimer (impression-3d/boitier-reef-pi : boîtier des connecteurs, boîtier du Pi, plaque ; impression-3d/feeder/stl : nourrisseur ; impression-3d/osmolateur/stl : support des capteurs de l'osmolateur) + ensemble monté (assemblage.stl / .3mf)
-	@mkdir -p impression-3d/boitier-reef-pi
-	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w openscad/openscad:dev sh -c '\
-	  rendu() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$2\"" -o "boitier-reef-pi/$$2 $$3.stl" $$1.scad || exit 1; }; \
-	  rendu boitier-connecteurs boitier noir; rendu boitier-connecteurs couvercle rouge; rendu boitier-connecteurs support_gpio rouge; \
-	  rendu boitier-pi pi_base noir; rendu boitier-pi pi_couvercle rouge; \
-	  rendu plaque plaque noir; \
-	  openscad --backend=manifold --export-format=binstl -o boitier-reef-pi/assemblage.stl plaque.scad && \
-	  openscad --backend=manifold --enable=lazy-union -o boitier-reef-pi/assemblage.3mf plaque.scad'
-	python3 -I scripts/tools/3mf_opaque.py impression-3d/boitier-reef-pi/assemblage.3mf
+impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (impression-3d/boitier-reef-pi, roller-filter-triangle, feeder, osmolateur, sondes-temperature) + ensemble monté (stl/assemblage.stl / .3mf)
+	@mkdir -p impression-3d/boitier-reef-pi/stl
+	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/boitier-reef-pi openscad/openscad:dev sh -c '\
+	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$2\"" -o "stl/$$3" $$1.scad || exit 1; }; \
+	  r boitier-connecteurs boitier "1. Boitier connecteurs noir.stl"; r boitier-connecteurs couvercle "2. Couvercle connecteurs rouge.stl"; \
+	  r boitier-connecteurs support_gpio "3. Support GPIO rouge.stl"; r boitier-pi pi_base "4. Base Pi noir.stl"; \
+	  r boitier-pi pi_couvercle "5. Couvercle Pi rouge.stl"; r plaque plaque "6. Plaque noir.stl"; \
+	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl plaque.scad && \
+	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf plaque.scad'
+	python3 -I scripts/tools/3mf_opaque.py impression-3d/boitier-reef-pi/stl/assemblage.3mf
+	@mkdir -p impression-3d/roller-filter-triangle/stl
+	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/roller-filter-triangle openscad/openscad:dev sh -c '\
+	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" $$3 -o "stl/$$2" filter-triangle.scad || exit 1; }; \
+	  r bac "1. Tank triangle 113mm black - reprint.stl"; \
+	  r propre_gauche "2. Clean Roll Holder triangle left black - reprint.stl"; r propre_droite "2. Clean Roll Holder triangle right black - reprint.stl"; \
+	  r sale_gauche "3. Dirty Roll Holder triangle left motor black - reprint.stl"; r sale_droite "3. Dirty Roll Holder triangle right black - reprint.stl"; \
+	  openscad --backend=manifold --export-format=binstl -o stl/Assembly_triangle.stl filter-triangle.scad && \
+	  openscad --backend=manifold --enable=lazy-union -o stl/Assembly_triangle.3mf filter-triangle.scad'
+	python3 -I scripts/tools/3mf_opaque.py impression-3d/roller-filter-triangle/stl/Assembly_triangle.3mf
 	@mkdir -p impression-3d/feeder/stl
-	docker run --rm -v "$(CURDIR)/impression-3d/feeder":/w -w /w openscad/openscad:dev sh -c '\
+	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/feeder openscad/openscad:dev sh -c '\
 	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" $$3 -o "stl/$$2" nourrisseur.scad || exit 1; }; \
 	  r socle "1. Socle noir.stl"; \
 	  r potence "2. Potence - vitre 8 mm noir.stl" "-D vitre=8"; \
@@ -129,11 +138,18 @@ impression-3d: ## STL à imprimer (impression-3d/boitier-reef-pi : boîtier des 
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/feeder/stl/assemblage.3mf
 	@mkdir -p impression-3d/osmolateur/stl
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/osmolateur openscad/openscad:dev sh -c '\
-	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" -o "stl/$$2" osmolateur.scad || exit 1; }; \
+	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" $$3 -o "stl/$$2" osmolateur.scad || exit 1; }; \
 	  r support "1. Support noir.stl"; r curseur "2. Curseur capteur rouge - x2.stl"; r goupille "3. Goupilles rouge.stl"; r capuchon "4. Capuchon des soudures rouge.stl"; \
 	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl osmolateur.scad && \
 	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf osmolateur.scad'
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/osmolateur/stl/assemblage.3mf
+	@mkdir -p impression-3d/sondes-temperature/stl
+	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/sondes-temperature openscad/openscad:dev sh -c '\
+	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" $$3 -o "stl/$$2" sondes.scad || exit 1; }; \
+	  r eau "1. Support sonde eau noir.stl"; r air "2. Support sonde air noir.stl"; \
+	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl sondes.scad && \
+	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf sondes.scad'
+	python3 -I scripts/tools/3mf_opaque.py impression-3d/sondes-temperature/stl/assemblage.3mf
 
 ##@ Base de données
 db: ## Client MariaDB dans le conteneur (base aqua)
