@@ -107,10 +107,10 @@ css-watch: ## Recompile le SCSS à chaque modification
 impression-3d: ## STL à imprimer (impression-3d/boitier-reef-pi : boîtier des connecteurs, boîtier du Pi, plaque ; impression-3d/feeder/stl : nourrisseur) + ensemble monté (assemblage.stl / .3mf)
 	@mkdir -p impression-3d/boitier-reef-pi
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w openscad/openscad:dev sh -c '\
-	  rendu() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$2\"" -o boitier-reef-pi/$$2.stl $$1.scad || exit 1; }; \
-	  for p in boitier couvercle support_gpio; do rendu boitier-connecteurs $$p; done; \
-	  for p in pi_base pi_couvercle; do rendu boitier-pi $$p; done; \
-	  rendu plaque plaque; \
+	  rendu() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$2\"" -o "boitier-reef-pi/$$2 $$3.stl" $$1.scad || exit 1; }; \
+	  rendu boitier-connecteurs boitier noir; rendu boitier-connecteurs couvercle rouge; rendu boitier-connecteurs support_gpio rouge; \
+	  rendu boitier-pi pi_base noir; rendu boitier-pi pi_couvercle rouge; \
+	  rendu plaque plaque noir; \
 	  openscad --backend=manifold --export-format=binstl -o boitier-reef-pi/assemblage.stl plaque.scad && \
 	  openscad --backend=manifold --enable=lazy-union -o boitier-reef-pi/assemblage.3mf plaque.scad'
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/boitier-reef-pi/assemblage.3mf

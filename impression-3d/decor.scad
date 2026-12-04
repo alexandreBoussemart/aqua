@@ -134,3 +134,22 @@ module scene_equerre(l, h, trous, couche) {
         for (t = trous) translate(t) circle(r = 4, $fn = 24);
     }
 }
+
+// ---------------------------------------------------------------- framboise (couvercle du boîtier du Pi)
+// framboise (dessin maison, pas le logo officiel) : grains gravés serrés, séparés par des arêtes
+// de 0,6 mm laissées à la surface, 3 feuilles et la queue ; l = hauteur totale
+module framboise(l) {
+    k = l / 30;
+    pas = 6 * k;
+    rangs = [3, 4, 3, 2];                          // en quinconce
+    grains = [for (i = [0 : len(rangs) - 1], j = [0 : rangs[i] - 1]) [(j - (rangs[i] - 1) / 2) * pas, -i * pas * 0.87]];
+    // grains serrés, séparés par des arêtes de 0,6 mm laissées à la surface
+    for (g = grains) translate(g) circle(r = pas / 2 - 0.3, $fn = 32);
+    // feuilles (une au milieu, deux couchées) et queue, au-dessus des grains
+    for (a = [-62, 0, 62]) translate([0, pas / 2 + 1.2]) rotate(a) hull() {
+        translate([0, 0.6 * k]) circle(r = 0.7 * k, $fn = 16);
+        translate([0, 4.0 * k]) circle(r = 1.7 * k, $fn = 24);
+        translate([0, 7.0 * k]) circle(r = 0.4 * k, $fn = 12);
+    }
+    translate([-0.6 * k, pas / 2 + 1.2 + 6 * k]) square([1.2 * k, 3 * k]);
+}

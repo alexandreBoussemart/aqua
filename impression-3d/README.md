@@ -5,9 +5,9 @@ Tout ce qu'il faut imprimer pour l'installation, sur un plateau de **180 × 180 
 - **Boîtier des connecteurs** : façade aux **16 connecteurs aviation GX-12** en 4 rangées de 4 (nom au-dessus de chaque trou, nombre de
   broches en dessous, **numéro 1 à 16** à gauche, à reporter sur le câble : le même que sur la page Câblage › Connecteurs), couvercle vissé gravé « Reef-pi / Alex » avec le poisson-clown de l'appli, support de la **carte
   d'extension GPIO en T** (nappe 40 fils venant du Pi). Même liste et même brochage que la page **Câblage › Connecteurs**.
-- **Boîtier du Raspberry Pi 4** (inspiré du boîtier `boitier-reef-pi/boitier pi/`, adapté au montage debout) : base
+- **Boîtier du Raspberry Pi 4** (inspiré d'un boîtier Pi 4 à ventilateur 40 mm de l'utilisateur, adapté au montage debout) : base
   à fentes d'aération dans le fond + couvercle bas, **ventilateur 40 mm 12 V vissé dehors** sur le dessus, bout USB /
-  Ethernet ouvert, fente de la nappe GPIO.
+  Ethernet ouvert, fente de la nappe GPIO, framboise gravée dans un coin du dessus.
 - **Plaque de montage** d'une seule pièce (178 × 178 mm) : boîtier des connecteurs, boîtier du Pi **debout** sur une
   équerre, **convertisseur 12 V → 5 V 5 A** (Greluma) et **support du connecteur d'alimentation 12 V**.
 
@@ -15,12 +15,12 @@ Toutes les pièces du **boîtier Reef Pi** (boîtier des connecteurs, boîtier d
 
 | Fichier | Pièce | Encombrement |
 |---|---|---|
-| `boitier-reef-pi/boitier.stl` | boîtier des connecteurs : corps (façade, côtés décorés, arrière, fond) | 175 × 121 × 117 mm |
-| `boitier-reef-pi/couvercle.stl` | boîtier des connecteurs : couvercle gravé, avec rebord de centrage | 175 × 120 × 5 mm |
-| `boitier-reef-pi/support_gpio.stl` | support de la carte en T, vissé dans le fond | 66 × 74 × 30 mm |
-| `boitier-reef-pi/pi_base.stl` | boîtier du Pi : base (entretoises, accès microSD, fentes d'aération) | 99 × 78 × 8 mm |
-| `boitier-reef-pi/pi_couvercle.stl` | boîtier du Pi : couvercle (ports, ventilateur, nappe) | 99 × 78 × 19 mm |
-| `boitier-reef-pi/plaque.stl` | plaque (équerre du Pi et équerre du jack 12 V comprises) | 178 × 178 × 78 mm |
+| `boitier-reef-pi/boitier noir.stl` | boîtier des connecteurs : corps (façade, côtés décorés, arrière, fond) | 175 × 121 × 117 mm |
+| `boitier-reef-pi/couvercle rouge.stl` | boîtier des connecteurs : couvercle gravé, avec rebord de centrage | 175 × 120 × 5 mm |
+| `boitier-reef-pi/support_gpio rouge.stl` | support de la carte en T, vissé dans le fond | 66 × 74 × 30 mm |
+| `boitier-reef-pi/pi_base noir.stl` | boîtier du Pi : base (entretoises, accès microSD, fentes d'aération) | 99 × 78 × 8 mm |
+| `boitier-reef-pi/pi_couvercle rouge.stl` | boîtier du Pi : couvercle (ports, ventilateur, nappe) | 99 × 78 × 19 mm |
+| `boitier-reef-pi/plaque noir.stl` | plaque (équerre du Pi et équerre du jack 12 V comprises) | 178 × 178 × 86 mm |
 | `boitier-reef-pi/assemblage.stl` / `.3mf` | **ensemble monté** pour visualiser (pas à imprimer) ; le 3MF est en **noir et rouge** (une couleur par pièce : plaque, boîtiers et base du Pi en noir ; couvercles et support GPIO en rouge ; couleurs `noir` / `rouge` en tête de `plaque.scad`) | 178 × 178 × 123 mm |
 
 Sources paramétrables (OpenSCAD) : `boitier-connecteurs.scad` (formes du poisson dans `svg/`), `boitier-pi.scad`,
@@ -80,7 +80,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 
 - Carte vissée sur 4 entretoises de 4 mm (4 vis M2 × 6) ; couvercle tenu par 4 vis M2 × 14 passées par les oreilles
   (couvercle + base percés de part en part) et vissées dans les avant-trous de l'équerre de la plaque.
-- Inspiré du boîtier `boitier-reef-pi/boitier pi/` (`pi4_bottom.stl`, `TOPrpi4_fan_40mm.stl`, gardés pour mémoire) :
+- Inspiré d'un boîtier de l'utilisateur (`pi4_bottom.stl`, `TOPrpi4_fan_40mm.stl`, retirés du dépôt, dans l'historique git au commit `b9e56497`) :
   couvercle bas (17 mm au-dessus de la carte, juste les USB), ventilateur dehors, bout des ports ouvert, fond à fentes.
 - Découpes : USB-C, 2 micro-HDMI, audio (bord long), microSD dans la base ; **bout USB / Ethernet ouvert** sur toute
   la hauteur, 2 languettes entre les prises tiennent le dessus.
@@ -90,8 +90,9 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 - **Aérations** : 8 fentes dans le fond, **reprises dans l'équerre** de la plaque (l'air soufflé sur le processeur
   ressort derrière), rangée de fentes à côté du ventilateur, fentes côté microSD et côté GPIO.
 - Fente au-dessus du connecteur GPIO : la fiche de la nappe passe, le couvercle s'enlève nappe branchée.
-- Monté debout sur l'équerre de la plaque : 4 vis M2 × 8 à tête fraisée passées **par l'arrière de l'équerre**, vissées
-  dans le fond (avant-trous, plots sous la carte). Pour ouvrir le boîtier : dévisser ces 4 vis et le sortir.
+- Monté debout sur l'équerre de la plaque **par les 4 vis des oreilles** (M2 × 14, posées par devant) : les mêmes vis
+  ferment le boîtier et le fixent. Pour ouvrir le boîtier : dévisser ces 4 vis, le couvercle vient, la base reste en
+  place (tenue par la nappe et les câbles : la soutenir).
 
 ## Plaque de montage
 
@@ -102,8 +103,8 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 - **Pi debout** derrière le boîtier des connecteurs, contre une équerre de 81 mm au bord arrière (elle porte les 4 oreilles du boîtier) : couvercle et
   ventilateur tournés vers le boîtier (16 mm d'air devant le ventilateur), connecteur GPIO en bas, **en face de la fente « NAPPE GPIO (Pi) »**
   (nappe courte qui monte de la fente du couvercle à celle du boîtier) ; USB-C, HDMI et audio en haut ; USB / Ethernet
-  vers la gauche, au bord de la plaque ; microSD à droite. Les vis de l'équerre se posent par l'arrière : garder de
-  la place derrière la plaque (ou visser le Pi sur l'équerre avant de fixer la plaque).
+  vers la gauche, au bord de la plaque ; microSD à droite. Les vis du Pi se posent par devant (oreilles), sans
+  accès à l'arrière de la plaque.
 - À droite du Pi : convertisseur posé en long derrière le boîtier, sous les deux presse-étoupes, et équerre du jack
   12 V au bord arrière.
 - **Support 12 V** : équerre au bord arrière pour une embase jack DC 5,5 × 2,1 (trou de 11 mm, type DC-022 ;
@@ -153,7 +154,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 | Pièce | Vis |
 |---|---|
 | Boîtier des connecteurs : support GPIO + carte, couvercle, fond sur la plaque | 6 × M2 × 6, 4 × M2 × 8 tête fraisée, 4 × M2 × 6 tête fraisée |
-| Boîtier du Pi : carte, couvercle + oreilles dans l'équerre, fond sur l'équerre | 4 × M2 × 6, 4 × M2 × 14, 4 × M2 × 8 tête fraisée |
+| Boîtier du Pi : carte, couvercle + base par les oreilles dans l'équerre | 4 × M2 × 6, 4 × M2 × 14 |
 | Convertisseur | 2 × M2 × 6 + 2 rondelles |
 | Plaque sur son support | 4 vis Ø 4 tête fraisée |
 
