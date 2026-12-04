@@ -37,23 +37,12 @@ final class Connectors
     /** types qui amènent une tension hors du boîtier */
     private const POWERED = [self::V3, self::V5, self::V12N, self::V12P, self::SW12];
 
-    /** @var array<string, array{label: string, icon: string, detail: string, pins: list<array{string, ?string, ?int, string}>}> */
+    /**
+     * Dans l'ordre de la façade (rangées de 4, de gauche à droite, de haut en bas : rangees de
+     * impression-3d/boitier-connecteurs.scad) : le numéro gravé à côté de chaque trou est la position dans cette liste.
+     * @var array<string, array{label: string, icon: string, detail: string, pins: list<array{string, ?string, ?int, string}>}>
+     */
     public const CONNECTORS = [
-        'rallonge_1' => ['label' => 'Rallonge 1', 'icon' => 'fa-plug', 'detail' => 'commande des modules relais 1 à 5 logés dans la rallonge (prises 1 à 5)', 'pins' => [
-            [self::GND, null, 39, 'GND des 5 modules'],
-            [self::V5, null, null, 'VCC des 5 modules'],
-            [self::RELAY, 'brassage_1', null, 'IN module 1'],
-            [self::RELAY, 'brassage_2', null, 'IN module 2'],
-            [self::RELAY, 'brassage_3', null, 'IN module 3'],
-            [self::RELAY, 'pompe_refuge', null, 'IN module 4'],
-            [self::RELAY, 'chauffage', null, 'IN module 5'],
-        ]],
-        'rallonge_2' => ['label' => 'Rallonge 2', 'icon' => 'fa-plug', 'detail' => 'commande des modules relais 6 et 7 logés dans la rallonge (prises 6 et 7)', 'pins' => [
-            [self::GND, null, 39, 'GND des 2 modules'],
-            [self::V5, null, null, 'VCC des 2 modules'],
-            [self::RELAY, 'ecumeur', null, 'IN module 6'],
-            [self::RELAY, 'pompe_remontee', null, 'IN module 7'],
-        ]],
         'pompe_osmolateur' => ['label' => 'Pompe osmolateur', 'icon' => 'fa-tint', 'detail' => 'pompe 12 V, relais 8 dans le boîtier', 'pins' => [
             [self::V12N, null, null, '− pompe'],
             [self::SW12, 'pompe_osmolateur', null, '+ pompe'],
@@ -84,6 +73,37 @@ final class Connectors
             [self::INPUT, 'fuite', null, 'fil bleu (NO)'],
             [self::GND, null, 25, 'fil marron (COM)'],
         ]],
+        'rallonge_1' => ['label' => 'Rallonge 1', 'icon' => 'fa-plug', 'detail' => 'commande des modules relais 1 à 5 logés dans la rallonge (prises 1 à 5)', 'pins' => [
+            [self::GND, null, 39, 'GND des 5 modules'],
+            [self::V5, null, null, 'VCC des 5 modules'],
+            [self::RELAY, 'brassage_1', null, 'IN module 1'],
+            [self::RELAY, 'brassage_2', null, 'IN module 2'],
+            [self::RELAY, 'brassage_3', null, 'IN module 3'],
+            [self::RELAY, 'pompe_refuge', null, 'IN module 4'],
+            [self::RELAY, 'chauffage', null, 'IN module 5'],
+        ]],
+        'rallonge_2' => ['label' => 'Rallonge 2', 'icon' => 'fa-plug', 'detail' => 'commande des modules relais 6 et 7 logés dans la rallonge (prises 6 et 7)', 'pins' => [
+            [self::GND, null, 39, 'GND des 2 modules'],
+            [self::V5, null, null, 'VCC des 2 modules'],
+            [self::RELAY, 'ecumeur', null, 'IN module 6'],
+            [self::RELAY, 'pompe_remontee', null, 'IN module 7'],
+        ]],
+        'temperature_eau' => ['label' => 'Sonde température eau', 'icon' => 'fa-thermometer-half', 'detail' => 'DS18B20 ; résistance 4,7 kΩ DATA ↔ 3,3 V dans le boîtier (une seule pour les 2 sondes)', 'pins' => [
+            [self::GND, null, 6, 'fil noir (GND)'],
+            [self::ONEWIRE, null, 7, 'fil jaune (DATA)'],
+            [self::V3, null, 1, 'fil rouge (VDD)'],
+        ]],
+        'temperature_air' => ['label' => 'Sonde température air', 'icon' => 'fa-thermometer-quarter', 'detail' => 'DS18B20, en parallèle sur le même bus que la sonde eau', 'pins' => [
+            [self::GND, null, 6, 'fil noir (GND)'],
+            [self::ONEWIRE, null, 7, 'fil jaune (DATA)'],
+            [self::V3, null, 1, 'fil rouge (VDD)'],
+        ]],
+        'sondes' => ['label' => 'Sondes pH / ORP / salinité', 'icon' => 'fa-flask', 'detail' => 'réservé : bus I²C vers les cartes isolées (ex. Atlas EZO), en parallèle', 'pins' => [
+            [self::GND, null, 9, 'GND des cartes'],
+            [self::V3, null, 17, 'VCC des cartes'],
+            [self::I2C, null, 3, 'SDA'],
+            [self::I2C, null, 5, 'SCL'],
+        ]],
         'osmolateur_capteurs' => ['label' => 'Capteurs osmolateur', 'icon' => 'fa-tint', 'detail' => '2 flotteurs, masse commune', 'pins' => [
             [self::INPUT, 'osmolateur_niveau_ok', null, 'flotteur niveau OK'],
             [self::INPUT, 'osmolateur_trop_haut', null, 'flotteur trop haut'],
@@ -107,22 +127,6 @@ final class Connectors
             [self::INPUT, 'refuge_trop_plein', null, 'flotteur, fil 1'],
             [self::GND, null, 25, 'flotteur, fil 2'],
         ]],
-        'temperature_eau' => ['label' => 'Sonde température eau', 'icon' => 'fa-thermometer-half', 'detail' => 'DS18B20 ; résistance 4,7 kΩ DATA ↔ 3,3 V dans le boîtier (une seule pour les 2 sondes)', 'pins' => [
-            [self::GND, null, 6, 'fil noir (GND)'],
-            [self::ONEWIRE, null, 7, 'fil jaune (DATA)'],
-            [self::V3, null, 1, 'fil rouge (VDD)'],
-        ]],
-        'temperature_air' => ['label' => 'Sonde température air', 'icon' => 'fa-thermometer-quarter', 'detail' => 'DS18B20, en parallèle sur le même bus que la sonde eau', 'pins' => [
-            [self::GND, null, 6, 'fil noir (GND)'],
-            [self::ONEWIRE, null, 7, 'fil jaune (DATA)'],
-            [self::V3, null, 1, 'fil rouge (VDD)'],
-        ]],
-        'sondes' => ['label' => 'Sondes pH / ORP / salinité', 'icon' => 'fa-flask', 'detail' => 'réservé : bus I²C vers les cartes isolées (ex. Atlas EZO), en parallèle', 'pins' => [
-            [self::GND, null, 9, 'GND des cartes'],
-            [self::V3, null, 17, 'VCC des cartes'],
-            [self::I2C, null, 3, 'SDA'],
-            [self::I2C, null, 5, 'SCL'],
-        ]],
     ];
 
     /**
@@ -133,7 +137,9 @@ final class Connectors
     public static function all(array $config): array
     {
         $list = [];
+        $number = 0;
         foreach (self::CONNECTORS as $key => $connector) {
+            $number++;
             $pins = [];
             $powered = false;
             foreach ($connector['pins'] as $i => $def) {
@@ -143,6 +149,7 @@ final class Connectors
             }
             $list[] = [
                 'key' => $key,
+                'number' => $number,
                 'label' => $connector['label'],
                 'icon' => $connector['icon'],
                 'detail' => $connector['detail'],
@@ -157,23 +164,25 @@ final class Connectors
     }
 
     /**
-     * Connecteurs de même famille et même nombre de broches : enfichables l'un dans l'autre, à repérer.
+     * Connecteurs de même nombre de broches : toutes les paires GX-12 sont standard (embase mâle sur le boîtier),
+     * ils sont donc enfichables l'un dans l'autre et à repérer. mixed = le groupe mêle sous tension et contact sec.
      * @param list<array<string, mixed>> $connectors résultat de all()
-     * @return list<array{count: int, powered: bool, labels: list<string>}>
+     * @return list<array{count: int, mixed: bool, labels: list<string>}>
      */
     public static function lookalikes(array $connectors): array
     {
         $groups = [];
         foreach ($connectors as $c) {
-            $groups[($c['powered'] ? 'p' : 'c') . $c['count']][] = $c;
+            $groups[$c['count']][] = $c;
         }
+        ksort($groups);
         $result = [];
-        foreach ($groups as $group) {
+        foreach ($groups as $count => $group) {
             if (count($group) > 1) {
-                $result[] = ['count' => $group[0]['count'], 'powered' => $group[0]['powered'], 'labels' => array_column($group, 'label')];
+                $powered = array_unique(array_column($group, 'powered'));
+                $result[] = ['count' => (int)$count, 'mixed' => count($powered) > 1, 'labels' => array_column($group, 'label')];
             }
         }
-        usort($result, fn(array $a, array $b) => [$b['powered'], $a['count']] <=> [$a['powered'], $b['count']]);
 
         return $result;
     }

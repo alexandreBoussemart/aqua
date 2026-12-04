@@ -75,13 +75,25 @@ final class ConnectorsTest extends TestCase
         }
     }
 
-    public function testLookalikesGroupSameFamilyAndPinCount(): void
+    public function testLookalikesGroupSamePinCount(): void
     {
         $groups = Connectors::lookalikes(Connectors::all(self::gpioConfig()));
-        $twoPinContacts = array_values(array_filter($groups, fn(array $g) => !$g['powered'] && $g['count'] === 2));
-        self::assertSame(["Niveau réserve d'eau osmosée", 'Capteur écumeur', 'Trop-plein refuge'], $twoPinContacts[0]['labels']);
+        self::assertSame([2, 3, 4], array_column($groups, 'count'));
+        self::assertSame(['Pompe osmolateur', 'Éclairage refuge', 'Nourrisseur', "Niveau réserve d'eau osmosée", 'Capteur écumeur', 'Trop-plein refuge'], $groups[0]['labels']);
+        self::assertTrue($groups[0]['mixed']);
         foreach ($groups as $g) {
             self::assertGreaterThan(1, count($g['labels']));
         }
+    }
+
+    /** Numéros gravés sur la façade : même ordre et mêmes nombres de broches que rangees dans boitier-connecteurs.scad. */
+    public function testNumbersFollowTheFacadeOfThePrintedBox(): void
+    {
+        $scad = (string)file_get_contents(dirname(__DIR__, 2) . '/impression-3d/boitier-connecteurs.scad');
+        self::assertSame(1, preg_match('/^rangees = \[(.*?)^\];/ms', $scad, $m));
+        preg_match_all('/\["[^"]+", (\d+)\]/', $m[1], $pins);
+        $connectors = Connectors::all(self::gpioConfig());
+        self::assertSame(range(1, count($connectors)), array_column($connectors, 'number'));
+        self::assertSame(array_map('intval', $pins[1]), array_column($connectors, 'count'));
     }
 }

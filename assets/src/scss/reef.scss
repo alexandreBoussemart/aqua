@@ -2464,6 +2464,10 @@ html[data-theme=dark] {
 @media (min-width: 1500px) { .gx-grid { grid-template-columns: 1fr 1fr 1fr; } }
 .gx-card { border-top: 4px solid $lagoon; }
 .gx-card.is-powered { border-top-color: $anemone; }
+.gx-number {
+  display: inline-block; min-width: 1.6em; padding: 0 0.3em; margin-right: 0.2em;
+  border-radius: 0.4em; background: $abyss; color: #fff; text-align: center; font-weight: 700;
+}
 .gx-head { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
 .gx-head h3 { font-family: $font-title; font-size: 18px; color: $ink; margin: 0 0 6px; }
 .gx-detail { color: $muted; margin: 6px 0 0; font-size: 13px; }
@@ -2483,6 +2487,7 @@ html[data-theme=dark] {
 .gx-groups { margin: 6px 0 0; padding-left: 4px; list-style: none; li { margin-bottom: 4px; } }
 html[data-theme="dark"] {
   .gx-head h3 { color: $d-text; }
+  .gx-number { background: $lagoon; }
   .gx-badge { background: rgba($aqua, 0.15); color: $foam; }
   .gx-badge.is-powered { background: rgba($anemone, 0.25); color: #FFD8A8; }
   .gx-badge.is-contact { background: rgba($seaweed, 0.3); color: #BDF2E7; }

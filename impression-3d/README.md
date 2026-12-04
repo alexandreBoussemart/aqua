@@ -3,7 +3,7 @@
 Tout ce qu'il faut imprimer pour l'installation, sur un plateau de **180 × 180 mm** :
 
 - **Boîtier des connecteurs** : façade aux **16 connecteurs aviation GX-12** en 4 rangées de 4 (nom au-dessus de chaque trou, nombre de
-  broches en dessous), couvercle vissé gravé « Reef-pi / Alex » avec le poisson-clown de l'appli, support de la **carte
+  broches en dessous, **numéro 1 à 16** à gauche, à reporter sur le câble : le même que sur la page Câblage › Connecteurs), couvercle vissé gravé « Reef-pi / Alex » avec le poisson-clown de l'appli, support de la **carte
   d'extension GPIO en T** (nappe 40 fils venant du Pi). Même liste et même brochage que la page **Câblage › Connecteurs**.
 - **Boîtier du Raspberry Pi 4** (dans l'esprit des boîtiers Pi 4 de Thingiverse) : base + couvercle coupé au ras de la
   carte, **ventilateur 40 mm 12 V** au-dessus du processeur, fente de la nappe GPIO, aérations.

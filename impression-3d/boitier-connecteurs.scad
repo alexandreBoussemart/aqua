@@ -1,5 +1,5 @@
 // Boîtier AQUA à imprimer en 3D : façade aux 16 connecteurs aviation GX-12 (nom au-dessus de chaque trou, nombre
-// de broches en dessous), couvercle vissé, support de la carte d'extension GPIO en T, fixation sur la plaque par 4 vis
+// de broches en dessous, numéro 1 à 16 à gauche, le même que sur le câble et sur la page), couvercle vissé, support de la carte d'extension GPIO en T, fixation sur la plaque par 4 vis
 // de 2 mm fraisées dans le fond (posées avant les connecteurs).
 // Même liste de connecteurs que la page Câblage › Connecteurs (src/Domain/Connectors.php).
 //
@@ -35,6 +35,7 @@ degage = 9;             // rayon libre autour du trou (collerette de l'embase)
 relief = 0.6;           // textes en relief (négatif = gravés)
 taille_nom = 3.2;
 taille_broches = 2.0;
+taille_numero = 6;      // numéro du connecteur, à gauche du trou (à reporter sur le câble)
 serrage = 0.78;         // police resserrée (largeur des lettres)
 police = "DejaVu Sans:style=Bold";
 
@@ -72,7 +73,8 @@ entretoise = 25;        // hauteur sous la carte : broches mâles + fiches Dupon
 recul_carte = 6;        // paroi arrière → bord arrière de la carte
 
 // 4 rangées de 4 (plateau 180 × 180) : 1 = appareils 12 V commutés · 2 = nourrisseur, détecteur 12 V, rallonges (5 V) ·
-// 3 = sondes de température et I²C (3,3 V), niveau osmolateur · 4 = contacts secs (embases mâles)
+// 3 = sondes de température et I²C (3,3 V), niveau osmolateur · 4 = contacts secs. Paires GX-12 standard partout
+// (embase mâle). Numéro gravé = rang dans cette liste (1 à 4 en haut) = ordre de Connectors::CONNECTORS (testé).
 rangees = [
     [["POMPE OSMO", 2], ["ÉCL. REFUGE", 2], ["FILTRE", 4], ["DOSEUSES", 4]],
     [["NOURRISSEUR", 2], ["FUITE", 4], ["RALLONGE 1", 7], ["RALLONGE 2", 4]],
@@ -113,6 +115,9 @@ module facade_textes() {
         c = centre(i, j);
         translate([c[0], c[1] + degage + 0.6]) texte(rangees[i][j][0], taille_nom, "bottom");
         translate([c[0], c[1] - degage - 0.6]) texte(str(rangees[i][j][1], " broches"), taille_broches, "top");
+        numero = i * colonnes + j + 1;
+        translate([c[0] - degage - 0.8, c[1]]) scale([serrage, 1])
+            text(str(numero), size = taille_numero, font = police, halign = "right", valign = "center");
     }
 }
 
