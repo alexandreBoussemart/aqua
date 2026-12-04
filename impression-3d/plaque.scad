@@ -1,6 +1,6 @@
 // Plaque de montage AQUA, une seule pièce de 178 × 178 mm (plateau 180 × 180) : boîtier des connecteurs à l'avant,
-// derrière lui le boîtier du Pi 4 **debout** sur une équerre (couvercle et ventilateur tournés vers le boîtier des
-// connecteurs, nappe GPIO en face de sa fente), le convertisseur 12 V → 5 V 5 A (Greluma, 58,3 × 25 × 20,5 mm, 2 trous
+// derrière lui le boîtier du Pi 4 **debout** sur une équerre (couvercle et ventilateur, vissé dehors, tournés vers le
+// boîtier des connecteurs, nappe GPIO en face de sa fente ; fentes du fond reprises dans l'équerre), le convertisseur 12 V → 5 V 5 A (Greluma, 58,3 × 25 × 20,5 mm, 2 trous
 // de 4 mm à 51 mm) et l'équerre du connecteur d'alimentation 12 V.
 // Vis de 2 mm autotaraudeuses (avant-trous) ; plaque fixée à son support par 4 vis Ø 4 fraisées.
 //
@@ -82,6 +82,9 @@ module equerre_pi() {
             cylinder(d = vis_d, h = equerre_ep + 2);
             translate([0, 0, equerre_ep + 1 - 1.4]) cylinder(d1 = vis_d, d2 = 4.6, h = 1.41);
         }
+        // fentes du fond du boîtier du Pi, reprises dans l'équerre : l'air soufflé par le ventilateur ressort derrière
+        for (f = pi_fentes_fond()) hull() for (y = [f[1], f[2]]) let(q = sur_pi([f[0], y]))
+            translate([q[0], pi_dos - 1, q[2]]) rotate([-90, 0, 0]) cylinder(d = f[3], h = equerre_ep + 2);
         // décor gravé au dos (u de droite à gauche vu de derrière), autour des vis
         if (decor_gravure > 0) let(trous = [for (v = pi_vis_plaque()) let(q = sur_pi(v)) [x2 - q[0], q[2]]])
             translate([x2, pi_dos + equerre_ep, 0]) rotate([0, 0, 180]) rotate([90, 0, 0])
@@ -132,5 +135,6 @@ else {
     color(rouge) translate([cx_origine[0], cx_origine[1], ep]) translate([connecteurs_dimensions()[0], 0, connecteurs_dimensions()[2] + 2]) rotate([0, 180, 0]) couvercle_piece();
     color(noir) translate([0, 0, ep]) pose_pi() pi_base();
     color(rouge) translate([0, 0, ep]) pose_pi() pi_couvercle();
+    translate([0, 0, ep]) pose_pi() pi_ventilo();
     alim5_fantome();
 }

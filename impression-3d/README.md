@@ -5,8 +5,9 @@ Tout ce qu'il faut imprimer pour l'installation, sur un plateau de **180 × 180 
 - **Boîtier des connecteurs** : façade aux **16 connecteurs aviation GX-12** en 4 rangées de 4 (nom au-dessus de chaque trou, nombre de
   broches en dessous, **numéro 1 à 16** à gauche, à reporter sur le câble : le même que sur la page Câblage › Connecteurs), couvercle vissé gravé « Reef-pi / Alex » avec le poisson-clown de l'appli, support de la **carte
   d'extension GPIO en T** (nappe 40 fils venant du Pi). Même liste et même brochage que la page **Câblage › Connecteurs**.
-- **Boîtier du Raspberry Pi 4** (dans l'esprit des boîtiers Pi 4 de Thingiverse) : base + couvercle coupé au ras de la
-  carte, **ventilateur 40 mm 12 V** au-dessus du processeur, fente de la nappe GPIO, aérations.
+- **Boîtier du Raspberry Pi 4** (inspiré du boîtier `boitier-reef-pi/boitier pi/`, adapté au montage debout) : base
+  à fentes d'aération dans le fond + couvercle bas, **ventilateur 40 mm 12 V vissé dehors** sur le dessus, bout USB /
+  Ethernet ouvert, fente de la nappe GPIO.
 - **Plaque de montage** d'une seule pièce (178 × 178 mm) : boîtier des connecteurs, boîtier du Pi **debout** sur une
   équerre, **convertisseur 12 V → 5 V 5 A** (Greluma) et **support du connecteur d'alimentation 12 V**.
 
@@ -17,8 +18,8 @@ Toutes les pièces du **boîtier Reef Pi** (boîtier des connecteurs, boîtier d
 | `boitier-reef-pi/boitier.stl` | boîtier des connecteurs : corps (façade, côtés décorés, arrière, fond) | 175 × 121 × 117 mm |
 | `boitier-reef-pi/couvercle.stl` | boîtier des connecteurs : couvercle gravé, avec rebord de centrage | 175 × 120 × 5 mm |
 | `boitier-reef-pi/support_gpio.stl` | support de la carte en T, vissé dans le fond | 66 × 74 × 30 mm |
-| `boitier-reef-pi/pi_base.stl` | boîtier du Pi : base (entretoises, accès microSD) | 99 × 78 × 8 mm |
-| `boitier-reef-pi/pi_couvercle.stl` | boîtier du Pi : couvercle (ports, ventilateur, nappe) | 99 × 78 × 24 mm |
+| `boitier-reef-pi/pi_base.stl` | boîtier du Pi : base (entretoises, accès microSD, fentes d'aération) | 99 × 78 × 8 mm |
+| `boitier-reef-pi/pi_couvercle.stl` | boîtier du Pi : couvercle (ports, ventilateur, nappe) | 99 × 78 × 19 mm |
 | `boitier-reef-pi/plaque.stl` | plaque (équerre du Pi et équerre du jack 12 V comprises) | 178 × 178 × 78 mm |
 | `boitier-reef-pi/assemblage.stl` / `.3mf` | **ensemble monté** pour visualiser (pas à imprimer) ; le 3MF est en **noir et rouge** (une couleur par pièce : plaque, boîtiers et base du Pi en noir ; couvercles et support GPIO en rouge ; couleurs `noir` / `rouge` en tête de `plaque.scad`) | 178 × 178 × 123 mm |
 
@@ -78,11 +79,15 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 ## Boîtier du Pi 4
 
 - Carte vissée sur 4 entretoises de 4 mm (4 vis M2 × 6) ; couvercle tenu par 4 vis M2 × 8 dans les oreilles.
-- Découpes : USB-C, 2 micro-HDMI, audio (bord long), 2 × USB et Ethernet (bord court), microSD dans la base.
-- **Ventilateur 40 × 40 × 10 mm, 12 V** (vis à 32 mm d'entraxe, trous Ø 3,2), vissé sous le dessus, sur le
-  processeur, décalé vers l'USB-C pour laisser 1 mm avant la fente de la nappe ; la place laissée dessous accepte un
-  petit dissipateur (≈ 10 mm). La nappe occupant tout le connecteur GPIO, le ventilateur s'alimente sur la prise
-  « OUT 12 V » du boîtier des connecteurs (trou de passage du câble dans le couvercle).
+- Inspiré du boîtier `boitier-reef-pi/boitier pi/` (`pi4_bottom.stl`, `TOPrpi4_fan_40mm.stl`, gardés pour mémoire) :
+  couvercle bas (17 mm au-dessus de la carte, juste les USB), ventilateur dehors, bout des ports ouvert, fond à fentes.
+- Découpes : USB-C, 2 micro-HDMI, audio (bord long), microSD dans la base ; **bout USB / Ethernet ouvert** sur toute
+  la hauteur, 2 languettes entre les prises tiennent le dessus.
+- **Ventilateur 40 × 40 × 10 mm, 12 V vissé dehors** sur le dessus (ouverture Ø 38, vis à 32 mm d'entraxe passées de
+  l'intérieur, trous Ø 3,2), sur le processeur, décalé vers l'USB-C pour ne pas couvrir la fente de la nappe. Son câble
+  reste dehors jusqu'à la prise « OUT 12 V » du boîtier des connecteurs (la nappe occupe tout le connecteur GPIO).
+- **Aérations** : 8 fentes dans le fond, **reprises dans l'équerre** de la plaque (l'air soufflé sur le processeur
+  ressort derrière), rangée de fentes à côté du ventilateur, fentes côté microSD et côté GPIO.
 - Fente au-dessus du connecteur GPIO : la fiche de la nappe passe, le couvercle s'enlève nappe branchée.
 - Monté debout sur l'équerre de la plaque : 4 vis M2 × 8 à tête fraisée passées **par l'arrière de l'équerre**, vissées
   dans le fond (avant-trous, plots sous la carte). Pour ouvrir le boîtier : dévisser ces 4 vis et le sortir.
@@ -94,7 +99,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 - Le boîtier des connecteurs n'a plus de pattes : 4 vis de 2 mm fraisées dans son fond, dans les avant-trous de la
   plaque. Convertisseur : 2 avant-trous (trous de 4 mm de ses pattes : vis de 2 mm **avec rondelle**).
 - **Pi debout** derrière le boîtier des connecteurs, contre une équerre de 74 mm au bord arrière : couvercle et
-  ventilateur tournés vers le boîtier (21 mm d'air), connecteur GPIO en bas, **en face de la fente « NAPPE GPIO (Pi) »**
+  ventilateur tournés vers le boîtier (16 mm d'air devant le ventilateur), connecteur GPIO en bas, **en face de la fente « NAPPE GPIO (Pi) »**
   (nappe courte qui monte de la fente du couvercle à celle du boîtier) ; USB-C, HDMI et audio en haut ; USB / Ethernet
   vers la gauche, au bord de la plaque ; microSD à droite. Les vis de l'équerre se posent par l'arrière : garder de
   la place derrière la plaque (ou visser le Pi sur l'équerre avant de fixer la plaque).
@@ -120,8 +125,8 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
   **changement de filament à 0,8 mm** (blanc puis orange) ⇒ poisson orange à bandes blanches, textes orange.
   Titre, nom et taille du poisson : section « Couvercle : gravure » du fichier.
 - **Support GPIO** : à plat, entretoises vers le haut.
-- **Base du Pi** : à plat. **Couvercle du Pi** : dessus sur le plateau (grille du ventilateur en première couche).
-- **Plaque** : à plat, équerres vers le haut (sans support ; trous de vis de l'équerre du Pi à l'horizontale).
+- **Base du Pi** : à plat. **Couvercle du Pi** : dessus sur le plateau (languettes du bout ouvert vers le haut).
+- **Plaque** : à plat, équerres vers le haut (sans support ; trous de vis et fentes de l'équerre du Pi à l'horizontale, haut des fentes arrondi).
 
 ## Montage du boîtier des connecteurs
 
