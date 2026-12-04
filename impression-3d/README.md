@@ -41,6 +41,13 @@ alvéoles de 0,13 ou 0,06 ml), **hors de l'aquarium** (seul un tube de descente 
 par une potence à pince sur la vitre (8 mm ou 10 mm), couvercle à dessiccant et capuchon au poisson-clown. STL dans
 `feeder/stl/` (générés par `make impression-3d`), pièces, montage et réglage : `feeder/README.md`.
 
+## Support des capteurs de l'osmolateur
+
+`osmolateur/` : support des 2 flotteurs (bas à 14 cm, haut à 18 cm de niveau d'eau) accroché sur la vitre de 8 mm de
+la décante, **sans vis** : curseurs rouges en queue d'aronde bloqués par des goupilles imprimées tous les 5 mm, règle
+graduée en cm de niveau d'eau, petits ponts pour les fils, bloc « OSMO » au poisson-clown en haut pour les soudures noyées
+dans le silicone. STL dans `osmolateur/stl/`, montage et réglage : `osmolateur/README.md`.
+
 ## Décor récifal
 
 Les illustrations de l'appli (`public/build/img/`) décorent l'ensemble, comme sur le site :

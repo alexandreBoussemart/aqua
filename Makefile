@@ -104,7 +104,7 @@ css-watch: ## Recompile le SCSS à chaque modification
 	$(DC) run --rm assets --watch
 
 ##@ Impression 3D
-impression-3d: ## STL à imprimer (impression-3d/boitier-reef-pi : boîtier des connecteurs, boîtier du Pi, plaque ; impression-3d/feeder/stl : nourrisseur) + ensemble monté (assemblage.stl / .3mf)
+impression-3d: ## STL à imprimer (impression-3d/boitier-reef-pi : boîtier des connecteurs, boîtier du Pi, plaque ; impression-3d/feeder/stl : nourrisseur ; impression-3d/osmolateur/stl : support des capteurs de l'osmolateur) + ensemble monté (assemblage.stl / .3mf)
 	@mkdir -p impression-3d/boitier-reef-pi
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w openscad/openscad:dev sh -c '\
 	  rendu() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$2\"" -o "boitier-reef-pi/$$2 $$3.stl" $$1.scad || exit 1; }; \
@@ -127,6 +127,13 @@ impression-3d: ## STL à imprimer (impression-3d/boitier-reef-pi : boîtier des 
 	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl nourrisseur.scad && \
 	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf nourrisseur.scad'
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/feeder/stl/assemblage.3mf
+	@mkdir -p impression-3d/osmolateur/stl
+	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/osmolateur openscad/openscad:dev sh -c '\
+	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" -o "stl/$$2" osmolateur.scad || exit 1; }; \
+	  r support "1. Support noir.stl"; r curseur "2. Curseur capteur rouge - x2.stl"; r goupille "3. Goupilles rouge.stl"; r capuchon "4. Capuchon des soudures rouge.stl"; \
+	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl osmolateur.scad && \
+	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf osmolateur.scad'
+	python3 -I scripts/tools/3mf_opaque.py impression-3d/osmolateur/stl/assemblage.3mf
 
 ##@ Base de données
 db: ## Client MariaDB dans le conteneur (base aqua)
