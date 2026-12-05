@@ -14,9 +14,9 @@ piece = "tout";
 /* [Boîtier] */
 profondeur = 120;
 facade = 2;             // épaisseur de la façade (connecteurs)
-paroi = 2.4;            // côtés et arrière
-fond = 2.4;
-couvercle = 2;
+paroi = 3.5;            // côtés et arrière
+fond = 3.5;
+couvercle = 3.5;
 vis_d = 2.4;            // passage des vis de 2 mm
 avant_trou = 1.7;       // avant-trou d'une vis de 2 mm autotaraudeuse dans le plastique
 
@@ -41,7 +41,7 @@ police = "DejaVu Sans:style=Bold";
 
 /* [Décor des flancs (decor.scad)] */
 decor = true;           // poissons et coraux de l'appli gravés sur les côtés (en creux : rien en saillie, sans support)
-decor_gravure = 1;      // profondeur en mm (paroi de 2,4 ; détails laissés en surface)
+decor_gravure = 1;      // profondeur en mm (paroi de 3,5 ; détails laissés en surface)
 
 /* [Couvercle : gravure] */
 titre = "Reef-pi";
@@ -49,7 +49,7 @@ nom = "Alex";
 taille_titre = 13;
 taille_nom_couvercle = 7;
 poisson_l = 72;         // longueur du poisson-clown (mm)
-gravure = 0.8;          // profondeur ; changement de filament à cette hauteur pour un poisson orange à bandes blanches
+gravure = 0.8;          // profondeur (face du dessus ; changement de filament à couvercle - gravure pour un fond gravé d'une autre couleur)
 
 /* [Arrière : passages] */
 // (u = distance depuis le bord gauche vu de derrière ; décalés vers le Pi et le convertisseur de la plaque)
@@ -224,23 +224,14 @@ module boitier() {
 }
 
 module couvercle_piece() {
-    jeu = 0.3;
+    // plaque simple sans rebord (vissée aux 4 coins), imprimée face gravée vers le haut, dans le sens du montage
     difference() {
-        union() {
-            cube([largeur, profondeur, couvercle]);
-            // rebord de centrage qui entre dans le boîtier
-            translate([0, 0, couvercle]) difference() {
-                translate([paroi + jeu, facade + jeu]) cube([largeur - 2 * paroi - 2 * jeu, profondeur - facade - paroi - 2 * jeu, 3]);
-                translate([paroi + jeu + 1.2, facade + jeu + 1.2, -1])
-                    cube([largeur - 2 * paroi - 2 * jeu - 2.4, profondeur - facade - paroi - 2 * jeu - 2.4, 5]);
-                for (c = coins) translate([c[0], c[1], -1]) cylinder(d = 7 + 2 * jeu + 1, h = 5);
-            }
-        }
-        // gravure sur la face extérieure (z = 0, contre le plateau), en miroir : le couvercle est retourné au montage
-        translate([largeur, 0, -0.01]) mirror([1, 0, 0]) linear_extrude(gravure + 0.01) logo();
+        cube([largeur, profondeur, couvercle]);
+        // gravure sur la face extérieure (dessus)
+        translate([0, 0, couvercle - gravure]) linear_extrude(gravure + 0.01) logo();
         for (c = coins) translate([c[0], c[1], -1]) {
-            cylinder(d = vis_d, h = couvercle + 5);
-            cylinder(d1 = 4.4, d2 = vis_d, h = 1.2 + 1); // fraisure (tête fraisée, face extérieure)
+            cylinder(d = vis_d, h = couvercle + 2);
+            translate([0, 0, 1 + couvercle - 1.2]) cylinder(d1 = vis_d, d2 = 4.4, h = 1.21);   // fraisure (tête fraisée, dessus)
         }
     }
 }
@@ -299,7 +290,7 @@ else {
         color("Gold") support_gpio();
         translate([0, 0, 3 + entretoise]) carte_fantome();
     }
-    color("LightSteelBlue", 0.6) translate([largeur, 0, hauteur + couvercle + 40]) rotate([0, 180, 0]) couvercle_piece();
+    color("LightSteelBlue", 0.6) translate([0, 0, hauteur + 40]) couvercle_piece();
 }
 
 // ---------------------------------------------------------------- pour plaque.scad (use <boitier-connecteurs.scad>)

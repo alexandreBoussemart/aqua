@@ -2,7 +2,7 @@
 // pi4_bottom.stl + TOPrpi4_fan_40mm.stl) : base basse à fentes d'aération dans le fond (mêmes fentes dans l'équerre
 // de la plaque, l'air traverse) + couvercle bas, juste au-dessus des USB, **ventilateur 40 mm 12 V vissé dehors**
 // sur le dessus (trou Ø 38), **bout USB / Ethernet ouvert** (languettes entre les prises), fente de la nappe GPIO
-// 40 fils, rangée de fentes à côté du ventilateur. Monté debout sur l'équerre de la plaque par 4 vis M2 × 14 passées
+// 40 fils, rangée de fentes à côté du ventilateur. Monté debout sur l'équerre de la plaque par 4 vis M2 × 16 passées
 // dans les oreilles (couvercle + base, percés de part en part) et vissées dans les avant-trous de l'équerre : les
 // mêmes vis ferment le boîtier et le fixent.
 // Cotes du Pi 4 : plan mécanique officiel (carte 85 × 56, trous à 3,5 mm des bords, entraxe 58 × 49).
@@ -16,12 +16,13 @@ piece = "tout";
 
 /* [Boîtier] */
 jeu = 1;                // carte → parois
-paroi = 2;
-fond = 2.5;             // assez épais pour fraiser les vis de fixation sur la plaque
+paroi = 3.5;
+fond = 3.5;
+paroi_ports = 2;        // paroi amincie autour des prises du bord USB-C (fiches enfoncées comme avec 2 mm)
 entretoise_pi = 4;      // sous la carte (soudures, microSD)
 carte_ep = 1.5;
 haut_interieur = 17;    // au-dessus de la carte : USB (16 mm) ; le ventilateur est dehors
-dessus = 2;
+dessus = 3.5;
 vis_d = 2.4;            // vis de 2 mm
 avant_trou = 1.7;
 
@@ -36,7 +37,7 @@ ventilo_centre = [29.5, 24];  // sur le SoC BCM2711, décalé vers l'USB-C pour 
 /* [Framboise gravée sur le dessus] */
 framboise_l = 14;       // hauteur (coin libre entre la fente de la nappe, les fentes du dessus et le bout ouvert)
 framboise_xy = [76.5, 49];
-framboise_gravure = 0.6;   // dessus de 2 mm
+framboise_gravure = 0.6;   // dessus de 3,5 mm
 
 /* [Aérations] */
 fentes_fond = [for (i = [0 : 7]) 12 + i * 8.5];   // x des fentes du fond (le long de y, de 14 à 42)
@@ -58,6 +59,8 @@ h_total = z_carte + haut_interieur + dessus;
 // découpes (centre le long de la paroi, largeur, hauteur au-dessus de la carte, descente sous la carte)
 ports_bas = [[11.2, 12, 8, 3], [26, 11, 8, 3], [39.5, 11, 8, 3], [54, 8, 8, 3]];   // y = 0 : USB-C, micro-HDMI 0 et 1, audio
 ports_pi = [[9, 13.25, 16], [27, 13.25, 16], [45.75, 16, 13.5]];                   // x = 85 : USB 2.0, USB 3.0, Ethernet (centre y, largeur, hauteur)
+// renfoncement de la paroi devant ces prises (paroi_ports au lieu de paroi), d'un seul tenant
+ports_x = [min([for (p = ports_bas) p[0] - p[1] / 2]) - 1.5, max([for (p = ports_bas) p[0] + p[1] / 2]) + 1.5];
 microsd = [28, 15];                                                                    // x = 0, sous la carte
 nappe = [[2.5, 46.5], [62.5, pi[1] + jeu]];                                            // fente au-dessus du connecteur GPIO
 
@@ -86,7 +89,8 @@ module pi_base() {
         // microSD (sous la carte), ports du bord USB-C (les fiches descendent sous le dessus de la carte)
         translate([x0 - 1, microsd[0] - microsd[1] / 2, fond + 0.5]) cube([paroi + 2, microsd[1], z_carte]);
         for (p = ports_bas) translate([p[0] - p[1] / 2, y0 - 1, z_carte - p[3]]) cube([p[1], paroi + 2, p[3] + 1]);
-        // oreilles percées de part en part : vis M2 × 14 couvercle + base, vissées dans l'équerre de la plaque
+        pave([ports_x[0], y0 - 1, z_carte - max([for (p = ports_bas) p[3]]) - 1.5], [ports_x[1], y0 + paroi - paroi_ports, z_carte + 1]);
+        // oreilles percées de part en part : vis M2 × 16 couvercle + base, vissées dans l'équerre de la plaque
         for (o = oreilles) translate([o[0], o[1], -1]) cylinder(d = vis_d, h = z_carte + 2);
         translate([0, 0, -1]) linear_extrude(fond + 2) fentes_fond_2d();
     }
@@ -110,6 +114,7 @@ module pi_couvercle() {
         }
         pave([-jeu, -jeu, z_carte - 1], [pi[0] + jeu, pi[1] + jeu, h_total - dessus]);
         for (p = ports_bas) translate([p[0] - p[1] / 2, y0 - 1, z_carte - 1]) cube([p[1], paroi + 2, p[2] + 1]);
+        pave([ports_x[0], y0 - 1, z_carte - 1], [ports_x[1], y0 + paroi - paroi_ports, z_carte + max([for (p = ports_bas) p[2]]) + 1.5]);
         // bout USB / Ethernet ouvert sur toute la hauteur sous le dessus (languettes rajoutées ci-dessous)
         pave([pi[0], -jeu, z_carte - 1], [x0 + ext[0] + 1, pi[1] + jeu, h_total - dessus]);
         // fente de la nappe : la fiche IDC passe, le couvercle s'enlève nappe branchée
