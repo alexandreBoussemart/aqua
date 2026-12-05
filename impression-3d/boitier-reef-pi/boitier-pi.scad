@@ -10,8 +10,6 @@
 // Rendu des STL : make impression-3d → impression-3d/boitier-reef-pi/stl/4. Base Pi noir.stl, 5. Couvercle Pi rouge.stl
 // piece = "pi_base" | "pi_couvercle" | "tout" (vue d'ensemble).
 
-use <decor.scad>
-
 piece = "tout";
 
 /* [Boîtier] */
@@ -33,11 +31,6 @@ ventilo_trou = 38;      // ouverture sous le ventilateur (comme le boîtier de r
 ventilo_vis_d = 3.2;    // vis fournies avec le ventilateur, passées de l'intérieur du couvercle
 ventilo_centre = [29.5, 24];  // sur le SoC BCM2711, décalé vers l'USB-C pour laisser 1 mm avant la fente de la nappe
 // câble du ventilateur : dehors, vers la prise « OUT 12 V » du boîtier des connecteurs (la nappe occupe tout le GPIO)
-
-/* [Framboise gravée sur le dessus] */
-framboise_l = 14;       // hauteur (coin libre entre la fente de la nappe, les fentes du dessus et le bout ouvert)
-framboise_xy = [76.5, 49];
-framboise_gravure = 0.6;   // dessus de 3,5 mm
 
 /* [Aérations] */
 fentes_fond = [for (i = [0 : 7]) 12 + i * 8.5];   // x des fentes du fond (le long de y, de 14 à 42)
@@ -129,9 +122,6 @@ module pi_couvercle() {
         for (i = [0 : 4]) translate([x0 - 1, 14 + i * 7, z_carte + 3]) cube([paroi + 2, 3, 10]);
         for (i = [0 : 7]) translate([8 + i * 8, pi[1] + jeu - 1, z_carte + 3]) cube([3, paroi + 2, 9]);
         for (o = oreilles) translate([o[0], o[1], z_carte - 1]) cylinder(d = vis_d, h = 5);
-        // framboise gravée, queue vers l'USB-C : à l'endroit une fois le Pi debout (USB-C en haut)
-        translate([framboise_xy[0], framboise_xy[1], h_total - framboise_gravure]) linear_extrude(framboise_gravure + 1)
-            rotate(180) framboise(framboise_l);
     }
     // languettes entre les prises (tiennent le dessus au bout ouvert)
     for (y = languettes) translate([pi[0] + jeu, y - 1, z_carte]) cube([paroi, 2, h_total - z_carte]);

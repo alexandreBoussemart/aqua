@@ -120,6 +120,12 @@ impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (i
 	  r bac "1. Tank triangle 113mm black - reprint.stl"; \
 	  r propre_gauche "2. Clean Roll Holder triangle left black - reprint.stl"; r propre_droite "2. Clean Roll Holder triangle right black - reprint.stl"; \
 	  r sale_gauche "3. Dirty Roll Holder triangle left motor black - reprint.stl"; r sale_droite "3. Dirty Roll Holder triangle right black - reprint.stl"; \
+	  a() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" -o "stl/$$2" float-adapter.scad || exit 1; }; \
+	  a equerre "7. Float Mount - P5 (Vertical Sensor Bracket) black.stl"; a vis "7. Float Mount - P6 (Bolt) black.stl"; \
+	  a molette "7. Float Mount - P7 (Knob Nut) black.stl"; \
+	  b() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" -o "stl/$$2" splice-box.scad || exit 1; }; \
+	  b boitier "11. Splice Box - P1 (Box) black.stl"; b capuchon "11. Splice Box - P2 (Cap) red.stl"; \
+	  b goupille "11. Splice Box - P3 (Pin x2) black.stl"; b passe_cable "12. Cable Clip (x8) black.stl"; \
 	  openscad --backend=manifold --export-format=binstl -o stl/Assembly_triangle.stl filter-triangle.scad && \
 	  openscad --backend=manifold --enable=lazy-union -o stl/Assembly_triangle.3mf filter-triangle.scad'
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/roller-filter-triangle/stl/Assembly_triangle.3mf

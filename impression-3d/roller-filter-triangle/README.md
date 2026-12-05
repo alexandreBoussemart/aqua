@@ -26,6 +26,61 @@ tuyau Ø 25**.
 | `3. Dirty Roll Holder triangle left motor black - reprint.stl` | rouleau sale, plaque du support moteur | 136 × 95 × 9 | à plat |
 | `3. Dirty Roll Holder triangle right black - reprint.stl` | rouleau sale, plaque côté flotteur | 136 × 95 × 6 | à plat |
 
+### Flotteur vertical (celui de l'osmolateur) : 3 pièces de plus
+
+| Fichier (`stl/`) | Pièce | Encombrement | Impression |
+|---|---|---|---|
+| `7. Float Mount - P5 (Vertical Sensor Bracket) black.stl` | équerre : patte sur la barre du support, tablette du capteur | 32 × 39 × 42 | tablette sur le plateau, sans support (trou de la vis en goutte, logement de la tête avec un pont de 10 mm) |
+| `7. Float Mount - P6 (Bolt) black.stl` | vis imprimée (tête hexagonale de 18) | 21 × 18 × 32 | tête sur le plateau |
+| `7. Float Mount - P7 (Knob Nut) black.stl` | écrou à molette | Ø 26 × 10 | à plat |
+
+Le support du flotteur d'origine (`7. Float Mount - P1`) attend un flotteur **à 90°** (horizontal, passé dans la
+fente de la barre). L'**équerre** (`float-adapter.scad`) permet d'y mettre le **flotteur vertical** de
+l'osmolateur (filetage M10, flotteur Ø 25 qui pend sous la tablette) :
+
+- La patte se plaque sur la face de la barre **côté rouleau sale** (+y, loin du tuyau Ø 25) ; son **tenon** entre
+  dans le lamage de la fente (17 × 4,5 mm) : l'équerre ne tourne pas.
+- La **vis imprimée** passe de l'équerre vers l'autre face de la barre (tête prise dans la patte) ; la **molette**
+  serre de l'autre côté. **Réglage de la hauteur** : desserrer la molette, faire glisser l'équerre, resserrer.
+- Le capteur se visse dans la tablette comme sur l'osmolateur : filetage vers le haut à travers la tablette (joint
+  torique dessous), écrou plastique dessus ; le flotteur pend à 3,5 mm de la patte.
+- Les 2 entretoises `P4` ne servent plus.
+- Plage de réglage : axe de la vis de **68 à 135 mm** au-dessus du dessous du bac, soit une bascule du flotteur vers
+  **60 à 127 mm** (30 mm sous la tablette, à vérifier dans un verre d'eau comme pour l'osmolateur). Rester **sous
+  la crête du déversoir (125 mm)**, avec de la marge : l'assemblage est réglé à 100 mm (bascule vers 92 mm),
+  `flotteur_z` dans `filter-triangle.scad`. Vérifié sans collision avec le bac et le papier sur toute la plage.
+- Filet de la vis : filet rond imprimé (Ø 12, pas de 3 mm, jeu de 0,4 mm dans la molette) ; si la molette force,
+  augmenter `jeu_filet` dans `float-adapter.scad`.
+
+### Boîtier de soudure et passe-câbles : 4 pièces de plus
+
+| Fichier (`stl/`) | Pièce | Encombrement | Impression |
+|---|---|---|---|
+| `11. Splice Box - P1 (Box) black.stl` | boîtier de soudure, à cheval sur le haut de la fixation sur la vitre (P5) | 35 × 80 × 47 | debout, comme monté, sans support (pont de 7,6 mm au-dessus de la fente, trous en goutte, chanfrein à 45°) |
+| `11. Splice Box - P2 (Cap) red.stl` | capuchon de la cavité, poisson-clown gravé | 35 × 80 × 5 | dessus sur le plateau |
+| `11. Splice Box - P3 (Pin x2) black.stl` | goupille de fixation | Ø 11 × 21,5 | **2 fois**, tête sur le plateau |
+| `12. Cable Clip (x8) black.stl` | passe-câble à coller (passage Ø 5,8) | 18 × 8 × 10,5 | **8 fois**, à plat |
+
+Comme le bloc de l'osmolateur (`splice-box.scad`) :
+
+- Le **boîtier** se pose à cheval sur le haut de la plaque **P5** de la fixation sur la vitre, au-dessus du crochet
+  de la vitre (P9) et de l'eau. Il est tenu par **2 goupilles** passées de l'extérieur dans les 2 trous du haut de
+  P5. Côté filtre, il passe au-dessus des plaques des supports de rouleau. Vérifié sans collision dans l'assemblage.
+- **Soudures** : les **2 fils du flotteur** et les **2 fils du moteur** entrent par la fente côté filtre ; le
+  **câble 4 fils** vers le connecteur GX-12 « Filtre à rouleau » (n° 3 : broche 1 = − moteur, 2 = + moteur,
+  3 = flotteur, 4 = flotteur / GND) sort par le trou côté pièce (Ø 6,5). Souder, gainer, remplir la cavité de
+  **silicone**, poser le capuchon.
+- **Passe-câbles**, à coller (cyanoacrylate gel ou époxy) : fils du moteur le long de la **paroi extérieure du bac
+  côté rouleau sale** (+y, sous la lèvre, hors du chemin du papier) : **5 passe-câbles**, bord haut à 135 mm du
+  dessous du bac, tous les 25 mm ; puis **3** sur la face extérieure de la plaque du rouleau sale côté vitre
+  (à 140, 155 et 170 mm) pour monter vers le boîtier. Les **2 plaques du rouleau sale** ont un **trou de Ø 8**
+  dans l'axe des passe-câbles de la paroi (à 125 mm du dessous du bac) : côté moteur, les fils du moteur
+  descendent la face extérieure de la plaque et la traversent ; côté vitre, ils traversent la plaque tout droit
+  et remontent vers le boîtier. Positions dans
+  l'assemblage (`pc_paroi_*`, `pc_plaque` dans `filter-triangle.scad`), sans collision. Les 8 sont tous placés :
+  en imprimer 1 ou 2 de plus pour les fils du flotteur et le câble dehors si besoin.
+- Gravure « FILTRE » et poisson-clown sur la face côté pièce.
+
 Les supports de rouleau ne sont plus une pièce en U qui s'accroche sur le bac mais **4 plaques plates** collées
 sur les flancs du bac (sans vis métallique) (impression facile, sans support). **Le haut de chaque plaque est repris tel quel des supports
 113 mm** : encoche de l'axe (mandrin 38 compris), fentes du support moteur et des clamps TPU.
