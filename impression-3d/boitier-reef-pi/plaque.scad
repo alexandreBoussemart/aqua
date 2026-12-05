@@ -29,7 +29,7 @@ cx_origine = [1.5, 0];  // coin avant gauche du boîtier des connecteurs (façad
 // (pi_x − x, pi_dos − z, pi_z − y) : connecteur GPIO en bas, USB-C / HDMI en haut, USB / Ethernet vers la gauche
 pi_x = 104;             // connecteur GPIO (x = 32,5 de la carte) en face de la fente de la nappe
 pi_dos = 173;           // fond du boîtier du Pi contre l'équerre
-pi_z = 69;              // oreilles du bas à 2 mm de la plaque
+pi_z = 70.5;            // oreilles du bas à 2 mm de la plaque
 equerre_ep = 5;
 decor_gravure = 1;      // décor récifal gravé au dos de l'équerre du Pi (0 = sans)
 alim5 = [146.5, 136];   // centre du convertisseur, posé en long suivant x (entraxe des trous suivant x)
@@ -79,7 +79,7 @@ module equerre_pi() {
             translate([x1, 0, 0]) rotate([90, 0, 90]) linear_extrude(3)
                 polygon([[pi_dos + 0.01, 0], [pi_dos - 16, 0], [pi_dos + 0.01, 13]]);
         }
-        // seule fixation du boîtier du Pi : avant-trous des oreilles (vis M2 × 14 : couvercle 3 + base 8, 3 mm dans l'équerre)
+        // seule fixation du boîtier du Pi : avant-trous des oreilles (vis M2 × 16 : couvercle 3 + base 9, 4 mm dans l'équerre de 5)
         for (o = pi_oreilles()) let(q = sur_pi(o)) translate([q[0], pi_dos - 1, q[2]]) rotate([-90, 0, 0])
             cylinder(d = avant_trou, h = equerre_ep + 2);
         // fentes du fond du boîtier du Pi, reprises dans l'équerre : l'air soufflé par le ventilateur ressort derrière
@@ -132,7 +132,7 @@ else {
     // une pièce par objet (3MF : un objet et une couleur par pièce)
     color(noir) translate([cx_origine[0], cx_origine[1], ep]) boitier();
     color(rouge) translate([cx_origine[0], cx_origine[1], ep]) translate(connecteurs_support()) rotate(180) support_gpio();
-    color(rouge) translate([cx_origine[0], cx_origine[1], ep]) translate([connecteurs_dimensions()[0], 0, connecteurs_dimensions()[2] + 2]) rotate([0, 180, 0]) couvercle_piece();
+    color(rouge) translate([cx_origine[0], cx_origine[1], ep]) translate([0, 0, connecteurs_dimensions()[2]]) couvercle_piece();
     color(noir) translate([0, 0, ep]) pose_pi() pi_base();
     color(rouge) translate([0, 0, ep]) pose_pi() pi_couvercle();
     translate([0, 0, ep]) pose_pi() pi_ventilo();

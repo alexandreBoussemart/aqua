@@ -18,12 +18,12 @@ Le boîtier électronique de l'installation, sur un plateau de **180 × 180 mm**
 | Fichier (`stl/`) | Pièce | Encombrement |
 |---|---|---|
 | `1. Boitier connecteurs noir.stl` | boîtier des connecteurs : corps (façade, côtés décorés, arrière, fond) | 175 × 121 × 117 mm |
-| `2. Couvercle connecteurs rouge.stl` | boîtier des connecteurs : couvercle gravé, avec rebord de centrage | 175 × 120 × 5 mm |
+| `2. Couvercle connecteurs rouge.stl` | boîtier des connecteurs : couvercle gravé (plaque simple, vissée aux 4 coins) | 175 × 120 × 3,5 mm |
 | `3. Support GPIO rouge.stl` | support de la carte en T, vissé dans le fond | 66 × 75 × 29 mm |
-| `4. Base Pi noir.stl` | boîtier du Pi : base (entretoises, accès microSD, fentes d'aération) | 99 × 78 × 8 mm |
-| `5. Couvercle Pi rouge.stl` | boîtier du Pi : couvercle (ports, ventilateur, nappe) | 99 × 78 × 19 mm |
-| `6. Plaque noir.stl` | plaque (équerre du Pi et équerre du jack 12 V comprises) | 178 × 178 × 86 mm |
-| `assemblage.stl` / `.3mf` | **ensemble monté** pour visualiser (pas à imprimer) ; le 3MF est en **noir et rouge** (une couleur par pièce : plaque, boîtiers et base du Pi en noir ; couvercles et support GPIO en rouge ; couleurs `noir` / `rouge` en tête de `plaque.scad`) | 178 × 178 × 123 mm |
+| `4. Base Pi noir.stl` | boîtier du Pi : base (entretoises, accès microSD, fentes d'aération) | 102 × 81 × 9 mm |
+| `5. Couvercle Pi rouge.stl` | boîtier du Pi : couvercle (ports, ventilateur, nappe) | 102 × 81 × 20,5 mm |
+| `6. Plaque noir.stl` | plaque (équerre du Pi et équerre du jack 12 V comprises) | 178 × 178 × 89 mm |
+| `assemblage.stl` / `.3mf` | **ensemble monté** pour visualiser (pas à imprimer) ; le 3MF est en **noir et rouge** (une couleur par pièce : plaque, boîtiers et base du Pi en noir ; couvercles et support GPIO en rouge ; couleurs `noir` / `rouge` en tête de `plaque.scad`) | 178 × 178 × 125 mm |
 
 ## Modifier
 
@@ -40,7 +40,7 @@ Les illustrations de l'appli (`public/build/img/`) décorent l'ensemble, comme s
 - **Flanc droit** : chirurgien jaune et poisson-clown, nageant vers la façade, autres coraux ;
 - **Dos de l'équerre du Pi** : crevette *Lysmata*, petit chirurgien bleu, poisson-clown, coraux, gravés autour des vis.
 
-Le décor est **gravé en creux sur 1 mm** (parois de 2,4 mm) ; les détails (œil, bandes du chelmon et du poisson-clown,
+Le décor est **gravé en creux sur 1 mm** (parois de 3,5 mm) ; les détails (œil, bandes du chelmon et du poisson-clown,
 motif du chirurgien bleu, sillons du corail cerveau, centre des bulles) restent en surface. Rien ne dépasse des faces
 verticales : impression **sans support**.
 
@@ -79,10 +79,12 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 
 ## Boîtier du Pi 4
 
-- Carte vissée sur 4 entretoises de 4 mm (4 vis M2 × 6) ; couvercle tenu par 4 vis M2 × 14 passées par les oreilles
+- Carte vissée sur 4 entretoises de 4 mm (4 vis M2 × 6) ; couvercle tenu par 4 vis M2 × 16 passées par les oreilles
   (couvercle + base percés de part en part) et vissées dans les avant-trous de l'équerre de la plaque.
 - Inspiré d'un boîtier de l'utilisateur (`pi4_bottom.stl`, `TOPrpi4_fan_40mm.stl`, retirés du dépôt, dans l'historique git au commit `b9e56497`) :
   couvercle bas (17 mm au-dessus de la carte, juste les USB), ventilateur dehors, bout des ports ouvert, fond à fentes.
+- Parois, fond et dessus de **3,5 mm** ; devant l'USB-C, les micro-HDMI et l'audio, la paroi est **renfoncée à 2 mm**
+  (`paroi_ports`, un seul renfoncement pour les 4 prises) : les fiches s'enfoncent à fond.
 - Découpes : USB-C, 2 micro-HDMI, audio (bord long), microSD dans la base ; **bout USB / Ethernet ouvert** sur toute
   la hauteur, 2 languettes entre les prises tiennent le dessus.
 - **Ventilateur 40 × 40 × 10 mm, 12 V vissé dehors** sur le dessus (ouverture Ø 38, vis à 32 mm d'entraxe passées de
@@ -91,7 +93,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 - **Aérations** : 8 fentes dans le fond, **reprises dans l'équerre** de la plaque (l'air soufflé sur le processeur
   ressort derrière), rangée de fentes à côté du ventilateur, fentes côté microSD et côté GPIO.
 - Fente au-dessus du connecteur GPIO : la fiche de la nappe passe, le couvercle s'enlève nappe branchée.
-- Monté debout sur l'équerre de la plaque **par les 4 vis des oreilles** (M2 × 14, posées par devant) : les mêmes vis
+- Monté debout sur l'équerre de la plaque **par les 4 vis des oreilles** (M2 × 16, posées par devant) : les mêmes vis
   ferment le boîtier et le fixent. Pour ouvrir le boîtier : dévisser ces 4 vis, le couvercle vient, la base reste en
   place (tenue par la nappe et les câbles : la soutenir).
 
@@ -102,7 +104,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 - Le boîtier des connecteurs n'a plus de pattes : 4 vis de 2 mm fraisées dans son fond, dans les avant-trous de la
   plaque. Convertisseur : 2 avant-trous (trous de 4 mm de ses pattes : vis de 2 mm **avec rondelle**).
 - **Pi debout** derrière le boîtier des connecteurs, contre une équerre de 81 mm au bord arrière (elle porte les 4 oreilles du boîtier) : couvercle et
-  ventilateur tournés vers le boîtier (16 mm d'air devant le ventilateur), connecteur GPIO en bas, **en face de la fente « NAPPE GPIO (Pi) »**
+  ventilateur tournés vers le boîtier (13,5 mm d'air devant le ventilateur), connecteur GPIO en bas, **en face de la fente « NAPPE GPIO (Pi) »**
   (nappe courte et droite, en largeur comme en hauteur : la fente du boîtier est à la hauteur du connecteur GPIO, sous le ventilateur, qu'elle ne masque pas ; dans le boîtier, la nappe remonte entre la paroi arrière et la carte en T jusqu'au connecteur gris ; vérifié par un `assert` de `plaque.scad`) ; USB-C, HDMI et audio en haut ; USB / Ethernet
   vers la gauche, au bord de la plaque ; microSD à droite. Les vis du Pi se posent par devant (oreilles), sans
   accès à l'arrière de la plaque.
@@ -124,8 +126,9 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 - PETG de préférence (meuble humide, chaleur des alimentations), sinon PLA ; 0,2 mm, 3 périmètres, 20 % de remplissage.
 - **Boîtier** : posé sur le fond, ouverture vers le haut, **sans support** (trous en goutte tronquée, cachée par la
   collerette du connecteur ; la fente de la nappe (68 × 16, la fiche IDC de la nappe y passe avec du jeu) fait un pont de 68 mm).
-- **Couvercle** : face extérieure sur le plateau, rebord vers le haut. La gravure (0,8 mm) est contre le plateau :
-  **changement de filament à 0,8 mm** (blanc puis orange) ⇒ poisson orange à bandes blanches, textes orange.
+- **Couvercle** : plaque simple sans rebord, **face gravée vers le haut** (gravure de 0,8 mm sur le dessus, plus nette
+  que contre le plateau). En option, **changement de filament à 2,7 mm** (3,5 − 0,8) : le fond de la gravure garde la
+  couleur du dessous, le dessus prend l'autre.
   Titre, nom et taille du poisson : section « Couvercle : gravure » du fichier.
 - **Support GPIO** : à plat, entretoises vers le haut.
 - **Base du Pi** : à plat. **Couvercle du Pi** : dessus sur le plateau (languettes du bout ouvert vers le haut).
@@ -155,7 +158,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 | Pièce | Vis |
 |---|---|
 | Boîtier des connecteurs : support GPIO + carte, couvercle, fond sur la plaque | 6 × M2 × 6, 4 × M2 × 8 tête fraisée, 4 × M2 × 6 tête fraisée |
-| Boîtier du Pi : carte, couvercle + base par les oreilles dans l'équerre | 4 × M2 × 6, 4 × M2 × 14 |
+| Boîtier du Pi : carte, couvercle + base par les oreilles dans l'équerre | 4 × M2 × 6, 4 × M2 × 16 |
 | Convertisseur | 2 × M2 × 6 + 2 rondelles |
 | Plaque sur son support | 4 vis Ø 4 tête fraisée |
 
