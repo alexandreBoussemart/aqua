@@ -9,7 +9,7 @@ Le boîtier électronique de l'installation, sur un plateau de **180 × 180 mm**
   d'extension GPIO en T** (nappe 40 fils venant du Pi). Même liste et même brochage que la page **Câblage › Connecteurs**.
 - **Boîtier du Raspberry Pi 4** (inspiré d'un boîtier Pi 4 à ventilateur 40 mm de l'utilisateur, adapté au montage debout) : base
   à fentes d'aération dans le fond + couvercle bas, **ventilateur 40 mm 12 V vissé dehors** sur le dessus, bout USB /
-  Ethernet ouvert, fente de la nappe GPIO, framboise gravée dans un coin du dessus.
+  Ethernet ouvert, fente de la nappe GPIO.
 - **Plaque de montage** d'une seule pièce (178 × 178 mm) : boîtier des connecteurs, boîtier du Pi **debout** sur une
   équerre, **convertisseur 12 V → 5 V 5 A** (Greluma) et **support du connecteur d'alimentation 12 V**.
 

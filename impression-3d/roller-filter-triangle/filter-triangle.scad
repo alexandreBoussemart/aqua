@@ -18,6 +18,9 @@
 // Les têtes des plaques (encoche de l'axe, fentes du support moteur et des clamps TPU) sont reprises
 // telles quelles des supports 113 mm déjà imprimés : toutes les pièces qui s'y fixent restent compatibles.
 
+use <float-adapter.scad>   // équerre du flotteur vertical sur le support du flotteur (7. Float Mount - P5 à P7)
+use <splice-box.scad>      // boîtier de soudure sur la fixation sur la vitre (11. Splice Box)
+
 piece = "tout";
 $fn = 64;
 
@@ -69,7 +72,12 @@ j_deversoir = 2.4;            // joues de chaque côté du bec
 // Tuyaux d'arrivée d'eau entre les rouleaux (assemblage seulement) : [diamètre, x, y]
 // en quinconce : le Ø 25 décalé vers le moteur pour ne pas tomber sur le flotteur (x ≥ 33)
 tuyaux = [[50, 1, 8.75], [25, 20.5, -23.25]];
-z_tuyaux = 170;   // bas des tuyaux (au-dessus des lèvres)
+z_tuyaux = 170;
+// Flotteur vertical (float-adapter.scad) : hauteur de l'axe de la vis de l'équerre, réglable le long de la fente
+// de la barre du support (7. Float Mount - P1), de flotteur_z_min à flotteur_z_max
+flotteur_z = 100;
+barre_face_y = 663 - 657.05;                    // face +y de la barre (repère du filtre)
+lamage_z = [284.5, 375] - [228.05, 228.05];     // lamage de la fente de la barre, mesuré sur le STL de P1   // bas des tuyaux (au-dessus des lèvres)
 // Pions des plaques (u = distance au milieu, z) : imprimés sur les flancs du bac, ils traversent la plaque et
 // on colle (pas de vis métallique). Ø 6 dans un trou de Ø 6,4, dépassent de 1,5 mm de la plaque.
 vis = [[44, 92], [58, 117], [76, 142]];
@@ -196,6 +204,8 @@ module support(rouleau, cote) {
             else                  en_x(x[1] - 0.01, x[1] + h_reb) rebord(s);
         }
         for (v = vis) cyl_x(s * v[0], v[1], d_trou_pion, x[0] - 10, x[1] + 10);
+        // passage des fils du moteur dans l'axe des passe-câbles de la paroi (plaques du rouleau sale)
+        if (rouleau == "sale") cyl_x(pc_axe[0], pc_axe[1], trou_cable_d, x[0] - 10, x[1] + 10);
     }
 }
 // Plaque posée à plat sur le plateau (face intérieure en dessous, rebord vers le haut)
@@ -266,9 +276,10 @@ module pieces_conservees() {
             stl("7. Float Mount - P1 (Main) black.stl");
             stl("7. Float Mount - P2 (Threaded Cap) black.stl");
             stl("7. Float Mount - P3 (Nut) black.stl");
-            stl("7. Float Mount - P4 (Sensor Spacer) black.stl");
-            translate([0, 8.5, 52]) stl("7. Float Mount - P4 (Sensor Spacer) black.stl");
         }
+        // flotteur vertical (celui de l'osmolateur) : équerre sur la face +y de la barre (côté rouleau sale, loin du
+        // tuyau Ø 25), à la place du flotteur à 90° et de ses entretoises P4
+        translate([84.55, 663, flotteur_z - (z_languette - o_lang[1])]) adaptateur_monte(noir);
         color(rouge) {
             stl("4. Filter Holder - P2 (Filter Mount) red.stl");
             for (dy = [0, 49.7]) translate([0, dy, 0]) {
@@ -287,8 +298,25 @@ module pieces_conservees() {
     }
 }
 
+// passe-câbles à coller (12. Cable Clip, splice-box.scad) : 5 sur la paroi extérieure du bac côté rouleau sale, sous
+// la lèvre (fils du moteur, le long de X), 3 sur la face extérieure de la plaque du rouleau sale côté vitre (montée
+// vers le boîtier de soudure)
+pc_paroi_z = 127;      // bord haut du passe-câble à 135 : sous la lèvre (141,5)
+pc_paroi_x = [-20, 5, 30, 55, 80];
+pc_axe = [u_out(pc_paroi_z) + 4.5 * cos(atan(k)), pc_paroi_z - 4.5 * sin(atan(k))];   // axe du passage (y, z) :
+                        // 4,5 = base 1,6 + rayon 2,9 du passage du passe-câble, suivant la normale de la paroi
+trou_cable_d = 8;       // trou des plaques du rouleau sale dans cet axe : les fils traversent tout droit
+pc_plaque = [plaque_d[1], pc_axe[0] + 7, [140, 155, 170]];   // x de la face, y, hauteurs : au-dessus du trou,
+                        // décalés de 7 mm vers l'extérieur (pion de collage à y = 76 et barre P2 jusqu'à y = 79,5)
+module passe_cables_montes() {
+    for (x = pc_paroi_x) translate([x, u_out(pc_paroi_z), pc_paroi_z]) rotate([-(90 + atan(k)), 0, 0]) rotate(90) passe_cable();
+    for (z = pc_plaque[2]) translate([pc_plaque[0], pc_plaque[1], z]) rotate([90, 0, 90]) passe_cable();
+}
+
 module tout() {
     color(noir) bac();
+    color(noir) { boitier(); goupilles_montees(); passe_cables_montes(); }
+    color(rouge) translate([0, 0, boitier_haut()]) capuchon();
     for (r = ["propre", "sale"], c = ["gauche", "droite"]) color(noir) support_stl(r, c);
     pieces_conservees();
     papier();
@@ -305,3 +333,16 @@ else if (piece == "conservees") pieces_conservees();
 else if (piece == "supports_stl") { for (r = ["propre", "sale"], c = ["gauche", "droite"]) support_stl(r, c); }
 else if (piece == "nouvelles") { color(noir) bac(); for (r = ["propre", "sale"], c = ["gauche", "droite"]) color(noir) support(r, c); }
 else tout();
+
+// flotteur vertical : dans la plage de la fente, bascule sous le bord de déversement, flotteur loin du papier
+// même tout en bas (le papier longe les parois inclinées du V)
+flotteur_z_min = lamage_z[0] + tenon_demi_h();
+flotteur_z_max = lamage_z[1] - tenon_demi_h();
+assert(flotteur_z >= flotteur_z_min && flotteur_z <= flotteur_z_max, "équerre du flotteur hors de la fente");
+assert(flotteur_z + declenchement_z() <= z_deversoir - 10, "flotteur réglé trop haut : l'eau passerait par le déversoir");
+assert(barre_face_y + flotteur_bord_y() <= u_in(flotteur_z_min + flotteur_bas()) - 3, "flotteur contre le papier en position basse");
+echo(flotteur_reglage = [flotteur_z_min, flotteur_z_max], bascule = [flotteur_z_min + declenchement_z(), flotteur_z_max + declenchement_z()]);
+
+// trou des fils dans les plaques du rouleau sale : loin des pions de collage et du rebord
+for (v = vis) assert(norm([v[0] - pc_axe[0], v[1] - pc_axe[1]]) >= trou_cable_d / 2 + 5 + 2, "trou des fils sur un pion de la plaque");
+echo(trou_fils_plaques = pc_axe);
