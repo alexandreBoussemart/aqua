@@ -27,7 +27,7 @@ mise en place et tuyaux), brochage du GX-12 n° 3 « Filtre », vérifications �
 
 | Fichier (`stl/`) | Pièce | Encombrement | Impression |
 |---|---|---|---|
-| `1. Tank triangle 113mm black - reprint.stl` | bac en V (avec les 12 pions des plaques et le bord de déversement) | 151 × 176 × 174 | debout, ouverture en haut, sans support (pentes à 20° de la verticale, pions horizontaux de 6 mm, dessous du bec à 45°) |
+| `1. Tank triangle 113mm black - reprint.stl` | bac en V (avec les 12 pions des plaques et le bord de déversement) | 151 × 176 × 174 | debout, ouverture en haut, **sans support** : rien au-delà de 45° (vérifié sur le STL) : pentes à 20° de la verticale, dessous du bec à ≈ 48°, bourrelet des lèvres raccordé aux parois par un chanfrein à 45°, pions, cales et bossages en goutte pointe en bas, trous horizontaux (tiges, languette) et haut des fentes en goutte pointe en haut, dessous de la languette chanfreiné |
 | `2. Clean Roll Holder triangle left black - reprint.stl` | rouleau propre, plaque côté moteur | 143 × 95 × 9 | à plat (rebord vers le haut) |
 | `2. Clean Roll Holder triangle right black - reprint.stl` | rouleau propre, plaque côté flotteur | 143 × 95 × 6 | à plat |
 | `3. Dirty Roll Holder triangle left motor black - reprint.stl` | rouleau sale, plaque du support moteur | 136 × 95 × 9 | à plat |
@@ -113,7 +113,7 @@ par-dessus le papier ou les rouleaux. Côté moteur comme l'original : le jet ne
 ## Montage
 
 - **Plaques** : **aucune vis**. Chaque flanc du bac porte des **pions Ø 6 imprimés avec lui** (3 par plaque, 12 en
-  tout) qui traversent les trous Ø 6,4 de la plaque et dépassent de 1,5 mm : ils positionnent la plaque, on la colle.
+  tout, **en goutte pointe en bas** pour s'imprimer sans support ; les trous des plaques ont la même forme, 0,2 mm de jeu : la plaque ne peut se poser que dans le bon sens) qui traversent les trous de la plaque et dépassent de 1,5 mm : ils positionnent la plaque, on la colle.
   Colle : **cyanoacrylate gel** ou **époxy** (inertes une fois secs ; laisser sécher 24 h avant la mise en eau), sur la
   cale autour de chaque pion et dans le trou. Sans colle : écraser le bout de chaque pion au fer à souder (rivet).
   Dans les deux cas c'est définitif : les rouleaux se retirent par le haut, sans démonter les plaques.
