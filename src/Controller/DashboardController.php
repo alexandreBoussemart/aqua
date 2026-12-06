@@ -56,6 +56,7 @@ final class DashboardController extends AbstractController
         Relay $relay,
         Feeding $feeding,
         \App\Repository\FeedingRepository $feedingRepository,
+        \App\Service\Pauses $pauses,
     ): Response {
         $equipments = [];
         foreach ($states->findByPaths([E::OSMOLATEUR, E::ECUMEUR, E::TEMPERATURE, E::CUVE_OSMOSE, E::FILTRE_ROULEAU, E::FUITE, E::REFUGE_TROP_PLEIN, E::DOSAGE, E::NOURRISSAGE]) as $state) {
@@ -93,8 +94,11 @@ final class DashboardController extends AbstractController
         }
 
         $timersByType = [];
+        $waterChange = [];   // bulle du bouton « Changement d'eau » : ce qu'il met en pause et combien de temps
+        $now = new \DateTimeImmutable();
         foreach (E::PAUSABLE as $type => $label) {
             $timersByType[$type] = $timers->get($type);
+            $waterChange[] = ['label' => $label, 'effect' => E::PAUSE_EFFECTS[$type], 'minutes' => $pauses->minutes($type, $now)];
         }
 
         $lastChange = $measures->last(MeasureRepository::WATER_CHANGES);
@@ -108,6 +112,7 @@ final class DashboardController extends AbstractController
             'feeding_pause' => $feedingRepository->pause(),
             'quick_statuses' => $status->findByNames(['on_off_osmolateur']),
             'timers' => $timersByType,
+            'water_change_pauses' => $waterChange,
             'progress' => $reminders->progress(),
             'feeding' => E::WEEKLY_FEEDING,
             'today' => date('D'),

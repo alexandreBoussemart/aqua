@@ -14,6 +14,15 @@ Pi 4, convertisseur 5 V, ventilateur), une seule prise au dos, fixé au meuble p
 - **Ventilateur 40 mm 12 V** en extraction sur le flanc droit.
 - Au dos : la prise **IN 12 V** seulement.
 
+## Notices (PDF)
+
+- [`notices/notice-de-montage.pdf`](notices/notice-de-montage.pdf) : matériel et visserie, plan de l'intérieur,
+  montage pas à pas en 6 étapes, câblage d'alimentation, vérifications finales.
+- [`notices/fiche-de-soudure-gx12.pdf`](notices/fiche-de-soudure-gx12.pdf) : les 16 connecteurs GX-12 (faces côté
+  soudures, brochage, fils), générée depuis `App\Domain\Connectors` (même contenu que la page Câblage › Connecteurs).
+
+À refaire si le boîtier ou les connecteurs changent.
+
 ## À imprimer
 
 | Fichier (`stl/`) | Pièce | Encombrement |

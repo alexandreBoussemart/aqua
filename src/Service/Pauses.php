@@ -106,6 +106,14 @@ final class Pauses
         return $cut;
     }
 
+    /** durée de la pause de $type en minutes (réglage timer_<type>, 25 si illisible ou nulle) */
+    public function minutes(string $type, \DateTimeInterface $now): int
+    {
+        $base = \DateTimeImmutable::createFromInterface($now);
+
+        return intdiv($this->until($type, $base)->getTimestamp() - $base->getTimestamp(), 60);
+    }
+
     private function until(string $type, \DateTimeInterface $now): \DateTimeImmutable
     {
         $base = \DateTimeImmutable::createFromInterface($now);
