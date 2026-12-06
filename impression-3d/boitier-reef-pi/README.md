@@ -51,7 +51,7 @@ Silhouettes des poissons : `svg/` (`<poisson>.svg` + `<poisson>-motif.svg`). Cor
 Support prévu pour la carte en T « GPIO Extension Board » rouge (nappe 40 fils, connecteur gris en haut du T,
 broches mâles dessous) : **2 trous seulement, au bout du pied**. Le support a :
 
-- 2 **entretoises Ø 7** sous ces trous, percées **Ø 2** pour les vis (demande de l'utilisateur après un premier essai :
+- 2 **entretoises Ø 8** sous ces trous (le maximum : pied de la carte), percées **Ø 2** pour les vis (demande de l'utilisateur après un premier essai :
   les entretoises de Ø 6 percées à 1,7 étaient trop fines) ;
 - 2 **appuis d'un seul morceau** sous les bouts de la barre, **devant le connecteur gris** (la bande de 4,7 mm entre
   le connecteur et le bord avant de la barre : rien dessous, ni les soudures du connecteur ni ses débords sur les côtés),
@@ -69,15 +69,15 @@ broches, ± 0,3 mm), section « Carte GPIO en T » de `boitier-connecteurs.scad`
 | `connecteur_p` | connecteur gris depuis le bord arrière | 9 |
 | `entraxe_trous` | entre les 2 trous du pied | 14,4 |
 | `trous_bord` | bout du pied → centre des trous | 2,8 |
-| `entretoise_d` / `trou_vis_carte` | entretoises / trou des vis | 7 / 2 |
+| `entretoise_d` / `trou_vis_carte` | entretoises / trou des vis | 8 / 2 |
 | `entretoise` | hauteur libre sous la carte (broches + fiches Dupont femelles) | 25 |
 
 Le support est une pièce séparée (≈ 30 min d'impression) : en cas d'écart, seul lui est à réimprimer.
-Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprimante, ajuster de ± 0,2 mm.
+Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 3 mm : selon l'imprimante, ajuster de ± 0,2 mm.
 
 ## Raspberry Pi 4, convertisseur et ventilateur
 
-- **Pi nu, à plat au-dessus de la carte en T**, composants vers le haut, sur 4 colonnes Ø 7 du support (4 vis M2 × 6) ;
+- **Pi nu, à plat au-dessus de la carte en T**, composants vers le haut, sur 4 colonnes Ø 9 du support, pied Ø 15 (4 vis M2 × 6) ;
   le dessous de la carte du Pi est à 58 mm du bas du boîtier, 21 mm au-dessus de la carte en T.
   - **Connecteur GPIO vers l'arrière, au droit du connecteur de la carte en T** : la nappe monte de la carte en T et
     redescend dans le Pi (boucle courte : une nappe de 10 à 20 cm, l'excédent replié). Le bord arrière du Pi s'arrête
@@ -89,7 +89,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
   - Pourquoi pas debout contre la paroi arrière : la fiche USB-C, vers le bas, tombait sur la fiche de la nappe de la
     carte en T.
 - **Convertisseur 12 V → 5 V 5 A** (Greluma, 58,3 × 25 × 20,5 mm, 2 trous Ø 4 à 51 mm ; 50 mesurés, rattrapés par le jeu des
-  trous) vissé à l'intérieur du **flanc gauche** (vu de face), en long, pattes contre 2 plots de 4 mm (2 vis M2 × 6
+  trous) vissé à l'intérieur du **flanc gauche** (vu de face), en long, pattes contre 2 plots Ø 10 de 4 mm (2 vis M2 × 6
   **avec rondelle**). 8 fentes verticales dans le flanc au droit du convertisseur : **entrée d'air**.
 - **Ventilateur 40 × 40 × 10 mm 12 V** vissé à l'intérieur du **flanc droit**, en haut vers l'arrière, **en extraction**
   (flèche du ventilateur vers l'extérieur), par 4 vis fournies avec le ventilateur passées de l'extérieur (trous
@@ -104,6 +104,9 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) : selon l'imprima
 ## Impression
 
 - PETG de préférence (meuble humide, chaleur des alimentations), sinon PLA ; 0,2 mm, 3 périmètres, 20 % de remplissage.
+- Épaisseurs : façade **3 mm**, côtés, arrière, fond et couvercle **3,5 mm** ; tubes des vis épais pour la solidité :
+  coins du couvercle Ø 10, colonnes du Pi Ø 9, entretoises de la carte Ø 8, plots du support Ø 9, plots du
+  convertisseur Ø 10.
 - **Boîtier** : posé sur le fond, ouverture vers le haut, **sans support** (trous en goutte tronquée, cachée par la
   collerette du connecteur ; plots du convertisseur en goutte, pointe en bas ; fentes d'air et grille du ventilateur
   verticales).
