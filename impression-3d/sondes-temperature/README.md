@@ -25,8 +25,8 @@ Deux supports imprimés pour les sondes **DS18B20 étanches** (tube inox Ø 6 ×
 
 | Fichier (`stl/`) | Encombrement | Impression |
 |---|---|---|
-| `1. Support sonde eau noir.stl` | 180 × 25 × 24 | **sur le côté**, tel qu'exporté, sans support (ponts et dessous des pinces à 45°) |
-| `2. Support sonde air noir.stl` | 12 × 22 × 69 | **debout**, pince sur le plateau, sans support |
+| `1. Support sonde eau noir.stl` | 180 × 25 × 24 | **sur le côté**, tel qu'exporté, **sans support** (ponts et dessous des pinces à 45°, trou de la pince en goutte tronquée) |
+| `2. Support sonde air noir.stl` | 12 × 22 × 69 | **debout**, pince sur le plateau, **sans support** (pente à 45° sous chaque pince en C) |
 
 `assemblage.stl` / `.3mf` : les deux supports montés (sondes et vitres schématiques), **pas à imprimer**.
 
@@ -35,6 +35,11 @@ Deux supports imprimés pour les sondes **DS18B20 étanches** (tube inox Ø 6 ×
 1. Clipser le tube de la sonde dans la (les) pince(s) en C, par l'avant.
 2. Sonde de l'eau : enfiler le câble sous les petits ponts puis dans le tunnel du haut, par le bout libre du câble.
 3. Poser la pince sur la vitre.
+
+Impression sans support vérifiée sur les STL (faces à plus de 45° : ≈ 25 mm² pour l'eau, petits ponts de 1 mm ;
+≈ 5 mm² pour l'air) : sur la pince de l'eau, imprimée couchée, le haut du trou est en **goutte tronquée** (petit vide
+au-dessus du tube, la sonde reste tenue), la lèvre du haut de l'ouverture est évasée à 45° et la mâchoire épaissie par
+l'extérieur ; sous chaque pince de l'air, une **pente à 45°** rejoint la patte (percée et fendue comme la pince).
 
 Si le tube de vos sondes ne fait pas 6 mm, régler `tube` (et `pince_ouv`) en tête de `sondes.scad`.
 
