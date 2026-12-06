@@ -1,12 +1,12 @@
 # Boîtier Reef Pi : boîtier des connecteurs, Raspberry Pi compris
 
-Le boîtier électronique de l'installation, sur un plateau de **180 × 180 mm** : **tout est dedans** (carte GPIO, Raspberry
+Le boîtier électronique de l'installation (**146 × 114 × 107 mm** couvercle compris, plateau de 180 × 180) : **tout est dedans** (carte GPIO, Raspberry
 Pi 4, convertisseur 5 V, ventilateur), une seule prise au dos, fixé au meuble par 4 vis dans le fond.
 
 ![Ensemble monté](apercu.png)
 
-- **Façade** aux **16 connecteurs aviation GX-12** en 4 rangées de 4 (nom au-dessus de chaque trou, nombre de
-  broches en dessous, **numéro 1 à 16** à gauche, à reporter sur le câble : le même que sur la page Câblage › Connecteurs). Même liste et même brochage que la page **Câblage › Connecteurs**.
+- **Façade** aux **16 connecteurs aviation GX-12** en 4 rangées de 4, resserrés (entraxe 32 × 24 mm ; nom au-dessus
+  de chaque trou, **numéro 1 à 16** à gauche ; le nombre de broches est sur la fiche de soudure et la page, à reporter sur le câble : le même que sur la page Câblage › Connecteurs). Même liste et même brochage que la page **Câblage › Connecteurs**.
 - **Couvercle** vissé gravé « Reef-pi / Alex » avec le poisson-clown de l'appli.
 - **Support GPIO et Pi** (une pièce) : la **carte d'extension GPIO en T** sur ses entretoises et, au-dessus, le
   **Raspberry Pi 4 nu** à plat sur 4 colonnes.
@@ -27,10 +27,10 @@ Pi 4, convertisseur 5 V, ventilateur), une seule prise au dos, fixé au meuble p
 
 | Fichier (`stl/`) | Pièce | Encombrement |
 |---|---|---|
-| `1. Boitier connecteurs noir.stl` | boîtier : façade, côtés décorés (fentes d'air, grille du ventilateur), arrière, fond, plots du convertisseur | 175 × 121 × 117 mm |
-| `2. Couvercle connecteurs rouge.stl` | couvercle gravé (plaque simple, vissée aux 4 coins) | 175 × 120 × 3,5 mm |
-| `3. Support GPIO et Pi rouge.stl` | support de la carte en T et du Pi (4 colonnes), vissé dans le fond | 70 × 75 × 51 mm |
-| `assemblage.stl` / `.3mf` | **ensemble monté** pour visualiser (pas à imprimer) ; le 3MF est en **noir et rouge** (couleurs `noir` / `rouge` en tête de `ensemble.scad`) ; Pi, convertisseur et ventilateur schématiques | 175 × 121 × 121 mm |
+| `1. Boitier connecteurs noir.stl` | boîtier : façade, côtés décorés (fentes d'air, grille du ventilateur), arrière, fond, plots du convertisseur | 146 × 114 × 103 mm |
+| `2. Couvercle connecteurs rouge.stl` | couvercle gravé (plaque simple, vissée aux 4 coins) | 146 × 113 × 3,5 mm |
+| `3. Support GPIO et Pi rouge.stl` | support de la carte en T et du Pi (4 colonnes), vissé dans le fond | 73 × 76 × 41 mm |
+| `assemblage.stl` / `.3mf` | **ensemble monté** pour visualiser (pas à imprimer) ; le 3MF est en **noir et rouge** (couleurs `noir` / `rouge` en tête de `ensemble.scad`) ; Pi, convertisseur et ventilateur schématiques | 146 × 114 × 107 mm |
 
 ## Modifier
 
@@ -87,11 +87,11 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
 ## Raspberry Pi 4, convertisseur et ventilateur
 
 - **Pi nu, à plat au-dessus de la carte en T**, composants vers le haut, sur 4 colonnes Ø 9 du support, pied Ø 15 (4 vis M2 × 6) ;
-  le dessous de la carte du Pi est à 58 mm du bas du boîtier, 21 mm au-dessus de la carte en T.
+  le dessous de la carte du Pi est à 48,5 mm du bas du boîtier, 11 mm au-dessus de la carte en T.
   - **Connecteur GPIO vers l'arrière, au droit du connecteur de la carte en T** : la nappe monte de la carte en T et
     redescend dans le Pi (boucle courte : une nappe de 10 à 20 cm, l'excédent replié). Le bord arrière du Pi s'arrête
     devant le connecteur de la carte (vérifié par `assert`).
-  - **USB-C vers la façade**, entre les colonnes 2 et 3 des GX-12 et entre les rangées 2 et 3 : alimenté depuis la
+  - **USB-C vers la façade**, entre les rangées 3 et 4 des GX-12 : alimenté depuis la
     sortie 5 V du convertisseur par un **câble USB-C à fils** (de préférence coudé).
   - **microSD** à gauche : accessible couvercle ouvert, dans l'espace libre entre le convertisseur et le Pi.
   - USB et Ethernet à droite, inutilisés (Wi-Fi), pas d'ouverture dans le boîtier.
