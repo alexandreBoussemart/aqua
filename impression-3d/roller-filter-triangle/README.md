@@ -16,6 +16,13 @@ tuyau Ø 25**.
 `preview-3d.png` / `preview-profile.png` : ensemble monté. `stl/Assembly_triangle.stl` / `.3mf` (noir, rouge, papier, tuyaux en bleu) :
 à ouvrir dans le trancheur pour voir le résultat, **pas à imprimer**.
 
+## Notice (PDF)
+
+[`notices/notice-de-montage.pdf`](notices/notice-de-montage.pdf) : pièces à imprimer et déjà imprimées, matériel,
+chemin du papier en coupe (niveaux du flotteur et du déversoir), montage pas à pas en 8 étapes (plaques, tiges et
+butée, rouleaux et moteur, papier, fixation sur la vitre, flotteur vertical, boîtier de soudure et passe-câbles,
+mise en place et tuyaux), brochage du GX-12 n° 3 « Filtre », vérifications à la mise en eau. À refaire si le filtre change.
+
 ## À imprimer (5 pièces nouvelles, toutes < 180 × 180 × 180)
 
 | Fichier (`stl/`) | Pièce | Encombrement | Impression |
