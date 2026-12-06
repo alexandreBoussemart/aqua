@@ -1,7 +1,7 @@
 # Boîtier Reef Pi : boîtier des connecteurs, Raspberry Pi compris
 
 Le boîtier électronique de l'installation (**146 × 114 × 107 mm** couvercle compris, plateau de 180 × 180) : **tout est dedans** (carte GPIO, Raspberry
-Pi 4, convertisseur 5 V, ventilateur), une seule prise au dos, fixé au meuble par 4 vis dans le fond.
+Pi 4, convertisseur 5 V, ventilateur, 2 modules 4 relais), une seule prise au dos, fixé au meuble par 4 vis dans le fond.
 
 ![Ensemble monté](apercu.png)
 
@@ -12,12 +12,14 @@ Pi 4, convertisseur 5 V, ventilateur), une seule prise au dos, fixé au meuble p
   **Raspberry Pi 4 nu** à plat sur 4 colonnes.
 - **Convertisseur 12 V → 5 V 5 A** (Greluma) vissé sur le flanc gauche, sous des fentes d'entrée d'air.
 - **Ventilateur 40 mm 12 V** en extraction sur le flanc droit.
+- **2 modules 4 relais 5 V** (75 × 55 mm) sur une **étagère amovible** au-dessus du Pi : le couvercle reste une simple
+  plaque, on l'ouvre et on voit les relais.
 - Au dos : la prise **IN 12 V** seulement.
 
 ## Notices (PDF)
 
 - [`notices/notice-de-montage.pdf`](notices/notice-de-montage.pdf) : matériel et visserie, plan de l'intérieur,
-  montage pas à pas en 6 étapes, câblage d'alimentation, vérifications finales.
+  montage pas à pas en 7 étapes, câblage d'alimentation, vérifications finales.
 - [`notices/fiche-de-soudure-gx12.pdf`](notices/fiche-de-soudure-gx12.pdf) : les 16 connecteurs GX-12 (faces côté
   soudures, brochage, fils), générée depuis `App\Domain\Connectors` (même contenu que la page Câblage › Connecteurs).
 
@@ -30,7 +32,8 @@ Pi 4, convertisseur 5 V, ventilateur), une seule prise au dos, fixé au meuble p
 | `1. Boitier connecteurs noir.stl` | boîtier : façade, côtés décorés (fentes d'air, grille du ventilateur), arrière, fond, plots du convertisseur | 146 × 114 × 103 mm |
 | `2. Couvercle connecteurs rouge.stl` | couvercle gravé (plaque simple, vissée aux 4 coins) | 146 × 113 × 3,5 mm |
 | `3. Support GPIO et Pi rouge.stl` | support de la carte en T et du Pi (4 colonnes), vissé dans le fond | 73 × 76 × 41 mm |
-| `assemblage.stl` / `.3mf` | **ensemble monté** pour visualiser (pas à imprimer) ; le 3MF est en **noir et rouge** (couleurs `noir` / `rouge` en tête de `ensemble.scad`) ; Pi, convertisseur et ventilateur schématiques | 146 × 114 × 107 mm |
+| `4. Etagere relais rouge.stl` | étagère amovible des 2 modules 4 relais (plaque ajourée à la forme de l'intérieur, 8 pions à clipser, 4 butées sous le couvercle) | 138 × 77 × 25,5 mm |
+| `assemblage.stl` / `.3mf` | **ensemble monté** pour visualiser (pas à imprimer) ; le 3MF est en **noir et rouge** (couleurs `noir` / `rouge` en tête de `ensemble.scad`) ; Pi, convertisseur, ventilateur et relais schématiques | 146 × 114 × 107 mm |
 
 ## Modifier
 
@@ -98,16 +101,32 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
   - Pourquoi pas debout contre la paroi arrière : la fiche USB-C, vers le bas, tombait sur la fiche de la nappe de la
     carte en T.
 - **Convertisseur 12 V → 5 V 5 A** (Greluma, 58,3 × 25 × 20,5 mm, 2 trous Ø 4 à 51 mm ; 50 mesurés, rattrapés par le jeu des
-  trous) vissé à l'intérieur du **flanc gauche** (vu de face), en long, pattes contre 2 plots Ø 10 de 4 mm (2 vis M2 × 6
+  trous) vissé à l'intérieur du **flanc gauche** (vu de face), en long, centré à 58 mm de haut (sous l'étagère des relais), pattes contre 2 plots Ø 10 de 4 mm (2 vis M2 × 6
   **avec rondelle**). 8 fentes verticales dans le flanc au droit du convertisseur : **entrée d'air**.
-- **Ventilateur 40 × 40 × 10 mm 12 V** vissé à l'intérieur du **flanc droit**, en haut vers l'arrière, **en extraction**
+- **Ventilateur 40 × 40 × 10 mm 12 V** vissé à l'intérieur du **flanc droit**, vers l'arrière, centré à 52 mm de haut (sous l'étagère des relais), **en extraction**
   (flèche du ventilateur vers l'extérieur), par 4 vis fournies avec le ventilateur passées de l'extérieur (trous
   Ø 3,4 à 32 mm). L'air entre à gauche, passe sur le convertisseur puis sur le Pi et ressort à droite. Grille de
   fentes verticales dans un cercle de Ø 37. Alimenté en 12 V à l'intérieur.
+- **2 modules 4 relais 5 V** (cartes bleues 75 × 55 mm, relais SRD-05VDC, trous Ø 3,1 aux coins) sur une **étagère
+  amovible** au-dessus du Pi, côte à côte, longueur vers l'arrière, **relais vers le haut** (demande de l'utilisateur :
+  rien sur le couvercle, pour l'ouvrir facilement ; d'abord prévus tête en bas sous le couvercle) :
+  - l'**étagère** (`etagere_relais()`) a la forme de l'intérieur du boîtier derrière les GX-12 (elle se centre entre
+    les parois et les tubes des coins) et **se pose sur 2 appuis** moulés sur les flancs (dessus à 77 mm du bas du
+    boîtier, dessous à 45° : sans support) ;
+  - **4 butées** Ø 6 montent de l'étagère jusqu'à 0,5 mm du couvercle : couvercle fermé, l'étagère ne peut plus
+    bouger ; couvercle ouvert, elle **se sort par le haut** avec ses relais (accès au Pi et à la microSD) : pas de
+    loquet ni de vis ;
+  - chaque carte se **clipse** sur **4 pions imprimés** (entretoise de 4 mm, tige fendue Ø 2,9, ergot) : sans vis.
+    Entraxe des trous pris à **49 × 69 mm** (`trous_relais`, à vérifier sur la carte) ;
+  - **borniers vers les flancs** (12 mm jusqu'aux parois), entrées IN et VCC / GND vers le milieu ; les fils
+    descendent par les fentes de l'étagère (une de chaque côté, une au milieu entre les cartes) ; **laisser du mou**
+    pour poser l'étagère à côté du boîtier ;
+  - haut des relais à ≈ 100,5 mm (couvercle à 103), étagère au-dessus du convertisseur, du ventilateur, du Pi et de
+    sa nappe, derrière les GX-12 (vérifié par `assert`).
 - **Prise IN 12 V** au dos (embase jack DC 5,5 × 2,1 type DC-022, trou de 11 mm ; `prise_in`).
 - Câblage dans le boîtier : IN 12 V → entrée du convertisseur, ventilateur, alimentation 12 V commune (relais 12 V) ;
-  sortie 5 V du convertisseur → câble USB-C du Pi + VCC des modules relais. Bilan 5 V : Pi ≈ 3 A + 14 modules relais
-  ≈ 1 A, dans les 5 A. Une embase jack est limitée à environ 5 A : si la consommation 12 V totale dépasse (pompes,
+  sortie 5 V du convertisseur → câble USB-C du Pi + VCC des modules relais. Bilan 5 V : Pi ≈ 3 A + 8 relais
+  (≈ 70 mA chacun, ≈ 0,6 A), dans les 5 A. Une embase jack est limitée à environ 5 A : si la consommation 12 V totale dépasse (pompes,
   moteurs, éclairage du refuge, convertisseur ≈ 2 A), prendre un connecteur plus costaud (GX-16, bornier).
 
 ## Impression
@@ -124,6 +143,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
   couleur du dessous, le dessus prend l'autre.
   Titre, nom et taille du poisson : section « Couvercle : gravure » du fichier.
 - **Support GPIO et Pi** : à plat, entretoises et colonnes vers le haut.
+- **Étagère relais** : à plat, pions et butées vers le haut.
 
 ## Montage
 
@@ -136,7 +156,9 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
    connecteur de nappe vers l'arrière.
 5. Brancher la nappe sur la carte en T, visser le Pi sur les 4 colonnes (4 vis M2 × 6), brancher la nappe sur le Pi
    puis le câble USB-C.
-6. Couvercle : 4 vis M2 × 8 à tête fraisée.
+6. Clipser les 2 modules relais sur l'étagère (relais vers le haut, borniers vers les flancs), les câbler en passant
+   les fils par les fentes, poser l'étagère sur ses appuis.
+7. Couvercle : 4 vis M2 × 8 à tête fraisée.
 
 **Visserie** (vis de 2 mm autotaraudeuses, sauf les vis à bois et celles du ventilateur) :
 

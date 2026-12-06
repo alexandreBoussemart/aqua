@@ -3,12 +3,13 @@
 // page Câblage › Connecteurs), couvercle vissé, support de
 // la carte d'extension GPIO en T, **Raspberry Pi 4 nu à l'intérieur**, à plat au-dessus de la carte en T sur 4 colonnes
 // du même support, convertisseur 12 V → 5 V vissé sur le flanc gauche (fentes d'entrée d'air), ventilateur 40 mm
-// 12 V en extraction sur le flanc droit ; une seule prise au dos (IN 12 V) ; fixé au meuble par 4 vis à bois Ø 4
+// 12 V en extraction sur le flanc droit, 2 modules 4 relais sur une étagère amovible au-dessus du Pi (posée sur des
+// appuis des flancs, calée par le couvercle ; cartes clipsées sur des pions imprimés) ; une seule prise au dos (IN 12 V) ; fixé au meuble par 4 vis à bois Ø 4
 // fraisées dans le fond (posées avant les connecteurs et le convertisseur).
 // Même liste de connecteurs que la page Câblage › Connecteurs (src/Domain/Connectors.php).
 //
 // Rendu des STL : make impression-3d  (OpenSCAD dans Docker) → impression-3d/boitier-reef-pi/stl/
-// Une pièce à la fois : piece = "boitier" | "couvercle" | "support_gpio" ; "tout" = vue d'ensemble (Pi, convertisseur
+// Une pièce à la fois : piece = "boitier" | "couvercle" | "support_gpio" | "etagere_relais" ; "tout" = vue d'ensemble (Pi, convertisseur
 // et ventilateur schématiques ; ensemble en couleurs : ensemble.scad) ;
 // "plan_facade" / "plan_arriere" / "plan_couvercle" = plans 2D (SVG, DXF).
 
@@ -79,7 +80,7 @@ alim5_plot_d = 10;      // plots du convertisseur
 /* [Ventilateur 40 × 40 × 10 mm 12 V, flanc droit, extraction] */
 ventilo = 40;
 ventilo_entraxe = 32;
-ventilo_centre = [75, 78];     // (y, z) sur le flanc droit, en haut, à côté des prises USB / Ethernet du Pi
+ventilo_centre = [75, 52];     // (y, z) sur le flanc droit, à côté des prises USB / Ethernet du Pi, sous l'étagère
 ventilo_vis_d = 3.4;           // vis fournies avec le ventilateur, passées de l'extérieur
 
 /* [Convertisseur 12 V → 5 V 5 A (Greluma, 58,3 × 25 × 20,5, 2 trous Ø 4 à 51 mm)] */
@@ -88,11 +89,26 @@ alim5_dim = [44, 25, 20.5];    // corps (long, large, haut)
 alim5_long = 58.3;             // pattes comprises
 alim5_entraxe = 51;            // mesuré 50 : rattrapé par le jeu des trous Ø 4
 alim5_y = 67;                  // centre (profondeur)
-alim5_z = 70;                  // centre (hauteur)
+alim5_z = 58;                  // centre (hauteur) : sous l'étagère des relais
 alim5_plot = 4;                // plots (Ø alim5_plot_d) (vis M2 × 6 + rondelle : 2 de patte, 4 dans le plot)
 fentes_alim = [for (i = [0 : 7]) 50 + i * 5];   // y des fentes verticales d'entrée d'air du flanc gauche (air aspiré par
                                                 // le ventilateur : convertisseur puis Pi puis flanc droit)
-fentes_alim_z = [60, 80];
+fentes_alim_z = [48, 68];
+
+/* [2 modules 4 relais 5 V (75 × 55, trous Ø 3,1 aux coins), sur une étagère amovible au-dessus du Pi] */
+// étagère (plaque ajourée à la forme de l'intérieur) posée sur 2 appuis des flancs (dessous à 45°), calée par
+// 4 butées qui touchent le couvercle fermé : pas de loquet, elle se sort par le haut avec ses relais (accès au Pi).
+// Cartes relais vers le haut, clipsées sur 4 pions imprimés chacune ; borniers vers les flancs, entrées IN au milieu
+relais = [55, 75, 17];         // carte : largeur (x), longueur (y, borniers sur ce bord), hauteur relais + carte
+trous_relais = [[3, 3], [52, 3], [3, 72], [52, 72]];   // repère de la carte, à vérifier (entraxe 49 × 69)
+relais_x = [16, 75];           // bord gauche de chaque carte (x)
+relais_y = 33;                 // bord avant (y) : derrière les GX-12
+etagere_ep = 2.5;
+etagere_z = 77;                // dessus des appuis = dessous de l'étagère
+appui = 3;                     // largeur des appuis (dessous à 45°)
+butees = [[9, 45], [9, 90], [largeur - 9, 45], [largeur - 9, 90]];   // butées Ø 6 sous le couvercle, hors des cartes
+entretoise_relais = 4;         // sous la carte : soudures des broches
+pion_relais_d = 2.9;
 
 /* [Carte GPIO en T (« GPIO Extension Board », mesurée sur photo quadrillée, échelle prise sur le pas de 2,54 des broches)] */
 longueur_carte = 72;    // du bord arrière (connecteur de nappe) au bout du pied
@@ -241,6 +257,10 @@ module boitier() {
             }
             for (c = coins) translate([c[0], c[1], 0]) cylinder(d = coin_d, h = hauteur);
             for (p = vis_support) let(q = dans_boitier(p)) translate([q[0], q[1], 0]) cylinder(d = plot_support_d, h = fond + 4);
+            // appuis de l'étagère des relais sur les 2 flancs (dessous à 45°), jusqu'aux tubes des coins arrière
+            for (sx = [0, 1]) translate([sx == 0 ? paroi : largeur - paroi, relais_y - 1, 0]) mirror([sx, 0, 0])
+                rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(profondeur - paroi - (relais_y - 1))
+                    polygon([[-0.01, etagere_z - appui - 0.01], [appui, etagere_z], [-0.01, etagere_z]]);
             // plots du convertisseur, sur la face intérieure du flanc gauche
             for (t = alim5_trous) goutte_gauche(alim5_plot_d, t[0], t[1], paroi - 0.01, alim5_plot);
             if (relief > 0) {
@@ -272,6 +292,42 @@ module boitier() {
         // convertisseur : avant-trous (1 mm dans la paroi, rien ne débouche sur le décor) et fentes d'aération verticales
         for (t = alim5_trous) translate([paroi - 1, t[0], t[1]]) rotate([0, 90, 0]) cylinder(d = avant_trou, h = alim5_plot + 1.5);
         for (y = fentes_alim) hull() for (z = fentes_alim_z) translate([-1, y, z]) rotate([0, 90, 0]) cylinder(d = 2.5, h = paroi + 2);
+    }
+}
+
+// étagère des relais (imprimée à plat, pions et butées vers le haut, dans le sens du montage) : forme de l'intérieur
+// du boîtier au-dessus des GX-12 (se centre entre les parois et les tubes des coins), ajourée sous les cartes, fentes
+// pour les fils des borniers (côtés) et des entrées (milieu)
+module etagere_relais() {
+    j = 0.4; ep = etagere_ep;
+    linear_extrude(ep) difference() {
+        translate([paroi + j, relais_y - 1]) square([largeur - 2 * paroi - 2 * j, profondeur - paroi - j - (relais_y - 1)]);
+        for (c = coins) translate(c) circle(d = coin_d + 2 * j);
+        for (x = relais_x) translate([x + 8, relais_y + 8]) offset(r = 3) square([relais[0] - 16, relais[1] - 16]);
+        for (x = [paroi + appui + 1.5, largeur - paroi - appui - 1.5 - 6]) translate([x, relais_y + 19]) offset(r = 2) square([6, 31]);
+        translate([relais_x[0] + relais[0] - 1, relais_y + 12]) offset(r = 1) square([relais_x[1] - relais_x[0] - relais[0] + 2, relais[1] - 24]);
+    }
+    for (x = relais_x, t = trous_relais) translate([x + t[0], relais_y + t[1], 0]) pion_relais();
+    h = hauteur - etagere_z - 0.5;   // jusqu'au couvercle, 0,5 de jeu
+    for (b = butees) translate([b[0], b[1], 0]) { cylinder(d = 6, h = h); cylinder(d1 = 10, d2 = 6, h = ep + 2); }
+}
+// pion à clipser : entretoise, tige fendue, ergot conique
+module pion_relais() {
+    e = etagere_ep + entretoise_relais;
+    difference() {
+        union() {
+            cylinder(d1 = 8, d2 = 6, h = e);
+            cylinder(d = pion_relais_d, h = e + 1.6 + 0.2);
+            translate([0, 0, e + 1.8]) cylinder(d1 = pion_relais_d + 0.6, d2 = 2, h = 1.6, $fn = 24);
+        }
+        translate([-0.4, -3, e - 1]) cube([0.8, 6, 6]);
+    }
+}
+// relais schématiques (vue d'ensemble seulement), dans le repère de l'étagère
+module relais_fantome() {
+    for (x = relais_x) translate([x, relais_y, etagere_ep + entretoise_relais]) {
+        color("RoyalBlue") cube([relais[0], relais[1], 1.6]);
+        color("DodgerBlue") translate([4, 8, 1.6]) cube([relais[0] - 22, relais[1] - 16, relais[2] - 1.6]);
     }
 }
 
@@ -384,10 +440,22 @@ assert(alim5_z - alim5_dim[1] / 2 >= prise_in[3] + collerette / 2 + 5, "converti
 for (v = vis_fond) assert(v[0] - vis_fond_tete / 2 >= paroi + alim5_plot + alim5_dim[2] + 2 || v[1] + vis_fond_tete / 2 <= alim5_y - alim5_long / 2, "vis du fond sous le convertisseur");
 assert(min(fentes_alim) - 1.25 > alim5_trous[0][0] + alim5_plot_d / 2 + 1 && max(fentes_alim) + 1.25 < alim5_trous[1][0] - alim5_plot_d / 2 - 1, "fente d'aération sur un plot");
 
+// étagère des relais : derrière les GX-12, au-dessus du convertisseur, du ventilateur et du Pi, sous le couvercle
+assert(relais_y - 1 >= facade + gx_prof && relais_y + relais[1] <= profondeur - paroi - 1, "relais sur les GX-12 ou la paroi arrière");
+assert(relais_x[0] >= paroi + 10 && relais_x[1] + relais[0] <= largeur - paroi - 10 && relais_x[1] >= relais_x[0] + relais[0] + 2, "relais trop près des flancs (borniers) ou l'un sur l'autre");
+assert(etagere_z - appui >= alim5_z + alim5_dim[1] / 2 + 3, "étagère sur le convertisseur");
+assert(etagere_z - appui >= ventilo_centre[1] + ventilo / 2 + 1, "appui de l'étagère sur le ventilateur");
+assert(etagere_z >= pi_z + 1.5 + 16 + 8, "étagère trop près du Pi (nappe)");
+assert(etagere_z + etagere_ep + entretoise_relais + relais[2] <= hauteur - 2, "relais contre le couvercle");
+for (x = relais_x, c = coins) assert(c[0] < x - coin_d / 2 - 1 || c[0] > x + relais[0] + coin_d / 2 + 1 || c[1] < relais_y - coin_d / 2 - 1 || c[1] > relais_y + relais[1] + coin_d / 2 + 1, "relais sur un tube des coins");
+for (b = butees, x = relais_x) assert(b[0] + 3 < x - 1 || b[0] - 3 > x + relais[0] + 1, "butée sur une carte relais");
+for (t = alim5_trous) assert(t[1] + alim5_plot_d / 2 * sqrt(2) < etagere_z - appui, "plot du convertisseur sous l'appui");
+
 // ---------------------------------------------------------------- sortie
 if (piece == "boitier") boitier();
 else if (piece == "couvercle") couvercle_piece();
 else if (piece == "support_gpio") support_gpio();
+else if (piece == "etagere_relais") etagere_relais();
 else if (piece == "plan_facade") difference() { square([largeur, hauteur]); facade_trous(); facade_textes(); }   // 2D : vérification, découpe laser
 else if (piece == "plan_arriere") difference() { square([largeur, hauteur]); arriere_trous(); arriere_textes(); }
 else if (piece == "plan_couvercle") difference() { square([largeur, profondeur]); logo(); }
@@ -398,6 +466,7 @@ else {
         translate([0, 0, 3 + entretoise]) carte_fantome();
     }
     color("LightSteelBlue", 0.6) translate([0, 0, hauteur + 40]) couvercle_piece();
+    translate([0, 0, etagere_z]) { color("Gold") etagere_relais(); relais_fantome(); }
     alim5_fantome();
     pi_fantome();
     ventilo_fantome();
@@ -407,3 +476,5 @@ else {
 function connecteurs_dimensions() = [largeur, profondeur, hauteur];
 // position du support de la carte GPIO dans le boîtier (tourné de 180°)
 function connecteurs_support() = [support_x, support_y, fond + 4];
+// étagère des relais (posée sur ses appuis)
+function connecteurs_relais() = [0, 0, etagere_z];
