@@ -32,6 +32,8 @@ capteur_y = 16;         // axe du capteur devant la patte (flotteur Ø 25 à 3,5
 filetage_d = 10.6;      // passage du filetage M10 du capteur
 tenon = [16.4, 24, 4];  // largeur, hauteur, saillie (dans le lamage de 17,1 × 4,5)
 nervure = [2.5, 13];    // renforts sous la tablette, de part et d'autre du flotteur
+nervure_x = 9;          // face intérieure des renforts : entre l'écrou du capteur (Ø 16 sur angles) et le bord de la
+                        // tablette (aux bords de la patte, la tablette est plus courte que le renfort : il pendait dans le vide)
 
 /* [Vis et molette imprimées] */
 filet_r = 5.3;          // filet « excentré » : Ø 12 au sommet, Ø 9,2 au fond, pas de 3 mm
@@ -63,10 +65,17 @@ module equerre() {
                 translate([-L / 2, 0]) square([L, patte_ep]);
                 translate([0, capteur_axe]) circle(d = 26);
             }
-            // nervures sous la tablette (45°), hors du flotteur
-            for (sx = [-1, 1]) translate([sx > 0 ? L / 2 - nervure[0] : -L / 2, 0, 0]) rotate([90, 0, 90])
-                linear_extrude(nervure[0]) polygon([[patte_ep - 0.01, tablette_z + 0.01], [patte_ep + nervure[1], tablette_z + 0.01],
-                                                    [patte_ep - 0.01, tablette_z - nervure[1]]]);
+            // nervures sous la tablette (45°), hors de l'écrou du capteur, entièrement sous la tablette (imprimée
+            // tablette sur le plateau : rien dans le vide)
+            intersection() {
+                for (sx = [-1, 1]) translate([sx > 0 ? nervure_x : -nervure_x - nervure[0], 0, 0]) rotate([90, 0, 90])
+                    linear_extrude(nervure[0]) polygon([[patte_ep - 0.01, tablette_z + 0.01], [patte_ep + nervure[1], tablette_z + 0.01],
+                                                        [patte_ep - 0.01, tablette_z - nervure[1]]]);
+                translate([0, 0, tablette_z - nervure[1] - 1]) linear_extrude(nervure[1] + 2) hull() {
+                    translate([-L / 2, 0]) square([L, patte_ep]);
+                    translate([0, capteur_axe]) circle(d = 26);
+                }
+            }
             // tenon dans le lamage : bout du haut en pointe à 45° (en surplomb à l'impression), bout du bas arrondi
             translate([0, 0.01, 0]) rotate([90, 0, 0]) linear_extrude(tenon[2] + 0.01) hull() {
                 translate([0, -tenon[1] / 2 + tenon[0] / 2]) circle(d = tenon[0]);
@@ -150,3 +159,8 @@ assert(2 * (filet_r + filet_e) < fente_l, "vis trop grosse pour la fente");
 assert(capteur_y - 12.5 >= 3, "flotteur contre la patte");
 assert(L / 2 - nervure[0] >= 12.5 + 0.5, "nervure sur le flotteur");
 assert(tige >= (patte_ep - logement) + barre_ep + molette[1], "vis trop courte");
+
+// renforts : sous la tablette sur toute leur longueur, hors de l'écrou du capteur et de la tête de la vis
+assert(nervure_x >= 8 + 0.5, "renfort sur l'écrou du capteur");
+assert(nervure_x + nervure[0] <= L / 2 && sqrt(pow(nervure_x, 2) + pow(tablette_z - nervure[1], 2)) > tete[0] / cos(30) / 2 + 0.5, "renfort hors de la patte ou sur la tête de la vis");
+assert(let(x = nervure_x + nervure[0], dy = capteur_axe - patte_ep - nervure[1]) pow(x, 2) + pow(dy, 2) <= pow(13, 2), "bout du renfort hors de la tablette");

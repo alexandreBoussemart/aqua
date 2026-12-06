@@ -82,9 +82,21 @@ lamage_z = [284.5, 375] - [228.05, 228.05];     // lamage de la fente de la barr
 // on colle (pas de vis métallique). Ø 6 dans un trou de Ø 6,4, dépassent de 1,5 mm de la plaque.
 vis = [[44, 92], [58, 117], [76, 142]];
 d_pion = 6; d_trou_pion = 6.4; depasse_pion = 1.5;
-module pion_x(y, z, x0, x1) { // de x0 vers x1, bout chanfreiné
+// formes en goutte (plan Y-Z) pour imprimer le bac debout sans support : pointe en bas pour une pièce pleine
+// horizontale (pion, bossage), pointe en haut pour un trou horizontal ; tronque = hauteur max de la pointe
+module goutte_bas(d) hull() { circle(d = d); translate([0, -d / 2 * sqrt(2)]) circle(d = 0.01); }
+module goutte_haut(d, tronque = 0) intersection() {
+    hull() { circle(d = d); translate([0, d / 2 * sqrt(2)]) circle(d = 0.01); }
+    if (tronque > 0) translate([-d, -d]) square([2 * d, d + tronque]);
+}
+module goutte_x(y, z, x0, x1) translate([x0, y, z]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();
+// pion en goutte pointe en bas (les trous des plaques ont la même forme) : de x0 vers x1, bout chanfreiné
+module pion_x(y, z, x0, x1) {
     sens_x = x1 > x0 ? 1 : -1; L = abs(x1 - x0);
-    translate([x0, y, z]) rotate([0, sens_x * 90, 0]) { cylinder(d = d_pion, h = L - 0.8); translate([0, 0, L - 0.8]) cylinder(d1 = d_pion, d2 = d_pion - 1.6, h = 0.8); }
+    translate([x0, y, z]) scale([sens_x, 1, 1]) rotate([90, 0, 90]) {
+        linear_extrude(L - 0.8) goutte_bas(d_pion);
+        translate([0, 0, L - 0.8]) linear_extrude(0.8, scale = (d_pion - 1.6) / d_pion) goutte_bas(d_pion);
+    }
 }
 
 // Points d'ancrage de l'assemblage d'origine (Assembly_all.stl)
@@ -103,20 +115,37 @@ module cyl_x(y, z, d, x0, x1) translate([x0, y, z]) rotate([0, 90, 0]) cylinder(
 // ---------------------------------------------------------------- bac en V
 module profil_ext() {
     polygon([[-u_out(0), 0], [u_out(0), 0], [u_out(z_levre), z_levre], [-u_out(z_levre), z_levre]]);
-    for (s = [-1, 1]) translate([s * u_bourrelet, z_levre]) circle(r = r_bourrelet);
+    bourrelets();
 }
+// bourrelet des lèvres, raccordé aux parois par un chanfrein à 45° dessous dehors et un congé presque vertical dedans
+// (rien en surplomb, dessus inchangé)
+module bourrelets() {
+    for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0]) hull() {
+        translate([u_bourrelet, z_levre]) circle(r = r_bourrelet);
+        translate([u_in(z_levre - 8), z_levre - 8]) circle(d = 0.01);
+        translate([chanfrein_bourrelet()[0], chanfrein_bourrelet()[1]]) circle(d = 0.01);
+    }
+}
+// point de la paroi extérieure où arrive la tangente à 45° du dessous du bourrelet
+function chanfrein_bourrelet() = let(c = [u_bourrelet + r_bourrelet * cos(45), z_levre - r_bourrelet * sin(45)],
+    t = (c[0] - u_out(c[1])) / (1 - k)) [c[0] - t, c[1] - t];
 module profil_int() polygon([[-u_in(fond_z), fond_z], [u_in(fond_z), fond_z], [u_in(z_levre), z_levre], [-u_in(z_levre), z_levre]]);
 
-module fente(l) hull() for (t = [-l / 2, l / 2]) translate([0, 0, t]) rotate([90, 0, 0]) cylinder(d = 5, h = 12, center = true);
+// fente traversante, haut en pointe (goutte) : imprimable debout sans support
+module fente(l) hull() {
+    for (t = [-l / 2, l / 2]) translate([0, 0, t]) rotate([90, 0, 0]) cylinder(d = 5, h = 12, center = true);
+    translate([0, 0, l / 2 + 2.5 * sqrt(2)]) rotate([90, 0, 0]) cylinder(d = 0.01, h = 12, center = true);
+}
 
 // bec en saillie sur la paroi gauche : plancher légèrement incliné vers l'extérieur, joues, dessous à 45° (sans support)
+z_bec_bas = z_deversoir - 2 - 2.4 - s_deversoir - 2;   // dessous du bec contre la paroi : pente > 45° (≈ 48°)
 module bec() {
     x0 = x_ext_g + 0.01; x1 = x_ext_g - s_deversoir;
     w = l_deversoir / 2 + j_deversoir;
     difference() {
         hull() {
             translate([x1, -w, z_deversoir - 2 - 2.4]) cube([0.01, 2 * w, 2.4 + 6]);              // bout du bec
-            translate([x0 - 0.01, -w, z_deversoir - 2.4 - s_deversoir]) cube([0.01, 2 * w, s_deversoir + 2.4 + 12]);  // contre la paroi
+            translate([x0 - 0.01, -w, z_bec_bas]) cube([0.01, 2 * w, z_deversoir + 12 - z_bec_bas]);  // contre la paroi
         }
         // canal : plancher de z_deversoir (paroi) à z_deversoir - 2 (bout)
         hull() {
@@ -130,20 +159,28 @@ module bac() {
     bec();
     difference() {
         union() {
-            en_x(x_int_g, x_int_d) difference() { profil_ext(); profil_int(); }
+            en_x(x_int_g, x_int_d) difference() { profil_ext(); difference() { profil_int(); bourrelets(); } }
             // parois latérales pleines
             en_x(x_ext_g, x_int_g + 0.01) hull() profil_ext();
             en_x(x_int_d - 0.01, x_ext_d) hull() profil_ext();
             // languette du flotteur / de la fixation sur la vitre (mêmes cotes que l'original : 3,4 mm, trou Ø 11)
             en_x(90.6, 94.0) hull() { translate([0, z_languette]) circle(r = 12); translate([-12, 110]) square([24, 1]); }
+            // dessous de la partie de la languette qui dépasse de la paroi : chanfrein à 45°
+            translate([0, 12, 0]) rotate([90, 0, 0]) linear_extrude(24) polygon([[x_ext_d - 0.01, 110 - (94 - x_ext_d) - 0.01], [94, 110.01], [x_ext_d - 0.01, 110.01]]);
             // bossages des têtes de tige à droite
-            for (s = [-1, 1]) cyl_x(s * y_tige, z_tige, 21, x_ext_d - 0.01, 97);
-            cyl_x(butee[0], butee[1], 26, x_ext_d - 0.01, 94.0);   // bossage de la butée
+            // (en goutte pointe en bas, coupée au plateau)
+            intersection() {
+                union() {
+                    for (s = [-1, 1]) goutte_x(s * y_tige, z_tige, x_ext_d - 0.01, 97) goutte_bas(21);
+                    goutte_x(butee[0], butee[1], x_ext_d - 0.01, 94.0) goutte_bas(26);   // bossage de la butée
+                }
+                translate([x_ext_d - 1, -100, 0]) cube([10, 200, 100]);
+            }
             // butées : logement de 1 mm (Ø 22,8) dans un bossage
             // cales sous les plaques des supports (comblent le jeu paroi / plaque)
             for (s = [-1, 1], v = vis) {
-                cyl_x(s * v[0], v[1], 10, plaque_g[1] + 0.1, x_ext_g + 0.01);
-                cyl_x(s * v[0], v[1], 10, x_ext_d - 0.01, plaque_d[0] - 0.1);
+                goutte_x(s * v[0], v[1], plaque_g[1] + 0.1, x_ext_g + 0.01) goutte_bas(10);
+                goutte_x(s * v[0], v[1], x_ext_d - 0.01, plaque_d[0] - 0.1) goutte_bas(10);
                 pion_x(s * v[0], v[1], plaque_g[1] + 0.2, plaque_g[0] - depasse_pion);
                 pion_x(s * v[0], v[1], plaque_d[0] - 0.2, plaque_d[1] + depasse_pion);
             }
@@ -155,15 +192,15 @@ module bac() {
         for (x = [-18 : 8 : 78]) translate([x, 0, fond_z / 2]) hull() for (t = [-17, 17]) translate([0, t, 0]) cylinder(d = 5, h = 10, center = true);
         // tiges du bas : Ø 10,8 à travers les deux parois, lamage Ø 15,6 de la tête à droite
         for (s = [-1, 1]) {
-            cyl_x(s * y_tige, z_tige, 10.8, x_ext_g - 1, 98);
-            cyl_x(s * y_tige, z_tige, 15.6, 92.3, 98);
+            goutte_x(s * y_tige, z_tige, x_ext_g - 1, 98) goutte_haut(10.8);
+            goutte_x(s * y_tige, z_tige, 92.3, 98) goutte_haut(15.6, 15.6 / 2 + 1.5);   // pointe tronquée : sous le haut du bossage
         }
         // portée du support du flotteur : face intérieure à 90,6 comme l'original (le support y est plaqué)
         translate([x_int_d - 0.01, -16, 8]) cube([90.6 - x_int_d + 0.01, 32, 150]);
         // logement de la butée
         cyl_x(butee[0], butee[1], 22.8, x_logement_butee, 95);
         // trou de la languette
-        cyl_x(0, z_languette, 11, 89, 95);
+        goutte_x(0, z_languette, 89, 95) goutte_haut(11);
         // échancrure du bord de déversement dans la paroi gauche
         translate([x_ext_g - 1, -l_deversoir / 2, z_deversoir]) cube([x_int_g - x_ext_g + 1.01, l_deversoir, 100]);
     }
@@ -203,7 +240,7 @@ module support(rouleau, cote) {
             if (cote == "gauche") en_x(x[0] - h_reb, x[0] + 0.01) rebord(s);
             else                  en_x(x[1] - 0.01, x[1] + h_reb) rebord(s);
         }
-        for (v = vis) cyl_x(s * v[0], v[1], d_trou_pion, x[0] - 10, x[1] + 10);
+        for (v = vis) goutte_x(s * v[0], v[1], x[0] - 10, x[1] + 10) goutte_bas(d_trou_pion);   // même forme que les pions
         // passage des fils du moteur dans l'axe des passe-câbles de la paroi (plaques du rouleau sale)
         if (rouleau == "sale") cyl_x(pc_axe[0], pc_axe[1], trou_cable_d, x[0] - 10, x[1] + 10);
     }
