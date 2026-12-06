@@ -1,17 +1,17 @@
 // Boîtier AQUA à imprimer en 3D : façade aux 16 connecteurs aviation GX-12 (nom au-dessus de chaque trou, nombre
 // de broches en dessous, numéro 1 à 16 à gauche, le même que sur le câble et sur la page), couvercle vissé, support de
-// la carte d'extension GPIO en T, convertisseur 12 V → 5 V vissé à l'intérieur sur le flanc gauche, boîtier du
-// Raspberry Pi (boitier-pi.scad) vissé debout contre la paroi arrière, dehors (plus de plaque de montage) ; fixé au
-// meuble par 4 vis à bois Ø 4 fraisées dans le fond (posées avant les connecteurs et le convertisseur).
+// la carte d'extension GPIO en T, **Raspberry Pi 4 nu à l'intérieur**, à plat au-dessus de la carte en T sur 4 colonnes
+// du même support, convertisseur 12 V → 5 V vissé sur le flanc gauche (fentes d'entrée d'air), ventilateur 40 mm
+// 12 V en extraction sur le flanc droit ; une seule prise au dos (IN 12 V) ; fixé au meuble par 4 vis à bois Ø 4
+// fraisées dans le fond (posées avant les connecteurs et le convertisseur).
 // Même liste de connecteurs que la page Câblage › Connecteurs (src/Domain/Connectors.php).
 //
 // Rendu des STL : make impression-3d  (OpenSCAD dans Docker) → impression-3d/boitier-reef-pi/stl/
-// Une pièce à la fois : piece = "boitier" | "couvercle" | "support_gpio" ; "tout" = vue d'ensemble (Pi compris ;
-// ensemble en couleurs : ensemble.scad) ;
+// Une pièce à la fois : piece = "boitier" | "couvercle" | "support_gpio" ; "tout" = vue d'ensemble (Pi, convertisseur
+// et ventilateur schématiques ; ensemble en couleurs : ensemble.scad) ;
 // "plan_facade" / "plan_arriere" / "plan_couvercle" = plans 2D (SVG, DXF).
 
 use <decor.scad>
-use <boitier-pi.scad>   // pi_base(), pi_couvercle(), pi_oreilles()… (montage du Pi contre la paroi arrière)
 
 piece = "tout";
 
@@ -25,7 +25,7 @@ vis_d = 2.4;            // passage des vis de 2 mm
 avant_trou = 1.7;       // avant-trou d'une vis de 2 mm autotaraudeuse dans le plastique
 
 /* [Fixation sur le meuble] */
-// vis à bois Ø 4 fraisées côté intérieur : hors des GX-12, du convertisseur, des prises arrière, du support et des plots
+// vis à bois Ø 4 fraisées côté intérieur : hors des GX-12, du convertisseur, de la prise arrière, du support et du ventilateur
 vis_fond = [[14, 30], [40, 100], [161, 36], [161, 106]];
 vis_fond_d = 4.2;
 vis_fond_tete = 8;
@@ -58,26 +58,26 @@ taille_nom_couvercle = 7;
 poisson_l = 72;         // longueur du poisson-clown (mm)
 gravure = 0.8;          // profondeur (face du dessus ; changement de filament à couvercle - gravure pour un fond gravé d'une autre couleur)
 
-/* [Arrière : passages] */
-// (u = distance depuis le bord gauche vu de derrière)
-nappe = [68, 16];       // fente de la nappe 40 fils : la fiche IDC femelle (≈ 56 × 9, 13 avec le serre-câble) passe à plat
-                        // ou de chant, avec du jeu
-nappe_u = largeur / 2;  // au droit du connecteur de la carte en T (support_x) et du connecteur GPIO du Pi
-nappe_z = 17.5;         // sous le boîtier du Pi : la nappe sort du couvercle du Pi, fait demi-tour dessous et entre ici ;
-                        // dedans elle remonte entre la paroi et la carte en T
-// prises en colonne côté gauche vu de derrière : [texte, Ø du trou, hauteur de l'axe] ; embases jack DC 5,5 × 2,1
-// (IN : type DC-022, trou de 11 ; OUT : à visser, filetage 12 mm, collerette Ø 20 dehors, corps 18 mm dedans)
-prises = [["IN 12 V", 11, 22], ["OUT 12 V", 12.2, 57], ["OUT 5 V", 12.2, 92]];
-prises_u = 155;
-collerette = 20;
+/* [Arrière : prise d'alimentation] */
+// (u = distance depuis le bord gauche vu de derrière) ; embase jack DC 5,5 × 2,1 type DC-022 (trou de 11 mm)
+prise_in = ["IN 12 V", 11, 155, 22];   // texte, Ø du trou, u, hauteur de l'axe
+collerette = 20;                      // dégagement autour (écrou, collerette)
 
-/* [Raspberry Pi (boitier-pi.scad) debout contre la paroi arrière, dehors] */
-// fond du boîtier du Pi contre la paroi, ventilateur vers l'extérieur, connecteur GPIO en bas, USB-C en haut,
-// USB / Ethernet vers la droite vu de derrière (côté gauche vu de face), microSD vers la gauche
-pi_x = largeur / 2 - 32.5;   // X du bord microSD de la carte : connecteur GPIO (x = 32,5 sur la carte) au droit de la fente
-pi_haut = 90.5;              // hauteur du bord USB-C de la carte
-pi_plot = 5;                 // plots intérieurs des 4 vis des oreilles (M2 × 20 : oreilles 12 + paroi 3,5 + 4,5 dans le plot)
-pi_plot_d = 7;
+/* [Raspberry Pi 4 nu, à plat au-dessus de la carte en T] */
+// composants vers le haut, bord du GPIO vers l'arrière (connecteur GPIO au droit de celui de la carte en T : la nappe
+// monte de la carte et redescend dans le Pi, boucle courte), USB-C vers la façade, entre 2 colonnes et 2 rangées de
+// GX-12 ; microSD à gauche (accessible couvercle ouvert), USB / Ethernet à droite (inutilisés, Wi-Fi)
+pi = [85, 56];
+trous_pi = [[3.5, 3.5], [61.5, 3.5], [3.5, 52.5], [61.5, 52.5]];   // plan officiel (repère : x bord microSD, y bord USB-C)
+pi_y0 = 40;             // Y du bord USB-C
+pi_z = 58;              // dessous de la carte (colonnes du support)
+colonne_d = 7;          // colonnes du Pi sur le support GPIO (vis M2 × 6)
+
+/* [Ventilateur 40 × 40 × 10 mm 12 V, flanc droit, extraction] */
+ventilo = 40;
+ventilo_entraxe = 32;
+ventilo_centre = [78, 96.5];   // (y, z) sur le flanc droit : en haut, au-dessus des prises USB / Ethernet du Pi
+ventilo_vis_d = 3.4;           // vis fournies avec le ventilateur, passées de l'extérieur
 
 /* [Convertisseur 12 V → 5 V 5 A (Greluma, 58,3 × 25 × 20,5, 2 trous Ø 4 à 51 mm)] */
 // vissé à l'intérieur du flanc gauche (pattes contre 2 plots, en long suivant la profondeur), sous des fentes d'aération
@@ -87,7 +87,8 @@ alim5_entraxe = 51;            // mesuré 50 : rattrapé par le jeu des trous Ø
 alim5_y = 67;                  // centre (profondeur)
 alim5_z = 70;                  // centre (hauteur)
 alim5_plot = 4;                // plots Ø 8 (vis M2 × 6 + rondelle : 2 de patte, 4 dans le plot)
-fentes_alim = [for (i = [0 : 7]) 50 + i * 5];   // y des fentes verticales d'aération du flanc gauche
+fentes_alim = [for (i = [0 : 7]) 50 + i * 5];   // y des fentes verticales d'entrée d'air du flanc gauche (air aspiré par
+                                                // le ventilateur : convertisseur puis Pi puis flanc droit)
 fentes_alim_z = [60, 80];
 
 /* [Carte GPIO en T (« GPIO Extension Board », mesurée sur photo quadrillée, échelle prise sur le pas de 2,54 des broches)] */
@@ -158,14 +159,11 @@ module sur_facade(e) { rotate([90, 0, 0]) linear_extrude(e) children(); }
 module sur_arriere(e) { translate([largeur, profondeur, 0]) rotate([90, 0, 180]) linear_extrude(e) children(); }
 
 module arriere_trous() {
-    translate([nappe_u, nappe_z]) square(nappe, center = true);
-    for (p = prises) translate([prises_u, p[2]]) trou_goutte(p[1]);
+    translate([prise_in[2], prise_in[3]]) trou_goutte(prise_in[1]);
 }
 
-// textes hors de l'empreinte du boîtier du Pi (posé à plat contre la paroi) : étiquette de la nappe sous la fente
 module arriere_textes() {
-    translate([nappe_u, nappe_z - nappe[1] / 2 - 1.5]) texte("NAPPE GPIO (Pi)", taille_nom, "top");
-    for (p = prises) translate([prises_u, p[2] + collerette / 2 + 1.5]) texte(p[0], taille_nom, "bottom");
+    translate([prise_in[2], prise_in[3] + collerette / 2 + 1.5]) texte(prise_in[0], taille_nom, "bottom");
 }
 
 // ---------------------------------------------------------------- couvercle (2D, vu de dessus, façade en bas)
@@ -201,30 +199,23 @@ trous_carte = [for (sx = [-1, 1]) [sx * entraxe_trous / 2, longueur_carte - trou
 appuis_carte = [for (sx = [-1, 1]) [sx * (largeur_barre / 2 - 3), (connecteur_p + 0.5 + profondeur_barre) / 2]];
 support_l = largeur_barre + 6;
 support_p = longueur_carte + 2;
-// vis du support dans le fond : sur les bords, hors de l'ajourage central
-vis_support = [for (sx = [-1, 1], y = [support_p * 0.42, support_p - 7]) [sx * (support_l / 2 - 5), y]];
-// support tourné de 180° : barre (nappe) vers l'arrière du boîtier
-support_x = largeur / 2;
+// vis du support dans le fond : sur les bords, hors de l'ajourage central et des colonnes du Pi
+vis_support = [for (sx = [-1, 1], y = [support_p * 0.42, 58]) [sx * (support_l / 2 - 5), y]];
+// support tourné de 180° : barre (nappe) vers l'arrière du boîtier ; décalé à droite pour que l'USB-C du Pi tombe
+// entre les colonnes 2 et 3 de GX-12
+support_x = 105;
 support_y = profondeur - paroi - recul_carte;
 function dans_boitier(p) = [support_x - p[0], support_y - p[1]];
 
-// Pi : repère de sa carte (x bord microSD, y bord USB-C, z fond du boîtier du Pi) → boîtier (X, Y, Z) =
-// (pi_x + x, profondeur + z, pi_haut − y) ; déterminant +1 (pas de miroir)
-function sur_pi(p) = [pi_x + p[0], profondeur + (len(p) > 2 ? p[2] : 0), pi_haut - p[1]];
-module pose_pi() multmatrix([[1, 0, 0, pi_x], [0, 0, 1, profondeur], [0, -1, 0, pi_haut], [0, 0, 0, 1]]) children();
-pi_e = pi_exterieur();   // [x0, y0, long, large, haut] dans le repère de la carte
-pi_X = [min(pi_x + pi_e[0], min([for (o = pi_oreilles()) pi_x + o[0] - 4])),
-        max(pi_x + pi_e[0] + pi_e[2], max([for (o = pi_oreilles()) pi_x + o[0] + 4]))];
-pi_Z = [min(pi_haut - pi_e[1] - pi_e[3], min([for (o = pi_oreilles()) pi_haut - o[1] - 4])),
-        max(pi_haut - pi_e[1], max([for (o = pi_oreilles()) pi_haut - o[1] + 4]))];
+// Pi : repère de sa carte (x bord microSD, y bord USB-C, z dessus de la carte) → boîtier ; connecteur GPIO
+// (x = 32,5) au droit du support
+pi_x0 = support_x - 32.5;
+function sur_pi(p) = [pi_x0 + p[0], pi_y0 + p[1], pi_z + 1.5 + (len(p) > 2 ? p[2] : 0)];
+// colonnes : repère du support (tourné de 180°)
+colonnes_pi = [for (t = trous_pi) let(q = sur_pi(t)) [support_x - q[0], support_y - q[1]]];
 alim5_trous = [for (s = [-1, 1]) [alim5_y + s * alim5_entraxe / 2, alim5_z]];   // (y, z) sur le flanc gauche
 
-// goutte pointe en bas (plan x-z), extrudée de y0 vers l'avant (−y) sur e : plots horizontaux sans support
-module goutte_arriere(d, x, z, y0, e) translate([x, y0, z]) rotate([90, 0, 0]) linear_extrude(e) hull() {
-    circle(d = d);
-    translate([0, -d / 2 * sqrt(2)]) circle(d = 0.01);
-}
-// idem sur le flanc gauche, extrudée de x0 vers l'intérieur (+x)
+// goutte pointe en bas (plan y-z) sur le flanc gauche, extrudée de x0 vers l'intérieur (+x) : plots sans support
 module goutte_gauche(d, y, z, x0, e) translate([x0, y, z]) rotate([90, 0, 90]) linear_extrude(e) hull() {
     circle(d = d);
     translate([0, -d / 2 * sqrt(2)]) circle(d = 0.01);
@@ -246,8 +237,6 @@ module boitier() {
             }
             for (c = coins) translate([c[0], c[1], 0]) cylinder(d = 7, h = hauteur);
             for (p = vis_support) let(q = dans_boitier(p)) translate([q[0], q[1], 0]) cylinder(d = 6.5, h = fond + 4);
-            // plots des 4 vis du boîtier du Pi, sur la face intérieure de la paroi arrière
-            for (o = pi_oreilles()) let(q = sur_pi(o)) goutte_arriere(pi_plot_d, q[0], q[2], profondeur - paroi + 0.01, pi_plot);
             // plots du convertisseur, sur la face intérieure du flanc gauche
             for (t = alim5_trous) goutte_gauche(8, t[0], t[1], paroi - 0.01, alim5_plot);
             if (relief > 0) {
@@ -269,9 +258,13 @@ module boitier() {
             fr = (vis_fond_tete - vis_fond_d) / 2;
             translate([0, 0, fond + 1 - fr]) cylinder(d1 = vis_fond_d, d2 = vis_fond_tete, h = fr + 0.01);   // fraisure côté intérieur
         }
-        // vis des oreilles du Pi : avant-trous à travers la paroi et les plots
-        for (o = pi_oreilles()) let(q = sur_pi(o)) translate([q[0], profondeur + 1, q[2]]) rotate([90, 0, 0])
-            cylinder(d = avant_trou, h = paroi + pi_plot + 2);
+        // ventilateur (flanc droit) : grille de fentes verticales dans un cercle de Ø 37, 4 trous de vis
+        translate([largeur - paroi - 1, 0, 0]) intersection() {
+            for (k = [-6 : 6]) hull() for (dz = [-20, 20]) translate([0, ventilo_centre[0] + k * 3, ventilo_centre[1] + dz]) rotate([0, 90, 0]) cylinder(d = 1.8, h = paroi + 2, $fn = 12);
+            translate([0, ventilo_centre[0], ventilo_centre[1]]) rotate([0, 90, 0]) cylinder(d = 37, h = paroi + 2);
+        }
+        for (sy = [-1, 1], sz = [-1, 1]) translate([largeur - paroi - 1, ventilo_centre[0] + sy * ventilo_entraxe / 2, ventilo_centre[1] + sz * ventilo_entraxe / 2])
+            rotate([0, 90, 0]) cylinder(d = ventilo_vis_d, h = paroi + 2);
         // convertisseur : avant-trous (1 mm dans la paroi, rien ne débouche sur le décor) et fentes d'aération verticales
         for (t = alim5_trous) translate([paroi - 1, t[0], t[1]]) rotate([0, 90, 0]) cylinder(d = avant_trou, h = alim5_plot + 1.5);
         for (y = fentes_alim) hull() for (z = fentes_alim_z) translate([-1, y, z]) rotate([0, 90, 0]) cylinder(d = 2.5, h = paroi + 2);
@@ -300,6 +293,11 @@ module support_gpio() {
                 cylinder(d = entretoise_d, h = ep + entretoise);
                 cylinder(d1 = entretoise_d + 4, d2 = entretoise_d, h = ep + 3);
             }
+            // colonnes du Pi (tenues en haut par la carte du Pi, une fois vissée)
+            for (c = colonnes_pi) translate([c[0], c[1], 0]) {
+                cylinder(d = colonne_d, h = pi_z - (fond + 4));
+                cylinder(d1 = colonne_d + 5, d2 = colonne_d, h = 6);
+            }
             // appuis sous les bouts de la barre (sans vis), d'un seul morceau : reprennent l'effort quand on enfiche
             // la nappe. Devant le connecteur gris (ni ses soudures ni ses débords) ; petit rebord de centrage devant le
             // bord avant de la barre, plus bas que le dessus de la carte
@@ -310,6 +308,7 @@ module support_gpio() {
                     [connecteur_p + 0.5, ep + entretoise], [connecteur_p + 0.5, ep + 3]]);
         }
         for (t = trous_carte) translate([t[0], t[1], ep + entretoise - 10]) cylinder(d = trou_vis_carte, h = 11);
+        for (c = colonnes_pi) translate([c[0], c[1], pi_z - (fond + 4) - 7]) cylinder(d = avant_trou, h = 8);
         for (v = vis_support) translate([v[0], v[1], -1]) cylinder(d = vis_d, h = ep + 2);
         // ajourage central (matière, passage des fils)
         translate([0, support_p / 2 - 1, -1]) linear_extrude(ep + 2) offset(r = 3) square([support_l - 30, support_p - 34], center = true);
@@ -324,6 +323,22 @@ module alim5_fantome() {
     }
 }
 
+// Pi 4 schématique (vue d'ensemble seulement) : carte, USB / Ethernet (dépassent de 2,5 mm), connecteur GPIO, USB-C
+module pi_fantome() {
+    translate([pi_x0, pi_y0, pi_z]) {
+        color("green") difference() {
+            cube([pi[0], pi[1], 1.5]);
+            for (t = trous_pi) translate([t[0], t[1], -1]) cylinder(d = 2.7, h = 4);
+        }
+        color("silver") for (p = [[9, 13.25, 16], [27, 13.25, 16], [45.75, 16, 13.5]]) translate([pi[0] - 17.4 + 2.5, p[0] - p[1] / 2, 1.5]) cube([17.4, p[1], p[2]]);
+        color("black") translate([7, 50, 1.5]) cube([51, 5, 8.5]);
+        color("silver") translate([11.2 - 4.5, -1, 1.5]) cube([9, 7.5, 3.2]);
+    }
+}
+module ventilo_fantome() {
+    color("DimGray") translate([largeur - paroi - 10, ventilo_centre[0] - ventilo / 2, ventilo_centre[1] - ventilo / 2]) cube([10, ventilo, ventilo]);
+}
+
 // carte en T schématique (vue d'ensemble seulement)
 module carte_fantome() {
     color("red", 0.8) linear_extrude(1.6) {
@@ -335,20 +350,29 @@ module carte_fantome() {
 assert(largeur_barre / 2 - 3 + 2.75 <= largeur_barre / 2, "appui hors de la barre");
 assert(entraxe_trous / 2 + entretoise_d / 2 <= largeur_pied / 2 + 1, "entretoise trop large pour le pied");
 
-// la nappe va droit du connecteur de la carte à la fente, et du connecteur GPIO du Pi à la fente : la fente couvre
-// la largeur de la nappe (51 mm) au droit des deux connecteurs, à 3 mm près
-assert(abs((largeur - nappe_u) - support_x) + 51 / 2 <= nappe[0] / 2 + 3, "fente de la nappe décalée du connecteur de la carte");
-assert(abs(sur_pi(pi_connecteur_gpio())[0] - (largeur - nappe_u)) + 51 / 2 <= nappe[0] / 2 + 3, "connecteur GPIO du Pi pas au droit de la fente");
-assert(nappe_u + nappe[0] / 2 < prises_u - collerette / 2 - 3, "fente de la nappe sur une prise");
-// le boîtier du Pi (oreilles comprises) tient sur la paroi arrière, au-dessus de la fente, à côté des prises
-assert(pi_X[0] >= 0 && pi_X[1] <= largeur && pi_Z[0] >= 0 && pi_Z[1] <= hauteur, "boîtier du Pi hors de la paroi arrière");
-assert(pi_haut - pi_e[1] - pi_e[3] >= nappe_z + nappe[1] / 2 + 3, "boîtier du Pi sur la fente de la nappe");
-assert(pi_X[0] >= largeur - prises_u + collerette / 2 + 3, "boîtier du Pi sur les prises");
-for (o = pi_oreilles()) let(q = sur_pi(o)) assert(abs(q[0] - (largeur - nappe_u)) >= nappe[0] / 2 + 4 + 1 || q[2] - 4 >= nappe_z + nappe[1] / 2 + 1, "oreille du Pi sur la fente");
-// convertisseur : entre les GX-12 (≈ 35 mm de profondeur derrière la façade) et les prises arrière (corps de 18 mm)
-assert(alim5_y - alim5_long / 2 >= facade + 33 && alim5_y + alim5_long / 2 <= profondeur - paroi - 18 - 1.5, "convertisseur sur les GX-12 ou les prises");
+// Pi au-dessus de la carte en T : connecteur GPIO au droit de celui de la carte, bord arrière devant le connecteur de
+// la carte (la nappe y monte), dessous au-dessus du connecteur de la carte et de sa fiche
+gx_r = 7;   // rayon du corps d'une embase GX-12 derrière la façade
+assert(sur_pi([pi[0], pi[1]])[1] <= support_y - connecteur_p - 4, "Pi au-dessus du connecteur de la carte en T (passage de la nappe)");
+assert(pi_z >= fond + 4 + 3 + entretoise + 1.6 + 12, "Pi trop bas au-dessus de la carte en T");
+// colonnes hors de la carte (barre et pied) et des vis du support
+for (c = colonnes_pi) {
+    assert(abs(c[0]) - colonne_d / 2 >= largeur_pied / 2 + 1 && (c[1] - colonne_d / 2 >= profondeur_barre + 0.4 || abs(c[0]) - colonne_d / 2 >= largeur_barre / 2), "colonne du Pi sur la carte en T");
+    for (v = vis_support) assert(norm(c - v) >= (colonne_d + 5) / 2 + 2.5, "colonne du Pi sur une vis du support");
+    assert(c[1] + (colonne_d + 5) / 2 <= support_p + 1, "colonne du Pi hors du support");
+}
+// USB-C (x = 11,2, fiche ≈ 12 mm de large) entre 2 colonnes et au-dessus / au-dessous des rangées de GX-12
+let(u = sur_pi([11.2, 0]), cols = [for (j = [0 : colonnes - 1]) centre(0, j)[0]], rangs = [for (i = [0 : len(rangees) - 1]) centre(i, 0)[1]]) {
+    assert(min([for (x = cols) abs(u[0] - x)]) >= gx_r + 6, "USB-C du Pi en face d'une colonne de GX-12");
+}
+// Pi entre le convertisseur et le ventilateur
+assert(pi_x0 - 2.5 >= paroi + alim5_plot + alim5_dim[2] + 10, "Pi contre le convertisseur (accès à la microSD)");
+assert(pi_x0 + pi[0] + 2.5 + 1 <= largeur - paroi - 10 || pi_z + 1.5 + 16 <= ventilo_centre[1] - ventilo / 2, "Pi contre le ventilateur");
+assert(ventilo_centre[1] + ventilo / 2 <= hauteur && ventilo_centre[0] + ventilo / 2 <= profondeur - paroi - 7, "ventilateur hors du flanc droit");
+for (v = vis_fond) assert(v[0] + vis_fond_tete / 2 < largeur - paroi - 10 || abs(v[1] - ventilo_centre[0]) > ventilo / 2 + 4, "vis du fond sous le ventilateur");
+// convertisseur : entre les GX-12 (≈ 35 mm de profondeur derrière la façade) et la paroi arrière
+assert(alim5_y - alim5_long / 2 >= facade + 33 && alim5_y + alim5_long / 2 <= profondeur - paroi - 3, "convertisseur sur les GX-12");
 assert(min(fentes_alim) - 1.25 > alim5_trous[0][0] + 4 + 1 && max(fentes_alim) + 1.25 < alim5_trous[1][0] - 4 - 1, "fente d'aération sur un plot");
-assert(abs(sur_pi(pi_connecteur_gpio())[0] - support_x) < 0.01, "connecteur GPIO du Pi décalé du support");
 
 // ---------------------------------------------------------------- sortie
 if (piece == "boitier") boitier();
@@ -365,7 +389,8 @@ else {
     }
     color("LightSteelBlue", 0.6) translate([0, 0, hauteur + 40]) couvercle_piece();
     alim5_fantome();
-    pose_pi() { color("DarkSlateGray") pi_base(); color("IndianRed") pi_couvercle(); pi_ventilo(); }
+    pi_fantome();
+    ventilo_fantome();
 }
 
 // ---------------------------------------------------------------- pour ensemble.scad (use <boitier-connecteurs.scad>)
