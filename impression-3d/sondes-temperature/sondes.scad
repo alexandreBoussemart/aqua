@@ -32,6 +32,8 @@ cable_d = 4;
 pince_jeu = 0.1;        // Ø 6,1 : la sonde glisse en forçant un peu
 pince_ouv = 4.8;        // ouverture de la pince en C (le tube s'y clipse)
 pince_ep = 2;
+goutte_epais = 1.2;      // surépaisseur de la mâchoire de la pince de l'eau (côté du haut à l'impression)
+goutte_tronque = 0.8;    // goutte du trou de la pince de l'eau, tronquée à r + 0,8 (pont de ≈ 0,9 mm)
 
 /* [Sonde de l'eau] */
 We = 24;                // largeur (gousset de la pince compris)
@@ -57,22 +59,46 @@ y_ext = -(g + ep_jambe);
 r_clip = (tube[0] + pince_jeu) / 2;
 
 // pince en C (plan x, y), centre à l'origine, ouverte vers +y, fixée vers -y sur une paroi à y = -dos ;
-// gousset : dessous à 45° vers -x (pièce imprimée sur le côté, x vers le haut)
-module pince_c_2d(dos, gousset = false) {
+// gousset : dessous à 45° vers -x (pièce imprimée sur le côté, x vers le haut) ; goutte : haut du trou en goutte
+// tronquée vers +x (trou couché à l'impression : pas d'arc dans le vide, petit vide au-dessus du tube)
+module pince_c_2d(dos, gousset = false, goutte = false) {
     r = r_clip + pince_ep;
     difference() {
         union() {
             circle(r = r);
             translate([-r * 0.8, -dos - 0.5]) square([2 * r * 0.8, dos + 0.5]);
+            // goutte : mâchoire côté +x épaissie par l'extérieur (face tournée vers le haut à l'impression)
+            if (goutte) intersection() { circle(r = r + goutte_epais); translate([0, -dos - 0.5]) square([r + goutte_epais, dos + r + goutte_epais + 1]); }
             if (gousset) hull() {
                 circle(r = r);
                 translate([-(r * sqrt(2) + dos), -dos - 0.5]) square([r * sqrt(2) + dos, 0.5]);
             }
         }
         circle(r = r_clip);
+        if (goutte) intersection() {
+            hull() { circle(r = r_clip); translate([r_clip * sqrt(2), 0]) circle(r = 0.01); }
+            translate([-r_clip, -r_clip]) square([2 * r_clip + goutte_tronque, 2 * r_clip]);
+        }
         // ouverture, évasée pour clipser
-        polygon([[-pince_ouv / 2, 0], [pince_ouv / 2, 0], [pince_ouv / 2 + 2, r_clip + pince_ep + 0.1],
-                 [-pince_ouv / 2 - 2, r_clip + pince_ep + 0.1]]);
+        // (goutte : lèvre côté +x évasée à 45°, sinon elle pend à l'impression)
+        H = r + (goutte ? goutte_epais : 0) + 0.1;
+        polygon([[-pince_ouv / 2, 0], [pince_ouv / 2, 0], [pince_ouv / 2 + (goutte ? H : 2), H], [-pince_ouv / 2 - 2, H]]);
+    }
+}
+
+// pente à 45° au-dessus d'une pince en C (repère de pince_c_2d, z = 0 sur la face de la pince) : la pince
+// imprimée tête en bas ne déborde plus de la patte dans le vide ; percée du trou du tube et fendue comme la pince
+module pince_pente(dos) {
+    r = r_clip + pince_ep;
+    h = r + dos + 0.5;   // course horizontale = hauteur : 45°
+    difference() {
+        hull() {
+            linear_extrude(0.01) { circle(r = r); translate([-r * 0.8, -dos - 0.5]) square([2 * r * 0.8, dos + 0.5]); }
+            translate([0, 0, h]) linear_extrude(0.01) translate([-r * 0.8, -dos - 0.5]) square([2 * r * 0.8, 0.5]);
+        }
+        translate([0, 0, -1]) cylinder(r = r_clip, h = h + 2);
+        translate([0, 0, -1]) linear_extrude(h + 2) polygon([[-pince_ouv / 2, 0], [pince_ouv / 2, 0],
+            [pince_ouv / 2 + 2, r + 0.1], [-pince_ouv / 2 - 2, r + 0.1]]);
     }
 }
 
@@ -101,7 +127,7 @@ module support_eau() {
         union() {
             profil_x(We) eau_profil();
             // pince du tube, en bas de la plaque
-            translate([c, ep + r_clip + 1.2, z_bas]) linear_extrude(clip_eau) pince_c_2d(r_clip + 1.2, true);
+            translate([c, ep + r_clip + 1.2, z_bas]) linear_extrude(clip_eau) pince_c_2d(r_clip + 1.2, true, true);
             // petits ponts du câble sur la plaque
             for (z = ponts_z) translate([c, ep, z]) linear_extrude(pont_l) arche_2d();
             // tunnel du câble au-dessus de la vitre (dépasse côté eau pour recevoir le câble qui monte)
@@ -125,8 +151,10 @@ module air_profil() {
 module support_air() {
     profil_x(Wa) air_profil();
     // 2 pinces côté pièce, ouvertes vers l'extérieur
-    for (cz = air_clips) translate([Wa / 2, -g - air_ep - r_clip - 1.2, cz[0]]) linear_extrude(cz[1] - cz[0])
-        mirror([0, 1]) pince_c_2d(r_clip + 1.2);
+    for (cz = air_clips) translate([Wa / 2, -g - air_ep - r_clip - 1.2, cz[0]]) mirror([0, 1, 0]) {
+        linear_extrude(cz[1] - cz[0]) pince_c_2d(r_clip + 1.2);
+        translate([0, 0, cz[1] - cz[0]]) pince_pente(r_clip + 1.2);   // dessus ici = dessous à l'impression
+    }
 }
 
 // ---------------------------------------------------------------- vue d'ensemble
@@ -158,3 +186,8 @@ assert(We / 2 - (r_clip + pince_ep) * sqrt(2) - (r_clip + 1.2) >= 0, "gousset de
 assert(pont + 7.5 - z_bas <= 180, "support de l'eau plus haut que le plateau");
 assert(h_vitre + z_bas + clip_eau - tube[1] <= niveau_eau - 15, "pointe de la sonde trop près de la surface");
 assert(ponts_z[len(ponts_z) - 1] >= z_bas + clip_eau + 2, "pont sur la pince");
+// pentes des pinces de l'air : sous la pince suivante et sous le haut de la patte
+pente_h = r_clip + pince_ep + r_clip + 1.2 + 0.5;
+for (i = [0 : len(air_clips) - 1]) assert(air_clips[i][1] + pente_h <= (i < len(air_clips) - 1 ? air_clips[i + 1][0] : -2.5), "pente de pince sur la pince suivante");
+assert(r_clip + goutte_tronque < r_clip + pince_ep - 0.5, "goutte de la pince de l'eau trop haute");
+assert(We / 2 + r_clip + pince_ep + goutte_epais <= We, "pince de l'eau plus large que la plaque");
