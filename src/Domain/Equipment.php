@@ -64,6 +64,14 @@ final class Equipment
         self::REMONTEE => 'La pompe de remontée',
     ];
 
+    /** effet de chaque pause (bulle du bouton « Changement d'eau » de l'accueil) */
+    public const PAUSE_EFFECTS = [
+        self::ECUMEUR => 'prise de l\'écumeur coupée',
+        self::OSMOLATEUR => 'aucun remplissage d\'eau osmosée',
+        self::BRASSAGE => 'pompes de brassage 1 à 3 coupées',
+        self::REMONTEE => 'pompe de remontée coupée',
+    ];
+
     /** pauses qui coupent directement des prises (sans cron d'équipement) : type => relais coupés s'ils sont allumés, rallumés à la fin */
     public const PAUSE_RELAYS = [
         self::BRASSAGE => ['brassage_1', 'brassage_2', 'brassage_3'],

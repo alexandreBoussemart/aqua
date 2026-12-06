@@ -39,11 +39,20 @@
             {% endfor %}
             <div class="form-group form-timer">
                 <div class="timer-forms">
-                    <form method="post" action="{{ path('timer_water_change') }}" class="form-horizontal form-label-left switch-timer">
+                    <form method="post" action="{{ path('timer_water_change') }}" class="form-horizontal form-label-left switch-timer pause-pop-wrap">
                         {{ include('_partials/csrf.html.twig') }}
-                        <button type="submit" class="btn btn-default btn-changement-eau">
+                        <button type="submit" class="btn btn-default btn-changement-eau" aria-describedby="pause-pop-eau">
                             <i class="fa fa-exchange"></i> Changement d'eau
                         </button>
+                        <div class="pause-pop" id="pause-pop-eau" role="tooltip">
+                            <strong class="pause-pop-title"><i class="fa fa-pause-circle"></i> Met en pause</strong>
+                            <ul>
+                                {% for p in water_change_pauses %}
+                                    <li><b>{{ p.label }}</b> <span class="pause-pop-min">{{ p.minutes }} min</span><br><small>{{ p.effect }}</small></li>
+                                {% endfor %}
+                            </ul>
+                            <small class="pause-pop-foot">Seules les pompes allumées sont coupées, puis rallumées automatiquement à la fin (durées : Configuration › Réglages).</small>
+                        </div>
                     </form>
                 </div>
             </div>
