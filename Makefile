@@ -110,9 +110,9 @@ impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (i
 	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$2\"" -o "stl/$$3" $$1.scad || exit 1; }; \
 	  r boitier-connecteurs boitier "1. Boitier connecteurs noir.stl"; r boitier-connecteurs couvercle "2. Couvercle connecteurs rouge.stl"; \
 	  r boitier-connecteurs support_gpio "3. Support GPIO rouge.stl"; r boitier-pi pi_base "4. Base Pi noir.stl"; \
-	  r boitier-pi pi_couvercle "5. Couvercle Pi rouge.stl"; r plaque plaque "6. Plaque noir.stl"; \
-	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl plaque.scad && \
-	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf plaque.scad'
+	  r boitier-pi pi_couvercle "5. Couvercle Pi rouge.stl"; \
+	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl ensemble.scad && \
+	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf ensemble.scad'
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/boitier-reef-pi/stl/assemblage.3mf
 	@mkdir -p impression-3d/roller-filter-triangle/stl
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/roller-filter-triangle openscad/openscad:dev sh -c '\

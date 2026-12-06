@@ -2,8 +2,8 @@
 // chelmon, poisson-clown, crevette Lysmata, coraux, algues et bulles de reef-bottom.svg.
 // Silhouettes des poissons : svg/ (formes pleines, une couche « silhouette » + une couche « motif » en creux).
 // Chaque scène est en 2D (u vers la droite, v vers le haut, en mm) en deux couches : 0 = silhouette, 1 = détails.
-//   gravure_decor(p) scene_…() → silhouette gravée sur p, détails laissés en surface (flancs du boîtier, équerre du Pi :
-//                                 en creux, rien ne dépasse des faces verticales, impression sans support)
+//   gravure_decor(p) scene_…() → silhouette gravée sur p, détails laissés en surface (flancs du boîtier : en creux,
+//                                 rien ne dépasse des faces verticales, impression sans support)
 //   relief_decor(r) scene_…()  → variante en relief de r, détails à mi-hauteur
 
 // ---------------------------------------------------------------- outils
@@ -111,26 +111,5 @@ module scene_droite(couche) {
         translate([14, 30]) chirurgien_jaune(46, couche);
         translate([72, 44]) poisson_clown(36, couche);
         bulles([[110, 60, 3], [113, 67, 3.6], [109, 74, 2.6], [114, 80, 2.2], [64, 76, 2.4], [60, 82, 3]], couche);
-    }
-}
-// face arrière de l'équerre du Pi (u de 0 à l, v de 0 à h) ; les vis sont évitées (trous = [[u, v], …])
-module scene_equerre(l, h, trous, couche) {
-    k = 0.15;
-    difference() {
-        union() {
-            if (couche == 0) {
-                translate([3, 0]) algue(k);
-                translate([16, 0]) acropora(k);
-                translate([48, 0]) tubes(k);
-                translate([62, 0]) gorgone(k);
-                translate([82, 0]) anemone(k);
-            }
-            translate([28, 0]) cerveau(k * 0.8, couche);
-            translate([l - 40, 21]) lysmata(36, couche);
-            translate([l - 38, h - 25]) chirurgien_bleu(26, couche);
-            translate([38, 33]) poisson_clown(22, couche);
-            bulles([[8, 32, 3], [12, 40, 3.8], [7, 49, 2.6], [13, 57, 3], [9, 65, 2.2]], couche);
-        }
-        for (t = trous) translate(t) circle(r = 4, $fn = 24);
     }
 }

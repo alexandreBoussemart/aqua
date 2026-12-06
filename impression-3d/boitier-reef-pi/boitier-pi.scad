@@ -1,10 +1,10 @@
 // Boîtier du Raspberry Pi 4 à imprimer en 3D, inspiré du boîtier de l'utilisateur (ex-boitier-reef-pi/boitier pi/, retiré, commit b9e56497 :
-// pi4_bottom.stl + TOPrpi4_fan_40mm.stl) : base basse à fentes d'aération dans le fond (mêmes fentes dans l'équerre
-// de la plaque, l'air traverse) + couvercle bas, juste au-dessus des USB, **ventilateur 40 mm 12 V vissé dehors**
-// sur le dessus (trou Ø 38), **bout USB / Ethernet ouvert** (languettes entre les prises), fente de la nappe GPIO
-// 40 fils, rangée de fentes à côté du ventilateur. Monté debout sur l'équerre de la plaque par 4 vis M2 × 16 passées
-// dans les oreilles (couvercle + base, percés de part en part) et vissées dans les avant-trous de l'équerre : les
-// mêmes vis ferment le boîtier et le fixent.
+// pi4_bottom.stl + TOPrpi4_fan_40mm.stl) : base basse (fond plein : il est plaqué contre le boîtier des connecteurs)
+// + couvercle bas, juste au-dessus des USB, **ventilateur 40 mm 12 V vissé dehors** sur le dessus (trou Ø 38),
+// **bout USB / Ethernet ouvert** (languettes entre les prises, l'air soufflé ressort par là), fente de la nappe GPIO
+// 40 fils, rangée de fentes à côté du ventilateur. Monté debout contre la paroi arrière du boîtier des connecteurs
+// (boitier-connecteurs.scad) par 4 vis M2 × 20 passées dans les oreilles (couvercle + base, percés de part en part)
+// et vissées dans la paroi et ses plots intérieurs : les mêmes vis ferment le boîtier et le fixent.
 // Cotes du Pi 4 : plan mécanique officiel (carte 85 × 56, trous à 3,5 mm des bords, entraxe 58 × 49).
 //
 // Rendu des STL : make impression-3d → impression-3d/boitier-reef-pi/stl/4. Base Pi noir.stl, 5. Couvercle Pi rouge.stl
@@ -33,9 +33,6 @@ ventilo_centre = [29.5, 24];  // sur le SoC BCM2711, décalé vers l'USB-C pour 
 // câble du ventilateur : dehors, vers la prise « OUT 12 V » du boîtier des connecteurs (la nappe occupe tout le GPIO)
 
 /* [Aérations] */
-fentes_fond = [for (i = [0 : 7]) 12 + i * 8.5];   // x des fentes du fond (le long de y, de 14 à 42)
-fente_fond_y = [14, 42];
-fente_fond_l = 4;
 fentes_dessus = [for (i = [0 : 5]) 56 + i * 4.5]; // x des fentes du dessus, entre le ventilateur et le bout ouvert
 languettes = [18, 35.7];    // y des languettes du bout ouvert : entre les 2 USB, entre l'USB 3.0 et l'Ethernet
 
@@ -83,20 +80,14 @@ module pi_base() {
         translate([x0 - 1, microsd[0] - microsd[1] / 2, fond + 0.5]) cube([paroi + 2, microsd[1], z_carte]);
         for (p = ports_bas) translate([p[0] - p[1] / 2, y0 - 1, z_carte - p[3]]) cube([p[1], paroi + 2, p[3] + 1]);
         pave([ports_x[0], y0 - 1, z_carte - max([for (p = ports_bas) p[3]]) - 1.5], [ports_x[1], y0 + paroi - paroi_ports, z_carte + 1]);
-        // oreilles percées de part en part : vis M2 × 16 couvercle + base, vissées dans l'équerre de la plaque
+        // oreilles percées de part en part : vis M2 × 20 couvercle + base, vissées dans le boîtier des connecteurs
         for (o = oreilles) translate([o[0], o[1], -1]) cylinder(d = vis_d, h = z_carte + 2);
-        translate([0, 0, -1]) linear_extrude(fond + 2) fentes_fond_2d();
     }
     // entretoises de la carte (vis M2 × 6 par-dessus)
     for (t = trous_pi) translate([t[0], t[1], 0]) difference() {
         cylinder(d = 6, h = fond + entretoise_pi);
         translate([0, 0, fond + 0.6]) cylinder(d = avant_trou, h = entretoise_pi);
     }
-}
-
-// fentes oblongues du fond (repère de la carte) ; reprises dans l'équerre de la plaque
-module fentes_fond_2d() {
-    for (x = fentes_fond) hull() for (y = fente_fond_y) translate([x, y]) circle(d = fente_fond_l);
 }
 
 module pi_couvercle() {
@@ -140,9 +131,8 @@ module pi_ventilo() {
     color("DimGray") translate([ventilo_centre[0] - ventilo / 2, ventilo_centre[1] - ventilo / 2, h_total]) cube([ventilo, ventilo, 10]);
 }
 
-// ---------------------------------------------------------------- pour plaque.scad (use <boitier-pi.scad>)
+// ---------------------------------------------------------------- pour boitier-connecteurs.scad et ensemble.scad (use <boitier-pi.scad>)
 function pi_exterieur() = [x0, y0, ext[0], ext[1], h_total];
-function pi_fentes_fond() = [for (x = fentes_fond) [x, fente_fond_y[0], fente_fond_y[1], fente_fond_l]];
 function pi_oreilles() = oreilles;
 function pi_connecteur_gpio() = [32.5, 52.5];
 function pi_ventilo_epaisseur() = 10;
@@ -161,6 +151,3 @@ assert(ventilo_centre[1] - ventilo / 2 >= y0, "ventilateur hors du dessus côté
 assert(ventilo_centre[0] + ventilo / 2 < fentes_dessus[0] - 1.2, "ventilateur sur les fentes du dessus");
 // languettes entre les prises (USB 13,25 mm de large, Ethernet 16)
 for (l = languettes) assert(len([for (p = ports_pi) if (abs(l - p[0]) < p[1] / 2 + 1) 1]) == 0, "languette sur une prise");
-// fentes du fond hors des entretoises
-for (x = fentes_fond, v = trous_pi)
-    assert(abs(x - v[0]) >= fente_fond_l / 2 + 3 || v[1] + 3 <= fente_fond_y[0] - fente_fond_l / 2 || v[1] - 3 >= fente_fond_y[1] + fente_fond_l / 2, "fente du fond sur un plot");
