@@ -1,5 +1,6 @@
-// Boîtier AQUA à imprimer en 3D : façade aux 16 connecteurs aviation GX-12 (nom au-dessus de chaque trou, nombre
-// de broches en dessous, numéro 1 à 16 à gauche, le même que sur le câble et sur la page), couvercle vissé, support de
+// Boîtier AQUA à imprimer en 3D : façade aux 16 connecteurs aviation GX-12 resserrés (nom au-dessus de chaque trou,
+// numéro 1 à 16 à gauche, le même que sur le câble et sur la page ; nombre de broches sur la fiche de soudure et la
+// page Câblage › Connecteurs), couvercle vissé, support de
 // la carte d'extension GPIO en T, **Raspberry Pi 4 nu à l'intérieur**, à plat au-dessus de la carte en T sur 4 colonnes
 // du même support, convertisseur 12 V → 5 V vissé sur le flanc gauche (fentes d'entrée d'air), ventilateur 40 mm
 // 12 V en extraction sur le flanc droit ; une seule prise au dos (IN 12 V) ; fixé au meuble par 4 vis à bois Ø 4
@@ -16,7 +17,7 @@ use <decor.scad>
 piece = "tout";
 
 /* [Boîtier] */
-profondeur = 120;
+profondeur = 113;       // GX-12 (gx_prof) + support de la carte en T + paroi
 facade = 3;             // épaisseur de la façade (connecteurs ; filetage des GX-12)
 paroi = 3.5;            // côtés et arrière
 fond = 3.5;
@@ -26,22 +27,22 @@ avant_trou = 1.7;       // avant-trou d'une vis de 2 mm autotaraudeuse dans le p
 
 /* [Fixation sur le meuble] */
 // vis à bois Ø 4 fraisées côté intérieur : hors des GX-12, du convertisseur, de la prise arrière, du support et du ventilateur
-vis_fond = [[14, 30], [40, 100], [161, 36], [161, 106]];
+vis_fond = [[14, 30], [34, 100], [132, 36], [132, 100]];
 vis_fond_d = 4.2;
 vis_fond_tete = 8;
 
 /* [Façade : trous GX-12] */
-largeur = 175;          // façade (plateau 180 × 180)
+largeur = 146;          // façade : 4 × pas_x + 2 × 9 (intérieur : convertisseur + Pi + ventilateur côte à côte)
 marge_v = 3.5;          // bords haut / bas
-pas_x = 38;             // entraxe horizontal (écrou, clé et nom)
-pas_y = 27.5;             // entraxe vertical
+pas_x = 32;             // entraxe horizontal (16 mm entre 2 fiches pour les doigts, nom en police resserrée)
+pas_y = 24;             // entraxe vertical (nom au-dessus, plus de « N broches » dessous)
+gx_prof = 28;           // profondeur occupée par une embase GX-12 et ses soudures derrière la façade
 diametre_trou = 12.2;   // filetage M12 + jeu
 degage = 9;             // rayon libre autour du trou (collerette de l'embase)
 
 /* [Textes] */
 relief = 0.6;           // textes en relief (négatif = gravés)
 taille_nom = 3.2;
-taille_broches = 2.0;
 taille_numero = 6;      // numéro du connecteur, à gauche du trou (à reporter sur le câble)
 serrage = 0.78;         // police resserrée (largeur des lettres)
 police = "DejaVu Sans:style=Bold";
@@ -60,7 +61,7 @@ gravure = 0.8;          // profondeur (face du dessus ; changement de filament �
 
 /* [Arrière : prise d'alimentation] */
 // (u = distance depuis le bord gauche vu de derrière) ; embase jack DC 5,5 × 2,1 type DC-022 (trou de 11 mm)
-prise_in = ["IN 12 V", 11, 155, 22];   // texte, Ø du trou, u, hauteur de l'axe
+prise_in = ["IN 12 V", 11, largeur - 20, 22];   // texte, Ø du trou, u, hauteur de l'axe
 collerette = 20;                      // dégagement autour (écrou, collerette)
 
 /* [Raspberry Pi 4 nu, à plat au-dessus de la carte en T] */
@@ -69,8 +70,7 @@ collerette = 20;                      // dégagement autour (écrou, collerette)
 // GX-12 ; microSD à gauche (accessible couvercle ouvert), USB / Ethernet à droite (inutilisés, Wi-Fi)
 pi = [85, 56];
 trous_pi = [[3.5, 3.5], [61.5, 3.5], [3.5, 52.5], [61.5, 52.5]];   // plan officiel (repère : x bord microSD, y bord USB-C)
-pi_y0 = 39;             // Y du bord USB-C
-pi_z = 58;              // dessous de la carte (colonnes du support)
+pi_z = 48.5;            // dessous de la carte (colonnes du support) : fiche USB-C entre les rangées 3 et 4 de GX-12
 colonne_d = 9;          // colonnes du Pi sur le support GPIO (vis M2 × 6), pied Ø colonne_d + 6
 coin_d = 10;            // tubes des vis du couvercle, dans les coins
 plot_support_d = 9;     // plots du fond sous les vis du support GPIO
@@ -79,7 +79,7 @@ alim5_plot_d = 10;      // plots du convertisseur
 /* [Ventilateur 40 × 40 × 10 mm 12 V, flanc droit, extraction] */
 ventilo = 40;
 ventilo_entraxe = 32;
-ventilo_centre = [78, 96.5];   // (y, z) sur le flanc droit : en haut, au-dessus des prises USB / Ethernet du Pi
+ventilo_centre = [75, 78];     // (y, z) sur le flanc droit, en haut, à côté des prises USB / Ethernet du Pi
 ventilo_vis_d = 3.4;           // vis fournies avec le ventilateur, passées de l'extérieur
 
 /* [Convertisseur 12 V → 5 V 5 A (Greluma, 58,3 × 25 × 20,5, 2 trous Ø 4 à 51 mm)] */
@@ -105,7 +105,7 @@ trous_bord = 2.8;       // bout du pied → centre des trous
 entretoise_d = 8;       // entretoises des 2 vis (au plus 8,1 : pied de la carte)
 trou_vis_carte = 2;     // trou des vis dans les entretoises (demande de l'utilisateur : Ø 2)
 entretoise = 25;        // hauteur sous la carte : broches mâles + fiches Dupont femelles
-recul_carte = 6;        // paroi arrière → bord arrière de la carte
+recul_carte = 3;        // paroi arrière → bord arrière de la carte
 
 // 4 rangées de 4 (plateau 180 × 180) : 1 = appareils 12 V commutés · 2 = nourrisseur, détecteur 12 V, rallonges (5 V) ·
 // 3 = sondes de température et I²C (3,3 V), niveau osmolateur · 4 = contacts secs. Paires GX-12 standard partout
@@ -119,8 +119,8 @@ rangees = [
 
 $fn = 64;
 colonnes = max([for (r = rangees) len(r)]);
-marge = (largeur - colonnes * pas_x) / 2;         // bords gauche / droit : 11,5 mm
-hauteur = len(rangees) * pas_y + 2 * marge_v;     // corps sans le couvercle : 117 mm
+marge = (largeur - colonnes * pas_x) / 2;         // bords gauche / droit : 9 mm
+hauteur = len(rangees) * pas_y + 2 * marge_v;     // corps sans le couvercle : 103 mm
 
 // ---------------------------------------------------------------- façade (2D : x vers la droite, y vers le haut)
 function centre(i, j) = [
@@ -149,7 +149,6 @@ module facade_textes() {
     for (i = [0 : len(rangees) - 1], j = [0 : len(rangees[i]) - 1]) {
         c = centre(i, j);
         translate([c[0], c[1] + degage + 0.6]) texte(rangees[i][j][0], taille_nom, "bottom");
-        translate([c[0], c[1] - degage - 0.6]) texte(str(rangees[i][j][1], " broches"), taille_broches, "top");
         numero = i * colonnes + j + 1;
         translate([c[0] - degage - 0.8, c[1]]) scale([serrage, 1])
             text(str(numero), size = taille_numero, font = police, halign = "right", valign = "center");
@@ -204,10 +203,11 @@ support_l = largeur_barre + 6;
 support_p = longueur_carte + 3;   // jusqu'au pied des colonnes avant du Pi
 // vis du support dans le fond : sur les bords, hors de l'ajourage central et des colonnes du Pi
 vis_support = [for (sx = [-1, 1], y = [support_p * 0.42, 58]) [sx * (support_l / 2 - 5), y]];
-// support tourné de 180° : barre (nappe) vers l'arrière du boîtier ; décalé à droite pour que l'USB-C du Pi tombe
-// entre les colonnes 2 et 3 de GX-12
-support_x = 105;
+// support tourné de 180° : barre (nappe) vers l'arrière du boîtier ; placé pour que le Pi tienne entre le convertisseur
+// et le ventilateur
+support_x = 74.5;
 support_y = profondeur - paroi - recul_carte;
+pi_y0 = support_y - 71.5;   // Y du bord USB-C du Pi : colonnes avant juste derrière les vis du support
 function dans_boitier(p) = [support_x - p[0], support_y - p[1]];
 
 // Pi : repère de sa carte (x bord microSD, y bord USB-C, z dessus de la carte) → boîtier ; connecteur GPIO
@@ -227,8 +227,9 @@ module goutte_gauche(d, y, z, x0, e) translate([x0, y, z]) rotate([90, 0, 90]) l
 // ---------------------------------------------------------------- pièces
 // flanc gauche : u de l'arrière vers la façade ; flanc droit : u de la façade vers l'arrière (v = hauteur)
 module decor_flancs() {
-    translate([0, profondeur, 0]) rotate([0, 0, -90]) rotate([90, 0, 0]) gravure_decor(decor_gravure) { scene_gauche(0); scene_gauche(1); }
-    translate([largeur, 0, 0]) rotate([0, 0, 90]) rotate([90, 0, 0]) gravure_decor(decor_gravure) { scene_droite(0); scene_droite(1); }
+    k = profondeur / 120;   // scènes dessinées pour un flanc de 120 mm
+    translate([0, profondeur, 0]) rotate([0, 0, -90]) rotate([90, 0, 0]) gravure_decor(decor_gravure) { scale(k) scene_gauche(0); scale(k) scene_gauche(1); }
+    translate([largeur, 0, 0]) rotate([0, 0, 90]) rotate([90, 0, 0]) gravure_decor(decor_gravure) { scale(k) scene_droite(0); scale(k) scene_droite(1); }
 }
 
 module boitier() {
@@ -357,24 +358,30 @@ assert(entraxe_trous / 2 + entretoise_d / 2 <= largeur_pied / 2 + 1, "entretoise
 // la carte (la nappe y monte), dessous au-dessus du connecteur de la carte et de sa fiche
 gx_r = 7;   // rayon du corps d'une embase GX-12 derrière la façade
 assert(sur_pi([pi[0], pi[1]])[1] <= support_y - connecteur_p - 4, "Pi au-dessus du connecteur de la carte en T (passage de la nappe)");
-assert(pi_z >= fond + 4 + 3 + entretoise + 1.6 + 12, "Pi trop bas au-dessus de la carte en T");
+assert(pi_z >= fond + 4 + 3 + entretoise + 1.6 + 10, "Pi trop bas au-dessus de la carte en T");
 // colonnes hors de la carte (barre et pied) et des vis du support
 for (c = colonnes_pi) {
     assert(abs(c[0]) - colonne_d / 2 >= largeur_pied / 2 + 1 && (c[1] - colonne_d / 2 >= profondeur_barre + 0.4 || abs(c[0]) - colonne_d / 2 >= largeur_barre / 2), "colonne du Pi sur la carte en T");
     for (v = vis_support) assert(norm(c - v) >= (colonne_d + 6) / 2 + 2.5, "colonne du Pi sur une vis du support");
     assert(c[1] + (colonne_d + 6) / 2 <= support_p + 1, "colonne du Pi hors du support");
 }
-// USB-C (x = 11,2, fiche ≈ 12 mm de large) entre 2 colonnes et au-dessus / au-dessous des rangées de GX-12
-let(u = sur_pi([11.2, 0]), cols = [for (j = [0 : colonnes - 1]) centre(0, j)[0]], rangs = [for (i = [0 : len(rangees) - 1]) centre(i, 0)[1]]) {
-    assert(min([for (x = cols) abs(u[0] - x)]) >= gx_r + 6, "USB-C du Pi en face d'une colonne de GX-12");
+// fiche USB-C (x = 11,2 ; ≈ 12 de large, 6,5 d'épaisseur, centrée 1,6 au-dessus de la carte) entre 2 colonnes ou entre
+// 2 rangées de GX-12
+let(u = sur_pi([11.2, 0, 1.6]), cols = [for (j = [0 : colonnes - 1]) centre(0, j)[0]], rangs = [for (i = [0 : len(rangees) - 1]) centre(i, 0)[1]]) {
+    assert(min([for (x = cols) abs(u[0] - x)]) >= gx_r + 6 || min([for (z = rangs) abs(u[2] - z)]) >= gx_r + 3.25 + 1, "USB-C du Pi en face d'une embase GX-12");
 }
+// support (plaque, colonnes) derrière les GX-12
+assert(support_y - support_p >= facade + gx_prof, "support de la carte en T sur les GX-12");
 // Pi entre le convertisseur et le ventilateur
 assert(pi_x0 - 2.5 >= paroi + alim5_plot + alim5_dim[2] + 10, "Pi contre le convertisseur (accès à la microSD)");
 assert(pi_x0 + pi[0] + 2.5 + 1 <= largeur - paroi - 10 || pi_z + 1.5 + 16 <= ventilo_centre[1] - ventilo / 2, "Pi contre le ventilateur");
 assert(ventilo_centre[1] + ventilo / 2 <= hauteur && ventilo_centre[0] + ventilo / 2 <= profondeur - paroi - 7, "ventilateur hors du flanc droit");
 for (v = vis_fond) assert(v[0] + vis_fond_tete / 2 < largeur - paroi - 10 || abs(v[1] - ventilo_centre[0]) > ventilo / 2 + 4, "vis du fond sous le ventilateur");
-// convertisseur : entre les GX-12 (≈ 35 mm de profondeur derrière la façade) et la paroi arrière
-assert(alim5_y - alim5_long / 2 >= facade + 33 && alim5_y + alim5_long / 2 <= profondeur - paroi - 3, "convertisseur sur les GX-12");
+// convertisseur : entre les GX-12 et la paroi arrière (prise IN 12 V en dessous)
+assert(alim5_y - alim5_long / 2 >= facade + gx_prof + 3 && alim5_y + alim5_long / 2 <= profondeur - paroi - 3, "convertisseur sur les GX-12");
+assert(alim5_z - alim5_dim[1] / 2 >= prise_in[3] + collerette / 2 + 5, "convertisseur sur la prise IN 12 V");
+// vis du fond hors du convertisseur, de la prise et des GX-12 (tournevis vertical)
+for (v = vis_fond) assert(v[0] - vis_fond_tete / 2 >= paroi + alim5_plot + alim5_dim[2] + 2 || v[1] + vis_fond_tete / 2 <= alim5_y - alim5_long / 2, "vis du fond sous le convertisseur");
 assert(min(fentes_alim) - 1.25 > alim5_trous[0][0] + alim5_plot_d / 2 + 1 && max(fentes_alim) + 1.25 < alim5_trous[1][0] - alim5_plot_d / 2 - 1, "fente d'aération sur un plot");
 
 // ---------------------------------------------------------------- sortie
