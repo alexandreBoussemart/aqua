@@ -63,8 +63,8 @@ l'osmolateur (filetage M10, flotteur Ø 25 qui pend sous la tablette) :
 
 | Fichier (`stl/`) | Pièce | Encombrement | Impression |
 |---|---|---|---|
-| `11. Splice Box - P1 (Box) black.stl` | boîtier de soudure, à cheval sur le haut de la fixation sur la vitre (P5) | 35 × 80 × 47 | debout, comme monté, sans support (pont de 7,6 mm au-dessus de la fente, trous en goutte, chanfrein à 45°) |
-| `11. Splice Box - P2 (Cap) red.stl` | capuchon de la cavité, poisson-clown gravé | 35 × 80 × 5 | dessus sur le plateau |
+| `11. Splice Box - P1 (Box) black.stl` | boîtier de soudure, à cheval sur le haut de la fixation sur la vitre (P5) | 35 × 80 × 58 | debout, comme monté, sans support (pont de 7,6 mm au-dessus de la fente, trous en goutte, chanfrein à 45°) |
+| `11. Splice Box - P2 (Cap) red.stl` | capuchon de la cavité, **embase GX-12 4 broches** (trou Ø 12,2), poisson-clown gravé | 35 × 80 × 5 | dessus sur le plateau |
 | `11. Splice Box - P3 (Pin x2) black.stl` | goupille de fixation | Ø 11 × 21,5 | **2 fois**, tête sur le plateau |
 | `12. Cable Clip (x8) black.stl` | passe-câble à coller (passage Ø 5,8) | 18 × 8 × 10,5 | **8 fois**, à plat |
 
@@ -73,10 +73,16 @@ Comme le bloc de l'osmolateur (`splice-box.scad`) :
 - Le **boîtier** se pose à cheval sur le haut de la plaque **P5** de la fixation sur la vitre, au-dessus du crochet
   de la vitre (P9) et de l'eau. Il est tenu par **2 goupilles** passées de l'extérieur dans les 2 trous du haut de
   P5. Côté filtre, il passe au-dessus des plaques des supports de rouleau. Vérifié sans collision dans l'assemblage.
-- **Soudures** : les **2 fils du flotteur** et les **2 fils du moteur** entrent par la fente côté filtre ; le
-  **câble 4 fils** vers le connecteur GX-12 « Filtre à rouleau » (n° 3 : broche 1 = − moteur, 2 = + moteur,
-  3 = flotteur, 4 = flotteur / GND) sort par le trou côté pièce (Ø 6,5). Souder, gainer, remplir la cavité de
-  **silicone**, poser le capuchon.
+- **Embase GX-12 sur le dessus** : le filtre se débranche ici. Une **embase GX-12 4 broches** (une paire de plus :
+  l'embase mâle va dans le capuchon, la fiche femelle de la paire au bout du câble) est vissée dans le capuchon,
+  broches vers le haut (plaque de 3 mm avec le bossage dessous, cavité de 25 mm sous la plaque pour l'écrou, le corps
+  et les cosses). Le câble vers le connecteur n° 3 « Filtre » du boîtier du Pi a une **fiche femelle à chaque
+  bout**, câblée broche à broche (1 → 1 … 4 → 4). Fiche branchée : ≈ 45 mm au-dessus du capuchon (vérifié sans
+  collision avec les tuyaux).
+- **Soudures** : les **2 fils du flotteur** et les **2 fils du moteur** entrent par la fente côté filtre et se
+  soudent sur l'embase (même brochage que le n° 3 : broche 1 = − moteur, 2 = + moteur, 3 = flotteur,
+  4 = flotteur / GND). Souder sur l'embase vissée dans le capuchon, gainer, remplir la cavité de **silicone**,
+  poser le capuchon (les cosses s'enfoncent dans le silicone).
 - **Passe-câbles**, à coller (cyanoacrylate gel ou époxy) : fils du moteur le long de la **paroi extérieure du bac
   côté rouleau sale** (+y, sous la lèvre, hors du chemin du papier) : **5 passe-câbles**, bord haut à 135 mm du
   dessous du bac, tous les 25 mm ; puis **3** sur la face extérieure de la plaque du rouleau sale côté vitre
