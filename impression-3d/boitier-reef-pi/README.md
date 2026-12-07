@@ -38,6 +38,7 @@ Pi 4, convertisseur 5 V, ventilateur, 2 modules 4 relais), une seule prise au do
 | `2. Couvercle connecteurs rouge.stl` | couvercle gravé (plaque simple, vissée aux 4 coins) | 164 × 164 × 3,5 mm |
 | `3. Support GPIO rouge.stl` | support de la carte en T, vissé dans le fond | 66 × 75 × 29 mm |
 | `4. Etagere relais et Pi rouge.stl` | étagère amovible des 2 modules 4 relais et du Pi (plaque ajourée à la forme de l'intérieur, 12 pions à clipser, fentes des fils, de la nappe et de l'USB-C, 4 butées sous le couvercle) | 156 × 129 × 25,5 mm |
+| `5. Gabarit percage plaque rouge.stl` | gabarit de perçage de la plaque à souder 4 × 6 cm : cadre posé sur la plaque (logement de 1,2 mm), 4 trous guides Ø 2,6 pour un foret de 2,5 au droit des colonnes, fenêtre, encoche, « FACADE » gravé ; imprimé logement vers le haut, sans support, puis retourné sur la plaque | 68,6 × 48,6 × 6,2 mm |
 | `assemblage.stl` / `.3mf` | **ensemble monté sans le couvercle** pour voir l'intérieur (pas à imprimer) ; le 3MF est en **noir et rouge** (couleurs `noir` / `rouge` en tête de `ensemble.scad`) ; Pi, convertisseur, ventilateur et relais schématiques | 164 × 165 × 103 mm |
 
 ## Modifier
@@ -131,7 +132,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
   (dessous à 35,5 mm du bas du boîtier) : bornier de masse, résistance 4,7 kΩ du 1-Wire, répartition + 5 V / + 12 V…
   Vissée par **4 vis de 2 mm autotaraudeuses** sur 4 colonnes Ø 8 moulées avec le fond (avant-trous, pied évasé),
   entraxe des trous des coins **56 × 36 mm** (`plaque`, `plaque_trous` : à mesurer sur la plaque achetée ; une 4 × 4
-  ou une autre taille se règle là ; gabarit de perçage dans `notices/`). 7 mm derrière les soudures des GX-12, 4,5 mm devant le support de la carte en T,
+  ou une autre taille se règle là ; gabarit de perçage à imprimer `5. Gabarit percage plaque rouge.stl` ou sur papier dans `notices/`). 7 mm derrière les soudures des GX-12, 4,5 mm devant le support de la carte en T,
   hors du convertisseur, du ventilateur et des vis du fond (`assert`) ; sans collision.
 - **Prise IN 12 V** au dos (embase jack DC 5,5 × 2,1 type DC-022, trou de 11 mm ; `prise_in`).
 - Câblage dans le boîtier : IN 12 V → entrée du convertisseur, ventilateur, alimentation 12 V commune (relais 12 V) ;

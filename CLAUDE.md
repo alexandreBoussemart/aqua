@@ -185,6 +185,12 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 
 ## Journal des échanges
 
+- **2026-12-07** — **Gabarit de perçage imprimé** de la plaque à souder (demande de l'utilisateur : le guide en STL) :
+  `gabarit_percage()` (piece `gabarit_percage`, `5. Gabarit percage plaque rouge.stl`, Makefile) : cadre de 5 mm +
+  logement de 1,2 mm au jeu de 0,3 (coins dégagés), 4 trous guides Ø 2,6 aux `colonnes_plaque`, fenêtre, encoche,
+  « FACADE » et « Ø 2,5 » gravés en miroir sur la face du plateau ; sans support (31 mm² de plafonds de gravure).
+  Notice (pièces imprimées, étape 4) et Téléchargements mis à jour.
+
 - **2026-12-07** — Boîtier Reef Pi : **4 colonnes pour une plaque à souder** au niveau de la carte en T (demande de
   l'utilisateur : 4 × 4 cm, taille adaptable) : plaque standard **4 × 6 cm** retenue, en travers, centrée sur l'axe
   de la carte en T, devant son support (`plaque` [60, 40], `plaque_trous` 56 × 36 à mesurer, `plaque_y` 38,
