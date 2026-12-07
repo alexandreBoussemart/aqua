@@ -2,10 +2,11 @@
 //
 // - Boîtier : posé à cheval sur le haut de la fixation sur la vitre (4. Filter Holder - P5), au-dessus de l'eau et
 //   de la vitre, tenu par 2 goupilles imprimées passées dans les 2 trous du haut de P5. Les 4 fils (2 du flotteur,
-//   2 du moteur) entrent côté filtre, le câble 4 fils vers le connecteur GX-12 « Filtre à rouleau » sort côté pièce ;
-//   soudures dans la cavité, remplie de silicone, fermée par le capuchon.
+//   2 du moteur) entrent côté filtre et se soudent sur une embase GX-12 4 broches vissée dans le capuchon (dessus,
+//   au-dessus de l'eau) : le câble vers le connecteur n° 3 « Filtre à rouleau » du boîtier se débranche ici ;
+//   cavité remplie de silicone, fermée par le capuchon.
 // - Passe-câbles à coller (cyanoacrylate gel ou époxy) : fils du moteur le long de la paroi extérieure du bac côté
-//   rouleau sale, fils du flotteur sur la tête du support du flotteur, câble 4 fils dehors.
+//   rouleau sale, fils du flotteur sur la tête du support du flotteur.
 //
 // Repère : celui de filter-triangle.scad (X = axe des rouleaux, la vitre est côté +X ; Z = 0 sous le bac).
 // P5 mesurée sur son STL : plaque de 7,1 mm (x 110,2 → 117,3), 75 mm de large, haut à z = 214,9 ; 2 trous
@@ -33,12 +34,17 @@ x_pied = 97;            // pied côté filtre : après les plaques des supports 
 x_haut = 86;            // partie haute, au-dessus des plaques (z > 206) : plus large pour la cavité
 x_ext = 121;            // face côté pièce
 z_dessous_haut = 216;   // dessous de la partie haute (au-dessus de P5)
-z_haut = 234;
+z_haut = 245;            // cavité assez profonde sous l'embase GX-12 (corps, écrou, cosses à souder)
 Lb = 80;                // longueur (y)
 paroi = 2.4;
 cavite_fond = 219;
 fente_entree = [12, 6]; // fils du flotteur et du moteur (face côté filtre)
-cable_d = 6.5;          // câble 4 fils (face côté pièce)
+
+/* [Embase GX-12 (capuchon)] */
+gx_trou = 12.2;         // filetage M12 + jeu (comme la façade du boîtier du Pi)
+gx_y = -20;             // loin de l'entrée des fils (+y)
+gx_bossage = [22, 1];   // surépaisseur sous le capuchon : 3 mm de plaque pour l'écrou de l'embase
+gx_derriere = 22;       // embase sous la plaque : écrou, corps, cosses et départ des fils (≈ 15 + coude)
 goupille_d = 6;
 grav = 0.6;
 
@@ -48,7 +54,6 @@ pc = [18, 8, 10.5];      // base (largeur, longueur), hauteur ; passage triangul
 fente = [p5_x[0] - jeu, p5_x[1] + jeu];
 cav = [x_haut + paroi, x_ext - paroi, -Lb / 2 + paroi, Lb / 2 - paroi];   // x0, x1, y0, y1
 entree_y = 18;          // côté rouleau sale (+y), d'où viennent les fils
-sortie_y = -32;
 
 // trou horizontal suivant x, en goutte (pointe en haut : imprimé dans le sens du montage)
 module goutte_x(d, x0, x1, y, z) translate([x0, y, z]) rotate([0, 90, 0]) linear_extrude(x1 - x0) hull() {
@@ -69,7 +74,6 @@ module boitier() {
         // entrée des fils (fente oblongue, côté filtre) et sortie du câble (côté pièce)
         translate([x_haut - 1, entree_y, cavite_fond + 1 + fente_entree[1] / 2]) rotate([0, 90, 0])
             linear_extrude(paroi + 2) hull() for (s = [-1, 1]) translate([0, s * (fente_entree[0] - fente_entree[1]) / 2]) circle(d = fente_entree[1]);
-        goutte_x(cable_d, x_ext - paroi - 1, x_ext + 1, sortie_y, cavite_fond + 1 + cable_d / 2);
         // goupilles : du côté pièce, à travers le pied extérieur et le trou de P5, jusque dans le pied intérieur
         for (t = trous_p5) goutte_x(goupille_d + 0.3, x_pied + 4, x_ext + 1, t[0], t[1]);
         // gravure côté pièce (vue de dehors, +y à droite) : FILTRE et poisson-clown
@@ -80,11 +84,14 @@ module boitier() {
     }
 }
 
-// capuchon : couvre la cavité, rebord creux qui y entre, poisson gravé sur le dessus (imprimé dessus sur le plateau)
+// capuchon : couvre la cavité, rebord creux qui y entre, embase GX-12 (bossage dessous), poisson gravé sur le dessus
+// (imprimé dessus sur le plateau)
 module capuchon() {
     e = 2; rebord = [1.2, 3]; j = 0.25;
+    gx_x = (cav[0] + cav[1]) / 2;
     difference() {
         union() {
+            translate([gx_x, gx_y, -gx_bossage[1]]) cylinder(d = gx_bossage[0], h = gx_bossage[1] + 0.01);
             translate([x_haut, -Lb / 2, 0]) linear_extrude(e) arrondi(1.5) square([x_ext - x_haut, Lb]);
             translate([0, 0, -rebord[1]]) linear_extrude(rebord[1] + 0.01) difference() {
                 translate([cav[0] + j, cav[2] + j]) square([cav[1] - cav[0] - 2 * j, cav[3] - cav[2] - 2 * j]);
@@ -92,7 +99,8 @@ module capuchon() {
                     square([cav[1] - cav[0] - 2 * j - 2 * rebord[0], cav[3] - cav[2] - 2 * j - 2 * rebord[0]]);
             }
         }
-        translate([(x_haut + x_ext) / 2, 0, e - grav]) linear_extrude(grav + 0.01) rotate(90) poisson(26);
+        translate([gx_x, gx_y, -gx_bossage[1] - 1]) cylinder(d = gx_trou, h = e + gx_bossage[1] + 2);
+        translate([gx_x, 14, e - grav]) linear_extrude(grav + 0.01) rotate(90) poisson(24);
     }
 }
 
@@ -128,4 +136,7 @@ assert(x_pied >= 96.2 + 0.5, "pied du boîtier sur les plaques des supports de r
 assert(goupille_d + 0.3 < min(trou_p5) - 4, "goupille trop grosse pour les trous de P5");
 assert(cavite_fond > p5_haut + 2, "fond de la cavité trop mince au-dessus de P5");
 assert(Lb > p5_l, "boîtier plus étroit que P5");
+assert(z_haut - gx_bossage[1] - cavite_fond >= gx_derriere, "cavité trop basse sous l'embase GX-12");
+assert(gx_bossage[0] / 2 < (cav[1] - cav[0]) / 2 - 0.25 - 1.2 && -gx_y + gx_bossage[0] / 2 < Lb / 2 - paroi - 1.5, "bossage de l'embase sur le rebord du capuchon");
+assert(gx_y + 9.5 < 14 - 12, "embase sur le poisson gravé");
 assert(z_haut + 2 - z_bas <= 180 && x_ext - x_haut <= 180, "boîtier plus grand que le plateau");
