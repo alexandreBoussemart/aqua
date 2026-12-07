@@ -185,6 +185,12 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 
 ## Journal des échanges
 
+- **2026-12-07** — **Rallonge 2 en GX-12 7 broches** comme la rallonge 1 (demande de l'utilisateur ; embases 7 broches
+  aussi côté rallonges) : `rallonge_2` complétée par 3 broches `NC` (5 à 7), même brochage que la rallonge 1
+  (1 = GND, 2 = + 5 V, 3 à 7 = IN), `rangees` du scad (géométrie inchangée), tests (rallonges en 7 broches, GND / + 5 V
+  en 1-2 ; groupes enfichables : 14 connecteurs 4 broches, les 2 rallonges), texte Détrompage, README, fiche de
+  soudure régénérée. À acheter : 17 paires 4 broches, 4 paires 7 broches (réserve écumeur / bailling comprise).
+
 - **2026-12-07** — **Gabarit de perçage imprimé** de la plaque à souder (demande de l'utilisateur : le guide en STL) :
   `gabarit_percage()` (piece `gabarit_percage`, `5. Gabarit percage plaque rouge.stl`, Makefile) : cadre de 5 mm +
   logement de 1,2 mm au jeu de 0,3 (coins dégagés), 4 trous guides Ø 2,6 aux `colonnes_plaque`, fenêtre, encoche,

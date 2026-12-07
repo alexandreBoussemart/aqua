@@ -18,7 +18,7 @@
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
             <div class="x_title">
-                <h2><i class="fa fa-dot-circle-o"></i> Connecteurs du boîtier <small>{{ connectors|length }} connecteurs aviation GX-12 (4 broches, 7 pour la rallonge 1) · {{ connectors|reduce((sum, c) => sum + c.count, 0) }} broches au total</small></h2>
+                <h2><i class="fa fa-dot-circle-o"></i> Connecteurs du boîtier <small>{{ connectors|length }} connecteurs aviation GX-12 (4 broches, 7 pour les rallonges) · {{ connectors|reduce((sum, c) => sum + c.count, 0) }} broches au total</small></h2>
                 <div class="clearfix"></div>
             </div>
             <div class="x_content2">
@@ -68,7 +68,7 @@
             <div class="x_title"><h2><i class="fa fa-exclamation-triangle"></i> Détrompage <small>ne jamais brancher du 12 V sur un GPIO</small></h2><div class="clearfix"></div></div>
             <div class="x_content2">
                 <ol class="relay-steps">
-                    <li><strong>Paires standard partout</strong> : <strong>embase mâle</strong> sur le boîtier, fiche femelle côté câble, pour les {{ connectors|length }} connecteurs (ils sont branchés une fois pour toutes). Tous en <strong>4 broches</strong> (sauf la rallonge 1, 7 broches) : une seule référence à acheter, mais presque tous s'enfichent les uns dans les autres, et les broches des connecteurs sous tension sont à nu boîtier débranché.</li>
+                    <li><strong>Paires standard partout</strong> : <strong>embase mâle</strong> sur le boîtier, fiche femelle côté câble, pour les {{ connectors|length }} connecteurs (ils sont branchés une fois pour toutes). Tous en <strong>4 broches</strong> sauf les 2 rallonges (<strong>7 broches</strong>) : deux références à acheter, mais presque tous s'enfichent les uns dans les autres, et les broches des connecteurs sous tension sont à nu boîtier débranché.</li>
                     <li><strong>Même nombre de broches</strong> : ces connecteurs sont enfichables entre eux. Chaque trou de la façade porte son <strong>numéro gravé</strong> (celui de la carte ci-dessus) : écrire le même numéro sur le câble, près de la fiche, <strong>avant le premier branchement</strong>. Groupes à ne pas confondre :
                         <ul class="gx-groups">
                             {% for g in lookalikes %}
@@ -76,7 +76,7 @@
                             {% endfor %}
                         </ul>
                     </li>
-                    <li><strong>Ordre des broches</strong>, choisi pour qu'une interversion soit sans danger : sur les connecteurs 12 V, le <strong>− 12 V est toujours en broche 1</strong> et le + en broche 2 ; un capteur à 2 fils est sur les <strong>broches 3 (entrée) et 4 (GND)</strong>, les broches 1 et 2 non câblées ; une sonde de température : 1 = 3,3 V, 3 = DATA, 4 = GND, rien en 2. Un appareil 12 V à 2 fils branché sur un capteur à 2 fils (ou l'inverse) ne touche que des broches non câblées. Restent dangereux : les connecteurs 4 broches entièrement câblés (filtre, doseuses, fuite, pH / I²C, bailling, rallonge 2) : <strong>numéro sur chaque câble</strong>. Les sondes de température (eau et air) sont câblées à l'identique : les intervertir est sans risque (chaque sonde est reconnue par son identifiant).</li>
+                    <li><strong>Ordre des broches</strong>, choisi pour qu'une interversion soit sans danger : sur les connecteurs 12 V, le <strong>− 12 V est toujours en broche 1</strong> et le + en broche 2 ; un capteur à 2 fils est sur les <strong>broches 3 (entrée) et 4 (GND)</strong>, les broches 1 et 2 non câblées ; une sonde de température : 1 = 3,3 V, 3 = DATA, 4 = GND, rien en 2. Un appareil 12 V à 2 fils branché sur un capteur à 2 fils (ou l'inverse) ne touche que des broches non câblées. Restent dangereux : les connecteurs 4 broches entièrement câblés (filtre, doseuses, fuite, pH / I²C, bailling). Les 2 rallonges ont le même brochage (1 = GND, 2 = + 5 V, 3 à 7 = IN) : les intervertir est sans danger électrique, mais ce sont alors les mauvaises prises qui s'allument : <strong>numéro sur chaque câble</strong>. Les sondes de température (eau et air) sont câblées à l'identique : les intervertir est sans risque (chaque sonde est reconnue par son identifiant).</li>
                     <li>Ne jamais brancher ou débrancher un connecteur <strong>boîtier sous tension</strong> (broches mâles à nu) ni un connecteur 12 V <strong>appareil en marche</strong> : couper le relais ou l'alimentation avant (étincelle sur les contacts).</li>
                 </ol>
             </div>

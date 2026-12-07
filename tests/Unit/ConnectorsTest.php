@@ -78,16 +78,18 @@ final class ConnectorsTest extends TestCase
     public function testLookalikesGroupSamePinCount(): void
     {
         $groups = Connectors::lookalikes(Connectors::all(self::gpioConfig()));
-        self::assertSame([4], array_column($groups, 'count'));
-        self::assertCount(15, $groups[0]['labels']);
+        self::assertSame([4, 7], array_column($groups, 'count'));
+        self::assertCount(14, $groups[0]['labels']);
         self::assertTrue($groups[0]['mixed']);
+        self::assertSame(['Rallonge 1', 'Rallonge 2'], $groups[1]['labels']);
+        self::assertFalse($groups[1]['mixed']);
         foreach ($groups as $g) {
             self::assertGreaterThan(1, count($g['labels']));
         }
     }
 
     /**
-     * GX-12 4 broches partout (sauf la rallonge 1) : 12 V sur les broches 1 (−) et 2 (+), contacts secs sur 3 (entrée)
+     * GX-12 4 broches partout (sauf les rallonges, 7 broches, même brochage) : 12 V sur les broches 1 (−) et 2 (+), contacts secs sur 3 (entrée)
      * et 4 (GND) ; un appareil 12 V à 2 fils branché sur un capteur à 2 fils (ou l'inverse) ne touche que des broches
      * non câblées, et une sonde n'a ni + 3,3 V ni DATA sur la broche 2 (+ 12 V des connecteurs 12 V).
      */
@@ -95,7 +97,10 @@ final class ConnectorsTest extends TestCase
     {
         foreach (Connectors::all(self::gpioConfig()) as $c) {
             $kinds = array_column($c['pins'], 'kind');
-            if ($c['key'] !== 'rallonge_1') {
+            if (str_starts_with($c['key'], 'rallonge_')) {
+                self::assertSame(7, $c['count'], "{$c['label']} : GX-12 7 broches");
+                self::assertSame([Connectors::GND, Connectors::V5], array_slice($kinds, 0, 2), "{$c['label']} : GND et + 5 V en 1 et 2");
+            } else {
                 self::assertSame(4, $c['count'], "{$c['label']} : GX-12 4 broches");
             }
             $used = array_keys(array_filter($kinds, fn($k) => $k !== Connectors::NC));

@@ -95,6 +95,9 @@ final class Connectors
             [self::V5, null, null, 'VCC des 2 modules'],
             [self::RELAY, 'ecumeur', null, 'IN module 6'],
             [self::RELAY, 'pompe_remontee', null, 'IN module 7'],
+            [self::NC, null, null, '—'],
+            [self::NC, null, null, '—'],
+            [self::NC, null, null, '—'],
         ]],
         'temperature_eau' => ['label' => 'Sonde température eau', 'icon' => 'fa-thermometer-half', 'detail' => 'DS18B20 ; résistance 4,7 kΩ DATA ↔ 3,3 V dans le boîtier (une seule pour les 2 sondes)', 'pins' => [
             [self::V3, null, 1, 'fil rouge (VDD)'],

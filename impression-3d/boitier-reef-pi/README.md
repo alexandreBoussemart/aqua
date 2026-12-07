@@ -6,7 +6,7 @@ Pi 4, convertisseur 5 V, ventilateur, 2 modules 4 relais), une seule prise au do
 ![Ensemble monté](apercu.png)
 
 - **Façade** aux **16 connecteurs aviation GX-12** en 4 rangées de 4, resserrés (entraxe 32 × 24 mm ; nom au-dessus
-  de chaque trou, **numéro 1 à 16** à gauche ; toutes en **GX-12 4 broches** sauf la rallonge 1 (7), une seule référence à acheter ; brochage sur la fiche de soudure et la page Câblage › Connecteurs : 12 V en broches 1-2, contacts secs en 3-4, broches libres non câblées). Même liste et même brochage que la page **Câblage › Connecteurs**.
+  de chaque trou, **numéro 1 à 16** à gauche ; toutes en **GX-12 4 broches** sauf les rallonges 1 et 2 (**7 broches**, même brochage : 1 = GND, 2 = + 5 V, 3 à 7 = IN) ; brochage sur la fiche de soudure et la page Câblage › Connecteurs : 12 V en broches 1-2, contacts secs en 3-4, broches libres non câblées). Même liste et même brochage que la page **Câblage › Connecteurs**.
 - **Couvercle** vissé gravé « Reef-pi / Alex » avec le poisson-clown de l'appli.
 - **Support GPIO** : la **carte d'extension GPIO en T** sur ses entretoises, dans le fond.
 - **Convertisseur 12 V → 5 V 5 A** (Greluma) vissé sur le flanc gauche, sous des fentes d'entrée d'air.
