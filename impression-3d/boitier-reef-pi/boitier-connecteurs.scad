@@ -435,6 +435,33 @@ module ventilo_fantome() {
 }
 
 // carte en T schématique (vue d'ensemble seulement)
+// gabarit de perçage de la plaque à souder : cadre posé sur la plaque (logement de 1,2 mm au jeu de 0,3), 4 trous
+// guides Ø 2,6 (foret de 2,5) au droit des colonnes, fenêtre au milieu, encoche pour sortir la plaque, flèche
+// « FAÇADE » gravée. Imprimé logement vers le haut (face d'usage sur le plateau, texte en miroir) : sans support ;
+// à l'usage, on le retourne sur la plaque.
+module gabarit_percage() {
+    ep = 5; rebord = 4; jeu = 0.3; prof = 1.2;
+    ext = [plaque[0] + 2 * (rebord + jeu), plaque[1] + 2 * (rebord + jeu)];
+    o = [rebord + jeu, rebord + jeu];   // coin de la plaque dans le gabarit
+    difference() {
+        linear_extrude(ep + prof) offset(r = 3) offset(delta = -3) square(ext);
+        // logement de la plaque (coins dégagés pour les angles vifs de la plaque)
+        translate([o[0] - jeu, o[1] - jeu, ep]) cube([plaque[0] + 2 * jeu, plaque[1] + 2 * jeu, prof + 1]);
+        for (cx = [0, 1], cy = [0, 1]) translate([o[0] + cx * plaque[0], o[1] + cy * plaque[1], ep]) cylinder(d = 2, h = prof + 1, $fn = 16);
+        // trous guides
+        for (c = colonnes_plaque) translate([o[0] + c[0] - plaque_x, o[1] + c[1] - plaque_y, -1]) cylinder(d = 2.6, h = ep + prof + 2, $fn = 24);
+        // fenêtre
+        translate([ext[0] / 2, ext[1] / 2, -1]) linear_extrude(ep + prof + 2) offset(r = 3) square([plaque[0] - 22, plaque[1] - 18], center = true);
+        // encoche pour soulever la plaque (bord long, côté façade)
+        translate([ext[0] / 2, 0, ep]) cylinder(d = 16, h = prof + 1);
+        // marquage sur la face d'usage (dessous à l'impression, donc en miroir) : côté façade en bas
+        translate([0, 0, -0.01]) linear_extrude(0.6) mirror([1, 0]) translate([-ext[0] / 2, 0]) {
+            translate([0, 2.6]) text("FACADE", size = 2.6, font = police, halign = "center", valign = "bottom");
+            translate([0, ext[1] - 2.3]) text("Ø 2,5", size = 2.4, font = police, halign = "center", valign = "top");
+        }
+    }
+}
+
 module plaque_fantome() {
     color("Peru", 0.85) translate([plaque_x, plaque_y, plaque_z]) difference() {
         cube([plaque[0], plaque[1], 1.6]);
@@ -515,6 +542,7 @@ if (piece == "boitier") boitier();
 else if (piece == "couvercle") couvercle_piece();
 else if (piece == "support_gpio") support_gpio();
 else if (piece == "etagere_relais") etagere_relais();
+else if (piece == "gabarit_percage") gabarit_percage();
 else if (piece == "plan_facade") difference() { square([largeur, hauteur]); facade_trous(); facade_textes(); }   // 2D : vérification, découpe laser
 else if (piece == "plan_arriere") difference() { square([largeur, hauteur]); arriere_trous(); arriere_textes(); }
 else if (piece == "plan_couvercle") difference() { square([largeur, profondeur]); logo(); }
