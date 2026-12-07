@@ -20,6 +20,8 @@ Pi 4, convertisseur 5 V, ventilateur, 2 modules 4 relais), une seule prise au do
 
 - [`notices/notice-de-montage.pdf`](notices/notice-de-montage.pdf) : matériel et visserie, plan de l'intérieur,
   montage pas à pas en 7 étapes, câblage d'alimentation, vérifications finales.
+- [`notices/guide-percage-plaque.pdf`](notices/guide-percage-plaque.pdf) : gabarit de perçage **1:1** de la plaque à
+  souder 4 × 6 cm (4 trous Ø 2,5 à 56 × 36 mm, règle de 100 mm pour vérifier l'impression à 100 %), sur papier.
 - [`notices/fiche-de-soudure-gx12.pdf`](notices/fiche-de-soudure-gx12.pdf) : 2 pages, générées depuis
   `App\Domain\Connectors` et `config/gpio.json` : les 16 connecteurs GX-12 disposés comme sur la façade (face,
   brochage), puis **les 14 relais** : module et canal (relais 8 à 14 sur les 2 modules 4 relais du boîtier : module
@@ -125,6 +127,12 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
     du mou** pour poser l'étagère à côté du boîtier ;
   - haut des relais à ≈ 100,5 mm (couvercle à 103), étagère au-dessus du convertisseur, du ventilateur et de la carte
     en T, derrière les GX-12 (vérifié par `assert`).
+- **Plaque à souder** (pastilles, **4 × 6 cm** standard, en travers) **devant la carte en T, au même niveau**
+  (dessous à 35,5 mm du bas du boîtier) : bornier de masse, résistance 4,7 kΩ du 1-Wire, répartition + 5 V / + 12 V…
+  Vissée par **4 vis de 2 mm autotaraudeuses** sur 4 colonnes Ø 8 moulées avec le fond (avant-trous, pied évasé),
+  entraxe des trous des coins **56 × 36 mm** (`plaque`, `plaque_trous` : à mesurer sur la plaque achetée ; une 4 × 4
+  ou une autre taille se règle là ; gabarit de perçage dans `notices/`). 7 mm derrière les soudures des GX-12, 4,5 mm devant le support de la carte en T,
+  hors du convertisseur, du ventilateur et des vis du fond (`assert`) ; sans collision.
 - **Prise IN 12 V** au dos (embase jack DC 5,5 × 2,1 type DC-022, trou de 11 mm ; `prise_in`).
 - Câblage dans le boîtier : IN 12 V → entrée du convertisseur, ventilateur, alimentation 12 V commune (relais 12 V) ;
   sortie 5 V du convertisseur → câble USB-C du Pi + VCC des modules relais. Bilan 5 V : Pi ≈ 3 A + 8 relais
