@@ -142,10 +142,10 @@ colonne_d = 8;                  // comme les entretoises de la carte en T
 
 // 4 rangées de 4 (plateau 180 × 180) : 1 = appareils 12 V commutés · 2 = nourrisseur, détecteur 12 V, rallonges (5 V) ·
 // 3 = sondes de température et I²C (3,3 V), niveau osmolateur · 4 = contacts secs. Paires GX-12 standard partout
-// (embase mâle), toutes en 4 broches sauf RALLONGE 1 (7) : une seule référence. Numéro gravé = rang dans cette liste (1 à 4 en haut) = ordre de Connectors::CONNECTORS (testé).
+// (embase mâle), toutes en 4 broches sauf RALLONGE 1 et 2 (7) : deux références. Numéro gravé = rang dans cette liste (1 à 4 en haut) = ordre de Connectors::CONNECTORS (testé).
 rangees = [
     [["POMPE OSMO", 4], ["ÉCL. REFUGE", 4], ["FILTRE", 4], ["DOSEUSES", 4]],
-    [["NOURRISSEUR", 4], ["FUITE", 4], ["RALLONGE 1", 7], ["RALLONGE 2", 4]],
+    [["NOURRISSEUR", 4], ["FUITE", 4], ["RALLONGE 1", 7], ["RALLONGE 2", 7]],
     [["T° EAU", 4], ["T° AIR", 4], ["pH ORP SAL", 4], ["NIVEAU OSMO", 4]],
     [["CUVE OSMO", 4], ["BAILLING", 4], ["ÉCUMEUR", 4], ["REFUGE HAUT", 4]],
 ];
