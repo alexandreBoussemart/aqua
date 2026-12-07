@@ -6,7 +6,7 @@ Pi 4, convertisseur 5 V, ventilateur, 2 modules 4 relais), une seule prise au do
 ![Ensemble monté](apercu.png)
 
 - **Façade** aux **16 connecteurs aviation GX-12** en 4 rangées de 4, resserrés (entraxe 32 × 24 mm ; nom au-dessus
-  de chaque trou, **numéro 1 à 16** à gauche ; le nombre de broches est sur la fiche de soudure et la page, à reporter sur le câble : le même que sur la page Câblage › Connecteurs). Même liste et même brochage que la page **Câblage › Connecteurs**.
+  de chaque trou, **numéro 1 à 16** à gauche ; toutes en **GX-12 4 broches** sauf la rallonge 1 (7), une seule référence à acheter ; brochage sur la fiche de soudure et la page Câblage › Connecteurs : 12 V en broches 1-2, contacts secs en 3-4, broches libres non câblées). Même liste et même brochage que la page **Câblage › Connecteurs**.
 - **Couvercle** vissé gravé « Reef-pi / Alex » avec le poisson-clown de l'appli.
 - **Support GPIO** : la **carte d'extension GPIO en T** sur ses entretoises, dans le fond.
 - **Convertisseur 12 V → 5 V 5 A** (Greluma) vissé sur le flanc gauche, sous des fentes d'entrée d'air.
@@ -20,8 +20,11 @@ Pi 4, convertisseur 5 V, ventilateur, 2 modules 4 relais), une seule prise au do
 
 - [`notices/notice-de-montage.pdf`](notices/notice-de-montage.pdf) : matériel et visserie, plan de l'intérieur,
   montage pas à pas en 7 étapes, câblage d'alimentation, vérifications finales.
-- [`notices/fiche-de-soudure-gx12.pdf`](notices/fiche-de-soudure-gx12.pdf) : les 16 connecteurs GX-12 (faces côté
-  soudures, brochage, fils), générée depuis `App\Domain\Connectors` (même contenu que la page Câblage › Connecteurs).
+- [`notices/fiche-de-soudure-gx12.pdf`](notices/fiche-de-soudure-gx12.pdf) : 2 pages, générées depuis
+  `App\Domain\Connectors` et `config/gpio.json` : les 16 connecteurs GX-12 disposés comme sur la façade (face,
+  brochage), puis **les 14 relais** : module et canal (relais 8 à 14 sur les 2 modules 4 relais du boîtier : module
+  avant IN1 à IN4 = relais 8 à 11, module arrière IN1 à IN3 = relais 12 à 14, IN4 libre ; relais 1 à 7 dans les
+  rallonges), GPIO et broche physique du Pi, bornes, connecteur et broche de sortie.
 
 À refaire si le boîtier ou les connecteurs changent.
 

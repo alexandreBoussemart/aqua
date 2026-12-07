@@ -185,6 +185,22 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 
 ## Journal des échanges
 
+- **2026-12-07** — **GX-12 4 broches partout** sauf la rallonge 1 (7) (demande de l'utilisateur, par économie : une
+  seule référence). `Connectors` : type `NC` (« Non câblée », blanc) ; disposition choisie pour qu'une interversion
+  soit sans danger : 12 V à 2 fils en 1 (−) / 2 (+), 3-4 libres ; contacts secs à 2 fils en 3 (entrée) / 4 (GND),
+  1-2 libres (comme filtre et fuite) ; sondes DS18B20 1 = 3,3 V, 2 libre, 3 = DATA, 4 = GND ; osmolateur 1 = niveau
+  OK, 2 libre, 3 = trop haut, 4 = GND. `rangees` du scad à 4 (la géométrie ne change pas), tests
+  (`testPinLayoutMakesWrongPluggingHarmless`, lookalikes = un seul groupe de 15), texte Détrompage de la page,
+  README du nourrisseur, fiche de soudure régénérée.
+
+- **2026-12-07** — Fiche de soudure GX-12 (`boitier-reef-pi/notices/fiche-de-soudure-gx12.pdf` et
+  `~/Downloads/Connecteurs GX-12 - fiche de soudure.pdf`) : **page 2 « Les relais »** ajoutée (demande de
+  l'utilisateur) : relais 8 à 14 du boîtier (module avant IN1–IN4 = 8–11, arrière IN1–IN3 = 12–14, IN4 libre :
+  répartition proposée), relais 1 à 7 des rallonges, GPIO BCM et broche physique, COM + 12 V / NO, connecteur et
+  broche. Page 1 (vue d'ensemble) resserrée : la légende du bas était coupée. Remarque : les modules 4 relais bleus
+  (SRD-05VDC) sont souvent actifs à l'état bas (optocoupleur, JD-VCC) alors que gpio.json a `active_low: false` :
+  mesure de IN à faire avant de brancher (note sur la fiche).
+
 - **2026-12-07** — Filtre à rouleau : **embase GX-12 4 broches sur le boîtier de soudure** (choix de l'utilisateur :
   embase directement sur l'appareil, sur le dessus du boîtier, pas sur la face arrière ; rien pour l'écumeur et le
   bailling pour l'instant). `splice-box.scad` : trou Ø 12,2 dans le capuchon (`gx_y = -20`, bossage Ø 22 × 1 dessous

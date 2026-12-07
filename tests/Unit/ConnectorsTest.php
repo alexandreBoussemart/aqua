@@ -78,11 +78,36 @@ final class ConnectorsTest extends TestCase
     public function testLookalikesGroupSamePinCount(): void
     {
         $groups = Connectors::lookalikes(Connectors::all(self::gpioConfig()));
-        self::assertSame([2, 3, 4], array_column($groups, 'count'));
-        self::assertSame(['Pompe osmolateur', 'Éclairage refuge', 'Nourrisseur', "Niveau réserve d'eau osmosée", 'Capteur écumeur', 'Trop-plein refuge'], $groups[0]['labels']);
+        self::assertSame([4], array_column($groups, 'count'));
+        self::assertCount(15, $groups[0]['labels']);
         self::assertTrue($groups[0]['mixed']);
         foreach ($groups as $g) {
             self::assertGreaterThan(1, count($g['labels']));
+        }
+    }
+
+    /**
+     * GX-12 4 broches partout (sauf la rallonge 1) : 12 V sur les broches 1 (−) et 2 (+), contacts secs sur 3 (entrée)
+     * et 4 (GND) ; un appareil 12 V à 2 fils branché sur un capteur à 2 fils (ou l'inverse) ne touche que des broches
+     * non câblées, et une sonde n'a ni + 3,3 V ni DATA sur la broche 2 (+ 12 V des connecteurs 12 V).
+     */
+    public function testPinLayoutMakesWrongPluggingHarmless(): void
+    {
+        foreach (Connectors::all(self::gpioConfig()) as $c) {
+            $kinds = array_column($c['pins'], 'kind');
+            if ($c['key'] !== 'rallonge_1') {
+                self::assertSame(4, $c['count'], "{$c['label']} : GX-12 4 broches");
+            }
+            $used = array_keys(array_filter($kinds, fn($k) => $k !== Connectors::NC));
+            if ($kinds[0] === Connectors::V12N && count($used) === 2) {
+                self::assertSame([0, 1], $used, "{$c['label']} : 12 V sur les broches 1 et 2");
+            }
+            if (!$c['powered'] && count($used) === 2) {
+                self::assertSame([Connectors::INPUT, Connectors::GND], [$kinds[2], $kinds[3]], "{$c['label']} : contact sec sur les broches 3 et 4");
+            }
+            if (in_array(Connectors::ONEWIRE, $kinds, true)) {
+                self::assertSame(Connectors::NC, $kinds[1], "{$c['label']} : rien en broche 2");
+            }
         }
     }
 

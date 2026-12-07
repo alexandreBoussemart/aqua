@@ -19,6 +19,7 @@ final class Connectors
     public const RELAY = 'relay';      // sortie GPIO vers l'entrée IN d'un module relais
     public const ONEWIRE = 'onewire';  // bus 1-Wire (DATA des DS18B20)
     public const I2C = 'i2c';          // bus I²C (SDA / SCL)
+    public const NC = 'nc';            // broche non câblée (GX-12 4 broches partout : une seule référence à acheter)
 
     /** type => [libellé, couleur du dessin] */
     public const KINDS = [
@@ -32,6 +33,7 @@ final class Connectors
         self::RELAY => ['Commande relais (IN)', '#FF6F61'],
         self::ONEWIRE => ['Bus 1-Wire', '#9B5DE5'],
         self::I2C => ['Bus I²C', '#12B886'],
+        self::NC => ['Non câblée', '#FFFFFF'],
     ];
 
     /** types qui amènent une tension hors du boîtier */
@@ -46,10 +48,14 @@ final class Connectors
         'pompe_osmolateur' => ['label' => 'Pompe osmolateur', 'icon' => 'fa-tint', 'detail' => 'pompe 12 V, relais 8 dans le boîtier', 'pins' => [
             [self::V12N, null, null, '− pompe'],
             [self::SW12, 'pompe_osmolateur', null, '+ pompe'],
+            [self::NC, null, null, '—'],
+            [self::NC, null, null, '—'],
         ]],
         'refuge_eclairage' => ['label' => 'Éclairage refuge', 'icon' => 'fa-leaf', 'detail' => 'éclairage 12 V, relais 9 dans le boîtier', 'pins' => [
             [self::V12N, null, null, '− éclairage'],
             [self::SW12, 'refuge_eclairage', null, '+ éclairage'],
+            [self::NC, null, null, '—'],
+            [self::NC, null, null, '—'],
         ]],
         'filtre_rouleau' => ['label' => 'Filtre à rouleau', 'icon' => 'fa-film', 'detail' => 'moteur 12 V (relais 10) + flotteur de niveau', 'pins' => [
             [self::V12N, null, null, '− moteur'],
@@ -66,6 +72,8 @@ final class Connectors
         'nourrisseur' => ['label' => 'Nourrisseur', 'icon' => 'fa-cutlery', 'detail' => 'moteur 12 V, relais 14 dans le boîtier', 'pins' => [
             [self::V12N, null, null, '− moteur'],
             [self::SW12, 'nourrisseur', null, '+ moteur'],
+            [self::NC, null, null, '—'],
+            [self::NC, null, null, '—'],
         ]],
         'fuite' => ['label' => 'Détecteur de fuite', 'icon' => 'fa-tint', 'detail' => 'module 12 V à sortie relais isolée (fil jaune NC isolé, non câblé)', 'pins' => [
             [self::V12N, null, null, 'fil noir'],
@@ -89,14 +97,16 @@ final class Connectors
             [self::RELAY, 'pompe_remontee', null, 'IN module 7'],
         ]],
         'temperature_eau' => ['label' => 'Sonde température eau', 'icon' => 'fa-thermometer-half', 'detail' => 'DS18B20 ; résistance 4,7 kΩ DATA ↔ 3,3 V dans le boîtier (une seule pour les 2 sondes)', 'pins' => [
-            [self::GND, null, 6, 'fil noir (GND)'],
-            [self::ONEWIRE, null, 7, 'fil jaune (DATA)'],
             [self::V3, null, 1, 'fil rouge (VDD)'],
+            [self::NC, null, null, '—'],
+            [self::ONEWIRE, null, 7, 'fil jaune (DATA)'],
+            [self::GND, null, 6, 'fil noir (GND)'],
         ]],
         'temperature_air' => ['label' => 'Sonde température air', 'icon' => 'fa-thermometer-quarter', 'detail' => 'DS18B20, en parallèle sur le même bus que la sonde eau', 'pins' => [
-            [self::GND, null, 6, 'fil noir (GND)'],
-            [self::ONEWIRE, null, 7, 'fil jaune (DATA)'],
             [self::V3, null, 1, 'fil rouge (VDD)'],
+            [self::NC, null, null, '—'],
+            [self::ONEWIRE, null, 7, 'fil jaune (DATA)'],
+            [self::GND, null, 6, 'fil noir (GND)'],
         ]],
         'sondes' => ['label' => 'Sondes pH / ORP / salinité', 'icon' => 'fa-flask', 'detail' => 'réservé : bus I²C vers les cartes isolées (ex. Atlas EZO), en parallèle', 'pins' => [
             [self::GND, null, 9, 'GND des cartes'],
@@ -106,10 +116,13 @@ final class Connectors
         ]],
         'osmolateur_capteurs' => ['label' => 'Capteurs osmolateur', 'icon' => 'fa-tint', 'detail' => '2 flotteurs, masse commune', 'pins' => [
             [self::INPUT, 'osmolateur_niveau_ok', null, 'flotteur niveau OK'],
+            [self::NC, null, null, '—'],
             [self::INPUT, 'osmolateur_trop_haut', null, 'flotteur trop haut'],
             [self::GND, null, 20, 'fil commun des 2 flotteurs'],
         ]],
         'cuve_osmose' => ['label' => 'Niveau réserve d\'eau osmosée', 'icon' => 'fa-database', 'detail' => 'flotteur de la cuve', 'pins' => [
+            [self::NC, null, null, '—'],
+            [self::NC, null, null, '—'],
             [self::INPUT, 'cuve_osmose', null, 'flotteur, fil 1'],
             [self::GND, null, 6, 'flotteur, fil 2'],
         ]],
@@ -120,10 +133,14 @@ final class Connectors
             [self::GND, null, 34, 'fil commun des 3 flotteurs'],
         ]],
         'ecumeur_godet' => ['label' => 'Capteur écumeur', 'icon' => 'fa-filter', 'detail' => 'flotteur du godet', 'pins' => [
+            [self::NC, null, null, '—'],
+            [self::NC, null, null, '—'],
             [self::INPUT, 'ecumeur_godet', null, 'flotteur, fil 1'],
             [self::GND, null, 14, 'flotteur, fil 2'],
         ]],
         'refuge_trop_plein' => ['label' => 'Trop-plein refuge', 'icon' => 'fa-leaf', 'detail' => 'flotteur anti-débordement du refuge (coupe la pompe du refuge)', 'pins' => [
+            [self::NC, null, null, '—'],
+            [self::NC, null, null, '—'],
             [self::INPUT, 'refuge_trop_plein', null, 'flotteur, fil 1'],
             [self::GND, null, 25, 'flotteur, fil 2'],
         ]],
@@ -238,6 +255,10 @@ final class Connectors
                 $physical = GpioWiring::physicalPin($bcm);
                 $role = Levels::SENSORS[(string)$name]['label'] ?? (string)$name;
                 $box = sprintf('broche %d · GPIO %d', $physical, $bcm);
+                break;
+            case self::NC:
+                $role = 'non câblée';
+                $box = '—';
                 break;
             case self::ONEWIRE:
             case self::I2C:
