@@ -37,7 +37,7 @@ Le diamètre est gravé sous le disque. Granulés et micro-granulés ; les paill
 
 **Motoréducteur N20 (GA12-N20) 12 V, 10 tr/min** (réduction ≈ 1:1000, axe en D de 3 mm × 10 mm, 12 × 10 × 26 mm,
 longueur 24 à 27 selon la réduction : réglable `n20_long`), quelques euros, ≈ 30 à 60 mA : branché directement sur
-le relais 14 (+ 12 V commuté / − 12 V), connecteur GX-12 « NOURRISSEUR » (2 broches) du boîtier.
+le relais 14 (+ 12 V commuté / − 12 V), connecteur GX-12 « NOURRISSEUR » (4 broches, 3 et 4 non câblées) du boîtier.
 
 - 10 tr/min ⇒ 1 tour en 6 s ⇒ **une alvéole toutes les 0,5 s**, soit la plus petite durée de portion de l'appli :
   sur la page **Nourrissage**, « durée d'une portion » = **0,5 s ⇒ 1 alvéole** (≈ 0,06 ou 0,13 ml), 1 s ⇒ 2, etc.
