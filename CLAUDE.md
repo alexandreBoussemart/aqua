@@ -185,6 +185,18 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 
 ## Journal des échanges
 
+- **2026-12-07** — Boîtier Reef Pi : **4 colonnes pour une plaque à souder** au niveau de la carte en T (demande de
+  l'utilisateur : 4 × 4 cm, taille adaptable) : plaque standard **4 × 6 cm** retenue, en travers, centrée sur l'axe
+  de la carte en T, devant son support (`plaque` [60, 40], `plaque_trous` 56 × 36 à mesurer, `plaque_y` 38,
+  `plaque_z` = dessous de la carte en T), colonnes Ø 8 à pied évasé moulées avec le fond, avant-trous pour vis de
+  2 mm (comme la carte en T) ; `plaque_fantome()` dans les vues et l'assemblage ; asserts (GX-12, support,
+  convertisseur, ventilateur, vis du fond, étagère) ; collisions vérifiées (contacts seulement) ; sans support
+  (surplombs inchangés). STL du boîtier et assemblage régénérés.
+  Puis notice de montage refaite (plan avec la plaque et ses colonnes, matériel, 4 vis M2 × 6, étape 4
+  « Support, carte en T et plaque à souder », images 3 à 7 re-rendues, bornier de masse sur la plaque) et **guide de
+  perçage 1:1** (`notices/guide-percage-plaque.pdf`, 2 gabarits, règle de contrôle, coordonnées des trous) ;
+  Téléchargements : boîtier, notice, guide et fiche de soudure dans « Boîtier Reef Pi - à imprimer ».
+
 - **2026-12-07** — **GX-12 4 broches partout** sauf la rallonge 1 (7) (demande de l'utilisateur, par économie : une
   seule référence). `Connectors` : type `NC` (« Non câblée », blanc) ; disposition choisie pour qu'une interversion
   soit sans danger : 12 V à 2 fils en 1 (−) / 2 (+), 3-4 libres ; contacts secs à 2 fils en 3 (entrée) / 4 (GND),

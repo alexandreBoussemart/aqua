@@ -132,6 +132,14 @@ trou_vis_carte = 2;     // trou des vis dans les entretoises (demande de l'utili
 entretoise = 25;        // hauteur sous la carte : broches mâles + fiches Dupont femelles
 recul_carte = 3;        // paroi arrière → bord arrière de la carte
 
+/* [Plaque à souder (pastilles), devant la carte en T, au même niveau] */
+// bornier de masse, résistance 4,7 kΩ du 1-Wire, répartition + 5 V / + 12 V… : plaque standard 4 × 6 cm en travers,
+// 4 trous aux coins (à mesurer : `plaque_trous`), vissée par 4 vis de 2 mm autotaraudeuses sur 4 colonnes du fond
+plaque = [60, 40];              // x (en travers), y
+plaque_trous = [56, 36];        // entraxe des trous des coins
+plaque_y = 38;                  // bord avant : 7 mm derrière les soudures des GX-12
+colonne_d = 8;                  // comme les entretoises de la carte en T
+
 // 4 rangées de 4 (plateau 180 × 180) : 1 = appareils 12 V commutés · 2 = nourrisseur, détecteur 12 V, rallonges (5 V) ·
 // 3 = sondes de température et I²C (3,3 V), niveau osmolateur · 4 = contacts secs. Paires GX-12 standard partout
 // (embase mâle), toutes en 4 broches sauf RALLONGE 1 (7) : une seule référence. Numéro gravé = rang dans cette liste (1 à 4 en haut) = ordre de Connectors::CONNECTORS (testé).
@@ -250,6 +258,11 @@ module goutte_gauche(d, y, z, x0, e) translate([x0, y, z]) rotate([90, 0, 90]) l
     translate([0, -d / 2 * sqrt(2)]) circle(d = 0.01);
 }
 
+plaque_x = support_x - plaque[0] / 2;                          // centrée sous l'axe de la carte en T
+plaque_z = fond + 4 + 3 + entretoise;                          // dessous de la plaque = dessous de la carte en T
+colonnes_plaque = [for (sx = [-1, 1], sy = [-1, 1])
+    [support_x + sx * plaque_trous[0] / 2, plaque_y + plaque[1] / 2 + sy * plaque_trous[1] / 2]];
+
 // ---------------------------------------------------------------- pièces
 // flanc gauche : u de l'arrière vers la façade ; flanc droit : u de la façade vers l'arrière (v = hauteur)
 module decor_flancs() {
@@ -268,6 +281,11 @@ module boitier() {
             }
             for (c = coins) translate([c[0], c[1], 0]) cylinder(d = coin_d, h = hauteur);
             for (p = vis_support) let(q = dans_boitier(p)) translate([q[0], q[1], 0]) cylinder(d = plot_support_d, h = fond + 4);
+            // colonnes de la plaque à souder (pied évasé, comme les entretoises de la carte en T)
+            for (c = colonnes_plaque) translate([c[0], c[1], 0]) {
+                cylinder(d = colonne_d, h = plaque_z);
+                cylinder(d1 = colonne_d + 4, d2 = colonne_d, h = fond + 3);
+            }
             // appuis de l'étagère sur les 2 flancs (dessous à 45°), jusqu'aux tubes des coins arrière
             for (sx = [0, 1]) translate([sx == 0 ? paroi : largeur - paroi, etagere_y, 0]) mirror([sx, 0, 0])
                 rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(profondeur - paroi - etagere_y)
@@ -288,6 +306,7 @@ module boitier() {
         }
         for (c = coins) translate([c[0], c[1], hauteur - 12]) cylinder(d = avant_trou, h = 13);
         for (p = vis_support) let(q = dans_boitier(p)) translate([q[0], q[1], 1.2]) cylinder(d = avant_trou, h = fond + 4);
+        for (c = colonnes_plaque) translate([c[0], c[1], plaque_z - 10]) cylinder(d = avant_trou, h = 11);
         for (v = vis_fond) translate([v[0], v[1], -1]) {
             cylinder(d = vis_fond_d, h = fond + 2);
             fr = (vis_fond_tete - vis_fond_d) / 2;
@@ -416,6 +435,13 @@ module ventilo_fantome() {
 }
 
 // carte en T schématique (vue d'ensemble seulement)
+module plaque_fantome() {
+    color("Peru", 0.85) translate([plaque_x, plaque_y, plaque_z]) difference() {
+        cube([plaque[0], plaque[1], 1.6]);
+        for (c = colonnes_plaque) translate([c[0] - plaque_x, c[1] - plaque_y, -1]) cylinder(d = 2.2, h = 4);
+    }
+}
+
 module carte_fantome() {
     color("red", 0.8) linear_extrude(1.6) {
         translate([-largeur_barre / 2, 0]) square([largeur_barre, profondeur_barre]);
@@ -429,6 +455,15 @@ assert(entraxe_trous / 2 + entretoise_d / 2 <= largeur_pied / 2 + 1, "entretoise
 gx_r = 7;   // rayon du corps d'une embase GX-12 derrière la façade
 // support (plaque) derrière les GX-12, hors du convertisseur et du ventilateur
 assert(support_y - support_p >= facade + gx_prof, "support de la carte en T sur les GX-12");
+// plaque à souder : derrière les GX-12, devant le support de la carte en T, hors du convertisseur, du ventilateur et
+// des vis du fond
+assert(plaque_y >= facade + gx_prof + 5, "plaque à souder sur les soudures des GX-12");
+assert(plaque_y + plaque[1] <= support_y - support_p - 3, "plaque à souder sur le support de la carte en T");
+for (c = colonnes_plaque) assert(c[1] + (colonne_d + 4) / 2 <= support_y - support_p - 0.5, "pied de colonne sous le support");
+assert(plaque_x >= paroi + alim5_plot + alim5_dim[2] + 3 && plaque_x + plaque[0] <= largeur - paroi - 10 - 3, "plaque à souder contre le convertisseur ou le ventilateur");
+for (v = vis_fond) assert(v[0] + vis_fond_tete / 2 + 3 < plaque_x || v[0] - vis_fond_tete / 2 - 3 > plaque_x + plaque[0]
+    || v[1] + vis_fond_tete / 2 + 3 < plaque_y || v[1] - vis_fond_tete / 2 - 3 > plaque_y + plaque[1], "vis du fond sous la plaque à souder");
+assert(plaque_z + 1.6 + 10 < etagere_z, "plaque à souder sous l'étagère");
 assert(support_x - support_l / 2 >= paroi + alim5_plot + alim5_dim[2] + 3, "support de la carte en T contre le convertisseur");
 assert(support_x + support_l / 2 <= largeur - paroi - 10 - 3, "support de la carte en T contre le ventilateur");
 assert(ventilo_centre[1] + ventilo / 2 <= hauteur && ventilo_centre[0] + ventilo / 2 <= profondeur - paroi - 7, "ventilateur hors du flanc droit");
@@ -494,6 +529,7 @@ else {
     alim5_fantome();
     pi_fantome();
     ventilo_fantome();
+    plaque_fantome();
 }
 
 // ---------------------------------------------------------------- pour ensemble.scad (use <boitier-connecteurs.scad>)

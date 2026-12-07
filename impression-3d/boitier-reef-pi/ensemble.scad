@@ -23,3 +23,4 @@ translate(connecteurs_relais()) relais_fantome();
 pi_fantome();
 ventilo_fantome();
 alim5_fantome();
+plaque_fantome();
