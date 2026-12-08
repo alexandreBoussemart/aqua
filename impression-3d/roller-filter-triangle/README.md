@@ -79,7 +79,8 @@ Comme le bloc de l'osmolateur (`splice-box.scad`) :
   et les cosses). Le câble vers le connecteur n° 3 « Filtre » du boîtier du Pi a une **fiche femelle à chaque
   bout**, câblée broche à broche (1 → 1 … 4 → 4). Fiche branchée : ≈ 45 mm au-dessus du capuchon (vérifié sans
   collision avec les tuyaux).
-- **Soudures** : les **2 fils du flotteur** et les **2 fils du moteur** entrent par la fente côté filtre et se
+- **Soudures** : les **2 fils du flotteur** entrent par le **petit trou côté filtre** (Ø 4), les **2 fils du moteur**
+  par le **trou du bout côté rouleau sale** (Ø 6, au droit des passe-câbles de la plaque, d'où ils arrivent) ; ils se
   soudent sur l'embase (même brochage que le n° 3 : broche 1 = − moteur, 2 = + moteur, 3 = flotteur,
   4 = flotteur / GND). Souder sur l'embase vissée dans le capuchon, gainer, remplir la cavité de **silicone**,
   poser le capuchon (les cosses s'enfoncent dans le silicone).
