@@ -134,11 +134,10 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
   entraxe des trous des coins **56 × 36 mm** (`plaque`, `plaque_trous` : à mesurer sur la plaque achetée ; une 4 × 4
   ou une autre taille se règle là ; gabarit de perçage à imprimer `5. Gabarit percage plaque rouge.stl` ou sur papier dans `notices/`). 7 mm derrière les soudures des GX-12, 4,5 mm devant le support de la carte en T,
   hors du convertisseur, du ventilateur et des vis du fond (`assert`) ; sans collision.
-- **Prise IN 12 V** au dos (embase jack DC 5,5 × 2,1 type DC-022, trou de 11 mm ; `prise_in`).
+- **Prise IN 12 V** au dos : **embase GX-16 2 broches** (≈ 10 A, trou Ø 16,2 en goutte, centrée à 25 mm du flanc gauche et 22 mm du bas ; `prise_in`), écrou à l'intérieur ; **broche 1 = − 12 V, broche 2 = + 12 V**, fiche femelle côté alimentation (les broches nues de l'embase ne sont jamais sous tension câble débranché). Seule embase 2 broches du boîtier : la fiche du 12 V n'entre dans aucun connecteur de la façade (4 ou 7 broches). Vis du fond B décalée à x = 46 pour laisser la place au corps de l'embase (28 mm derrière la paroi, vérifié sans collision).
 - Câblage dans le boîtier : IN 12 V → entrée du convertisseur, ventilateur, alimentation 12 V commune (relais 12 V) ;
   sortie 5 V du convertisseur → câble USB-C du Pi + VCC des modules relais. Bilan 5 V : Pi ≈ 3 A + 8 relais
-  (≈ 70 mA chacun, ≈ 0,6 A), dans les 5 A. Une embase jack est limitée à environ 5 A : si la consommation 12 V totale dépasse (pompes,
-  moteurs, éclairage du refuge, convertisseur ≈ 2 A), prendre un connecteur plus costaud (GX-16, bornier).
+  (≈ 70 mA chacun, ≈ 0,6 A), dans les 5 A. Entrée 12 V : la GX-16 supporte ≈ 10 A (fils de 1 mm² au moins).
 
 ## Impression
 
@@ -183,7 +182,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
 | Ventilateur | 4 vis fournies avec le ventilateur |
 | Boîtier sur le meuble | 4 vis à bois Ø 4 tête fraisée (longueur selon le meuble, ≈ 16 à 20 mm) |
 
-À prévoir aussi : ventilateur 40 × 40 × 10 mm 12 V, embase jack DC 5,5 × 2,1 type DC-022 (trou de 11 mm), câble USB-C
+À prévoir aussi : ventilateur 40 × 40 × 10 mm 12 V, **paire GX-16 2 broches** (IN 12 V), câble USB-C
 à fils **coudé**, nappe 40 fils de 20 à 30 cm.
 
 ## Régénérer

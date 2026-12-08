@@ -29,7 +29,7 @@ avant_trou = 1.7;       // avant-trou d'une vis de 2 mm autotaraudeuse dans le p
 
 /* [Fixation sur le meuble] */
 // vis à bois Ø 4 fraisées côté intérieur : hors des GX-12, du convertisseur, de la prise arrière, du support et du ventilateur
-vis_fond = [[14, 28], [35, 150], [150, 40], [150, 150]];
+vis_fond = [[14, 28], [46, 150], [150, 40], [150, 150]];   // B à 46 : hors de l'embase GX-16 au dos
 vis_fond_d = 4.2;
 vis_fond_tete = 8;
 
@@ -63,9 +63,10 @@ poisson_l = 72;         // longueur du poisson-clown (mm)
 gravure = 0.8;          // profondeur (face du dessus ; changement de filament à couvercle - gravure pour un fond gravé d'une autre couleur)
 
 /* [Arrière : prise d'alimentation] */
-// (u = distance depuis le bord gauche vu de derrière) ; embase jack DC 5,5 × 2,1 type DC-022 (trou de 11 mm)
-prise_in = ["IN 12 V", 11, largeur - 20, 22];   // texte, Ø du trou, u, hauteur de l'axe
-collerette = 20;                      // dégagement autour (écrou, collerette)
+// (u = distance depuis le bord gauche vu de derrière) ; embase GX-16 2 broches (≈ 10 A ; filetage M16, trou de 16,2) :
+// seule embase 2 broches du boîtier, la fiche du 12 V ne peut entrer dans aucun connecteur de la façade (4 ou 7 broches)
+prise_in = ["IN 12 V", 16.2, largeur - 25, 22];   // texte, Ø du trou, u, hauteur de l'axe
+collerette = 22;                      // dégagement autour (écrou de 19 sur plats, collerette)
 
 /* [Raspberry Pi 4 nu, sur l'étagère à côté des relais, posé en dernier] */
 // composants vers le haut, en long (85 mm suivant la profondeur) ; connecteur GPIO vers les relais (la nappe descend
@@ -499,6 +500,8 @@ for (v = vis_fond) assert(v[0] + vis_fond_tete / 2 < largeur - paroi - 10 || abs
 for (v = vis_fond) let(q = [support_x - support_l / 2, support_y - support_p, support_x + support_l / 2, support_y])
     assert(v[0] + vis_fond_tete / 2 + 1 < q[0] || v[0] - vis_fond_tete / 2 - 1 > q[2] || v[1] + vis_fond_tete / 2 + 1 < q[1] || v[1] - vis_fond_tete / 2 - 1 > q[3], "vis du fond sous le support de la carte en T");
 for (v = vis_fond) assert(abs(v[0] - (largeur - prise_in[2])) >= collerette / 2 + vis_fond_tete / 2 || v[1] < profondeur - paroi - 25, "vis du fond contre la prise IN 12 V");
+assert(largeur - prise_in[2] - collerette / 2 >= coins[2][0] + coin_d / 2 + 1, "écrou de la GX-16 contre le tube du coin arrière");
+assert(prise_in[3] - collerette / 2 >= fond + 3, "GX-16 trop bas");
 for (v = vis_fond, c = coins) assert(norm(v - c) >= coin_d / 2 + vis_fond_tete / 2 + 1, "vis du fond contre un tube des coins");
 // convertisseur : entre les GX-12 et la paroi arrière (prise IN 12 V en dessous)
 assert(alim5_y - alim5_long / 2 >= facade + gx_prof + 3 && alim5_y + alim5_long / 2 <= profondeur - paroi - 3, "convertisseur sur les GX-12");
