@@ -185,6 +185,9 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 
 ## Journal des échanges
 
+- **2026-12-08** — CI rouge sur PHPStan (`staticMethod.alreadyNarrowedType`) : retrait dans `PausesTest` de
+  l'`assertSame` comparant les clés de `Equipment::PAUSABLE` et `PAUSE_EFFECTS` (constantes, donc toujours vrai) ;
+  la correspondance reste vérifiée par PHPStan via `PAUSE_EFFECTS[$type]` dans `DashboardController`.
 - **2026-12-08** — Boîtier de soudure du filtre (`11. Splice Box - P1`, demande de l'utilisateur) : la fente
   d'entrée 12 × 6 côté filtre devient un **trou Ø 4 en goutte** pour les 2 petits fils du flotteur (`trou_flotteur`) ;
   **trou Ø 6 en goutte sur le bout +y** (côté rouleau sale, `trou_moteur`, `moteur_x` 96 au droit des passe-câbles
