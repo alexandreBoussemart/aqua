@@ -185,6 +185,18 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 
 ## Journal des échanges
 
+- **2026-12-08** — Boîtier de soudure du filtre (`11. Splice Box - P1`, demande de l'utilisateur) : la fente
+  d'entrée 12 × 6 côté filtre devient un **trou Ø 4 en goutte** pour les 2 petits fils du flotteur (`trou_flotteur`) ;
+  **trou Ø 6 en goutte sur le bout +y** (côté rouleau sale, `trou_moteur`, `moteur_x` 96 au droit des passe-câbles
+  de la plaque) pour les fils du moteur (`goutte_y`) ; assert ; sans support. README et notice du filtre à jour.
+
+- **2026-12-08** — **Entrée 12 V en GX-16 2 broches** au lieu du jack DC-022 (demande de l'utilisateur ; GX-16
+  conseillée : ≈ 10 A, et seule embase 2 broches du boîtier, la fiche du 12 V n'entre dans aucun connecteur de la
+  façade) : `prise_in` Ø 16,2 en goutte à u = largeur − 25 (x = 25, z = 22), `collerette` 22 ; vis du fond B
+  35 → 46 (corps de l'embase, 28 mm derrière la paroi) ; asserts (tube du coin arrière, hauteur) ; corps de
+  l'embase sans collision ; broche 1 = − 12 V, 2 = + 12 V, fiche femelle côté alimentation. Boîtier, assemblage,
+  README, notice (plan, matériel, étape 3, schéma, images) et fiche de soudure (encadré page 2) à jour.
+
 - **2026-12-07** — **Rallonge 2 en GX-12 7 broches** comme la rallonge 1 (demande de l'utilisateur ; embases 7 broches
   aussi côté rallonges) : `rallonge_2` complétée par 3 broches `NC` (5 à 7), même brochage que la rallonge 1
   (1 = GND, 2 = + 5 V, 3 à 7 = IN), `rangees` du scad (géométrie inchangée), tests (rallonges en 7 broches, GND / + 5 V
