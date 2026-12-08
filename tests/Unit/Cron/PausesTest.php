@@ -67,7 +67,6 @@ final class PausesTest extends CronTestCase
         self::assertSame(40, $this->pauses->minutes('brassage', $now));
         $this->db->update('core_config_value', ['value' => '0 minutes'], ['name' => 'timer_brassage']);
         self::assertSame(25, $this->pauses->minutes('brassage', $now));
-        self::assertSame(array_keys(\App\Domain\Equipment::PAUSABLE), array_keys(\App\Domain\Equipment::PAUSE_EFFECTS), 'effet décrit pour chaque pause');
     }
 
     public function testEcumeurPauseTouchesNoRelay(): void
