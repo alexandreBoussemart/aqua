@@ -18,9 +18,10 @@ use Symfony\Component\Console\Output\OutputInterface;
  * var/state/filtre-niveau-haut, d'un lancement du cron à l'autre), le moteur 12 V fait avancer le papier pendant
  * « temps_moteur_filtre_rouleau » secondes. On laisse ensuite le niveau redescendre (SETTLE_SECONDS) avant de relire.
  * Après MAX_ADVANCES avances sans retour au niveau normal : erreur (rouleau vide ou bloqué), plus d'avance jusqu'au
- * retour du niveau normal. Le moteur a un watchdog de 3 s côté service GPIO (commande « on » renouvelée pendant l'avance).
+ * retour du niveau normal. Pause minutée (bouton « Pause filtre à rouleau » ou « Changement d'eau ») : aucune avance tant
+ * qu'elle court (state_97), le niveau haut repart de zéro à la reprise. Le moteur a un watchdog de 3 s côté service GPIO (commande « on » renouvelée pendant l'avance).
  * États (path « filtre_rouleau ») : state_2 niveau normal, state_3 / state_4 / state_5 avance 1, 2, 3 ;
- * state_1 erreur niveau toujours haut ; state_6 erreur GPIO ; state_7 erreur cron ; state_98 / state_99 désactivé.
+ * state_1 erreur niveau toujours haut ; state_97 pause ; state_6 erreur GPIO ; state_7 erreur cron ; state_98 / state_99 désactivé.
  */
 #[AsCommand('app:cron:filtre-rouleau', 'Filtre à rouleau : avance du papier quand le niveau monte (lecture toutes les 5 s)')]
 final class FiltreRouleauCommand extends Command
@@ -77,6 +78,12 @@ final class FiltreRouleauCommand extends Command
     public function tick(): void
     {
         $this->t->activity->touch(E::CONTROLE_FILTRE_ROULEAU);
+        if ($this->t->timers->has(E::FILTRE_ROULEAU)) {
+            $this->setHighSince(null); // changement d'eau : niveau sans rapport avec l'encrassement du papier
+            $this->t->states->set(E::FILTRE_ROULEAU, 'state_97', false, 'Filtre à rouleau - Pause timer');
+
+            return;
+        }
         $values = $this->sensors->readStable(Levels::FILTRE_ROULEAU_INPUTS, 1.0);
         if ($values === null) {
             $this->setHighSince(null); // niveau en mouvement : pas un niveau haut continu

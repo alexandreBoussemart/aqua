@@ -12,7 +12,8 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - **To Do list** : tâches signalées par les capteurs (cuve d'eau osmosée vide, fuite, refuge sur le point de déborder, filtre à rouleau bloqué, bidon Balling ou rouleau de papier bientôt vide, alimentation trop faible ou surchauffe du Pi, carte SD presque pleine) et entretiens en retard (analyses, changement d'eau, nettoyages).
 - **Actions rapides** : interrupteur « Activer l'osmolateur » et boutons de pause minutée, chacun avec sa croix ✕ pour reprendre tout de suite.
   - **Pause écumeur**, **Pause osmolateur**, **Pause brassage**, **Pause pompe de remontée** : seules les pompes qui tournaient sont coupées, et seules elles sont rallumées à la fin.
-  - **Changement d'eau** : met les quatre en pause d'un coup ; au survol, une bulle liste ce qu'il met en pause et pour combien de minutes (durées réglées dans Configuration › Réglages).
+  - **Pause filtre à rouleau** : le papier n'avance plus pendant la pause ; à la reprise, le niveau haut doit de nouveau durer le délai réglé avant une avance.
+  - **Changement d'eau** : met les cinq en pause d'un coup ; au survol, une bulle liste ce qu'il met en pause et pour combien de minutes (durées réglées dans Configuration › Réglages).
   - Durées réglables, 25 min par défaut.
 - **Suivi entretien** : jauges jusqu'au prochain rappel (tests, changement d'eau, nettoyages).
 - **Prises** : les 10 prises sur relais, état réel et bouton marche / arrêt. La pastille « auto » signale une prise pilotée par un cron. La prise de l'**écumeur** (n° 6) est sa seule commande : elle bascule « Écumeur en marche », et le cron allume la prise si le godet est OK.
@@ -34,7 +35,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
   - températures min. et max. ;
   - éclairage du refuge (plage horaire, allumage automatique, « Allumer maintenant ») ;
   - osmolateur : sécurité de durée max., appoint, débit de la pompe ;
-  - durées de pause (écumeur, osmolateur, brassage, remontée).
+  - durées de pause (écumeur, osmolateur, brassage, remontée, filtre à rouleau).
 - **Entretien** : rappels (jours), nettoyages (refuge, écumeur, pompes), relecture des sondes, purge manuelle.
 - **Notifications** :
   - mails : serveur SMTP, destinataires, mail de test, relance des alertes ;
