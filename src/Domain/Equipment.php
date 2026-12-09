@@ -62,6 +62,7 @@ final class Equipment
         self::OSMOLATEUR => "L'osmolateur",
         self::BRASSAGE => 'Le brassage',
         self::REMONTEE => 'La pompe de remontée',
+        self::FILTRE_ROULEAU => 'Le filtre à rouleau',
     ];
 
     /** effet de chaque pause (bulle du bouton « Changement d'eau » de l'accueil) */
@@ -70,6 +71,7 @@ final class Equipment
         self::OSMOLATEUR => 'aucun remplissage d\'eau osmosée',
         self::BRASSAGE => 'pompes de brassage 1 à 3 coupées',
         self::REMONTEE => 'pompe de remontée coupée',
+        self::FILTRE_ROULEAU => 'aucune avance du papier',
     ];
 
     /** pauses qui coupent directement des prises (sans cron d'équipement) : type => relais coupés s'ils sont allumés, rallumés à la fin */

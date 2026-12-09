@@ -105,8 +105,8 @@ for page in PAGES:
         st, rbody, h = fetch(urllib.parse.urljoin(BASE + page, f["action"]), dict(f["fields"]))
         check(f"POST {f['action']} (depuis {page})", st in (200, 302) and not errors(rbody), f"{st} {errors(rbody)[:2]}")
 
-# les formulaires Pause / Changement d'eau ont mis écumeur, osmolateur, brassage et remontée en pause : on la lève (prises rallumées)
-for t in ("ecumeur", "osmolateur", "brassage", "remontee"):
+# les formulaires Pause / Changement d'eau ont mis écumeur, osmolateur, brassage, remontée et filtre à rouleau en pause : on la lève (prises rallumées)
+for t in ("ecumeur", "osmolateur", "brassage", "remontee", "filtre_rouleau"):
     st, rbody, _ = fetch(f"/reprise/{t}", {"_token": app_token})
     check(f"reprise {t}", st in (200, 302), str(st))
 

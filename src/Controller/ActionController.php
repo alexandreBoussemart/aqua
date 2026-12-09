@@ -30,7 +30,7 @@ final class ActionController extends AbstractController
         return new Response('ok');
     }
 
-    #[Route('/pause/{type}', name: 'timer_pause', requirements: ['type' => 'ecumeur|osmolateur|brassage|remontee'], methods: ['POST'])]
+    #[Route('/pause/{type}', name: 'timer_pause', requirements: ['type' => 'ecumeur|osmolateur|brassage|remontee|filtre_rouleau'], methods: ['POST'])]
     public function pause(string $type, Pauses $pauses): Response
     {
         $this->pauseOne($type, $pauses);
@@ -38,7 +38,7 @@ final class ActionController extends AbstractController
         return $this->redirectToRoute('dashboard');
     }
 
-    #[Route('/reprise/{type}', name: 'timer_resume', requirements: ['type' => 'ecumeur|osmolateur|brassage|remontee'], methods: ['POST'])]
+    #[Route('/reprise/{type}', name: 'timer_resume', requirements: ['type' => 'ecumeur|osmolateur|brassage|remontee|filtre_rouleau'], methods: ['POST'])]
     public function resume(string $type, Pauses $pauses): Response
     {
         try {
@@ -51,7 +51,7 @@ final class ActionController extends AbstractController
         return $this->redirectToRoute('dashboard');
     }
 
-    /** Changement d'eau : pause de tous les équipements (écumeur, osmolateur, brassage, pompe de remontée). */
+    /** Changement d'eau : pause de tous les équipements (écumeur, osmolateur, brassage, pompe de remontée, filtre à rouleau). */
     #[Route('/pause-changement-eau', name: 'timer_water_change', methods: ['POST'])]
     public function waterChangePause(Pauses $pauses): Response
     {

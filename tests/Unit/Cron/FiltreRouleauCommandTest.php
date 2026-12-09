@@ -38,6 +38,32 @@ final class FiltreRouleauCommandTest extends CronTestCase
         self::assertStringContainsString('avance manuelle du papier (5 s)', $roller->history()[0]['message']);
     }
 
+    public function testNoAdvanceDuringPauseAndHighLevelRestartsAfterIt(): void
+    {
+        $this->db->executeStatement("UPDATE core_config_value SET value = '20' WHERE name = 'delai_niveau_filtre_rouleau'");
+        $now = 1000;
+        $command = new F($this->tools, $this->sensors, $this->roller(fn() => null), $this->varDir . '/niveau-haut', function () use (&$now) {
+            return $now;
+        });
+        $this->high();
+        $command->tick();                       // niveau haut avant la pause
+        $this->db->insert('timer', ['type' => 'filtre_rouleau', 'off_until' => date('Y-m-d H:i:s', time() + 600)]);
+        $now += 60;
+        $command->tick();                       // changement d'eau : niveau haut depuis 60 s, mais pause
+        self::assertSame('state_97', $this->state('filtre_rouleau')['value']);
+        self::assertSame([], $this->gpio->commands);
+
+        $this->db->executeStatement("DELETE FROM timer WHERE type = 'filtre_rouleau'");
+        $now += 1;
+        $command->tick();                       // reprise : le niveau haut repart de zéro
+        $now += 19;
+        $command->tick();
+        self::assertSame([], $this->gpio->commands);
+        $now += 1;
+        $command->tick();
+        self::assertSame('state_3', $this->state('filtre_rouleau')['value']);
+    }
+
     private function high(bool $high = true): void
     {
         $this->gpio->inputs['filtre_rouleau'] = $high ? 0 : 1;
