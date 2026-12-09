@@ -19,6 +19,7 @@ Toutes les pièces à imprimer de l'installation. Chaque dossier a la même orga
 | [`feeder/`](feeder/README.md) | nourrisseur automatique à disque doseur, hors de l'aquarium |
 | [`osmolateur/`](osmolateur/README.md) | support réglable des 2 flotteurs de l'osmolateur, sur la vitre de la décante |
 | [`sondes-temperature/`](sondes-temperature/README.md) | supports des sondes DS18B20 : eau (décante) et air (vitre du fond) |
+| [`refuge/`](refuge/README.md) | couvercle du refuge : corps et 4 pieds d'angle clipsés, éclairage LED sous un plexi tenu par un cadre clipsé, ventilateur 80 × 80 sous un capot-grille, boîtier de soudure à embase GX-12, décor gravé |
 
 Règles communes :
 

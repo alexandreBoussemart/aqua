@@ -104,7 +104,7 @@ css-watch: ## Recompile le SCSS à chaque modification
 	$(DC) run --rm assets --watch
 
 ##@ Impression 3D
-impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (impression-3d/boitier-reef-pi, roller-filter-triangle, feeder, osmolateur, sondes-temperature) + ensemble monté (stl/assemblage.stl / .3mf)
+impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (impression-3d/boitier-reef-pi, roller-filter-triangle, feeder, osmolateur, sondes-temperature, refuge) + ensemble monté (stl/assemblage.stl / .3mf)
 	@mkdir -p impression-3d/boitier-reef-pi/stl
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/boitier-reef-pi openscad/openscad:dev sh -c '\
 	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$2\"" -o "stl/$$3" $$1.scad || exit 1; }; \
@@ -155,6 +155,15 @@ impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (i
 	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl sondes.scad && \
 	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf sondes.scad'
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/sondes-temperature/stl/assemblage.3mf
+	@mkdir -p impression-3d/refuge/stl
+	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/refuge openscad/openscad:dev sh -c '\
+	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" -o "stl/$$2" couvercle-refuge.scad || exit 1; }; \
+	  r corps "1. Corps du couvercle noir.stl"; r pieds "2. Pieds d angle rouge - x4.stl"; r cadre "3. Cadre plexi rouge.stl"; \
+	  r capot "4. Capot ventilateur rouge.stl"; r boitier "5. Boitier de soudure noir.stl"; r capuchon "6. Capuchon GX-12 rouge.stl"; \
+	  r goupille "7. Goupilles clip rouge - x2.stl"; \
+	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl couvercle-refuge.scad && \
+	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf couvercle-refuge.scad'
+	python3 -I scripts/tools/3mf_opaque.py impression-3d/refuge/stl/assemblage.3mf
 
 ##@ Base de données
 db: ## Client MariaDB dans le conteneur (base aqua)

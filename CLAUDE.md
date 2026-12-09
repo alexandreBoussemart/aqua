@@ -34,7 +34,7 @@ tests/                       Unit/ (PHPUnit ; Unit/Cron : crons sur SQLite en m�
 assets/src/scss/             sources CSS (base.scss = sous-ensemble Bootstrap 3 / Gentelella utilisé, reef.scss = thème)
 public/build/js/             app.js (script commun sans dépendance), reef-ui.js, reef-charts.js, filtre-rouleau-3d.js, vendor/
 var/                         state/ (cache d'état), status/ (interrupteurs), backup/, cache/, log/
-impression-3d/               pièces à imprimer, 5 dossiers au même format (README.md, *.scad, apercu*.png, stl/ = STL numérotés avec la couleur + assemblage.stl/.3mf, svg/ si besoin ; index dans impression-3d/README.md) : boitier-reef-pi/ (boitier-connecteurs.scad, boitier-pi.scad, decor.scad = scènes récifales d'après public/build/img, ensemble.scad = ensemble monté en couleurs ; plus de plaque ni de boîtier du Pi : Pi nu, convertisseur et ventilateur dans le boîtier des connecteurs), roller-filter-triangle/ (Rollermat 113 mm de l'utilisateur replié en V pour la décante 23 × 32 cm, filter-triangle.scad, noms en anglais, sources/ = les 2 supports 113 mm d'origine ; l'ancien roller-filter/ en U supprimé, copie dans ~/Downloads), feeder/ (nourrisseur.scad, version extérieure : socle hors de l'aquarium + potence collée (pince vitre 8 ou 10 mm, tube de descente à 50°), couvercle à godet de dessiccant + capuchon au poisson-clown, disque 12 alvéoles Ø 5 ou 3,5, trémie, moteur N20 12 V 10 tr/min (`n20_long`) ⇒ 0,5 s = 1 alvéole), osmolateur/ (support des flotteurs), sondes-temperature/ (DS18B20 eau et air, sondes.scad reprend les modules d'osmolateur.scad par use<>)
+impression-3d/               pièces à imprimer, 6 dossiers au même format (README.md, *.scad, apercu*.png, stl/ = STL numérotés avec la couleur + assemblage.stl/.3mf, svg/ si besoin ; index dans impression-3d/README.md) : boitier-reef-pi/ (boitier-connecteurs.scad, boitier-pi.scad, decor.scad = scènes récifales d'après public/build/img, ensemble.scad = ensemble monté en couleurs ; plus de plaque ni de boîtier du Pi : Pi nu, convertisseur et ventilateur dans le boîtier des connecteurs), roller-filter-triangle/ (Rollermat 113 mm de l'utilisateur replié en V pour la décante 23 × 32 cm, filter-triangle.scad, noms en anglais, sources/ = les 2 supports 113 mm d'origine ; l'ancien roller-filter/ en U supprimé, copie dans ~/Downloads), feeder/ (nourrisseur.scad, version extérieure : socle hors de l'aquarium + potence collée (pince vitre 8 ou 10 mm, tube de descente à 50°), couvercle à godet de dessiccant + capuchon au poisson-clown, disque 12 alvéoles Ø 5 ou 3,5, trémie, moteur N20 12 V 10 tr/min (`n20_long`) ⇒ 0,5 s = 1 alvéole), osmolateur/ (support des flotteurs), sondes-temperature/ (DS18B20 eau et air, sondes.scad reprend les modules d'osmolateur.scad par use<>), refuge/ (couvercle-refuge.scad d'après le .skp de l'utilisateur dans sources/ ; corps 179 × 162 + 4 pieds d'angle séparés pour tenir sur le plateau)
 docker/                      Dockerfile (cibles dev/prod), conf Apache, entrypoint, faux GPIO, sondes factices, build CSS
 ```
 
@@ -184,6 +184,62 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 - **README.md à jour à chaque évolution** (demande de l'utilisateur) : la partie « Fonctionnalités » explique toutes les fonctionnalités, page par page, pour l'utilisateur ; toute fonctionnalité ajoutée, modifiée ou supprimée y est reportée dans le même changement (avec les commandes `make` nouvelles).
 
 ## Journal des échanges
+
+- **2026-12-09** — Couvercle du refuge : plexi de **4 mm** (`plexi_ep = 4`, au lieu de 3 supposé) : cadre et rainure du clip
+  1 mm plus loin du fond ; collisions revérifiées.
+
+- **2026-12-09** — Couvercle du refuge : ventilateur de l'utilisateur **80 × 80 × 10** (au lieu de 25) : `vent = [80, 10]`,
+  capot ramené à 99 × 99 × 18 ; collisions revérifiées.
+
+- **2026-12-09** — Couvercle du refuge, 3e version : **tout tient sur le plateau** (« ça rentre pas » : refuge de
+  181 × 161 à l'extérieur, avec un **rebord de 10 mm** en haut tout autour). Idée de l'utilisateur : pieds et côtés
+  séparés. **Corps** de 179 × 162 × 23 sans montants (`corps()`), **4 pieds d'angle rouges** (`pied()`, repère monté :
+  coin du rebord en (0, 0), son dessus à z = 0) : cornière en L de 3 mm (branches de 26 mm) qui emboîte le coin du
+  corps et descend de 11 mm autour du coin du rebord, cale de 1,5 mm contre le bout du corps (179 centré sur 181),
+  **bloc d'angle** triangulaire de 18 mm posé sur le rebord qui porte le corps (bas du corps à 11 mm, dessus à 34 :
+  hauteurs du modèle d'origine), **ergots** de clip (Ø 3, 0,5 mm) dans des creux des parois du corps, bulles
+  gravées. Pieds imprimés couchés sur la face extérieure de la branche y (2 droits + 2 en miroir dans un STL). Plexi
+  172 × 155, cadre 174 × 157 ; décor, ventilateur et boîtier recadrés. STL renumérotés de 1 à 7 ; collisions
+  vérifiées avec un refuge schématique (volume nul) ; surplombs : plafonds de gravure et départ des arrondis
+  (< 1 mm) seulement. L'épaisseur réelle du rebord n'est pas connue : les pieds l'entourent avec 0,5 mm de jeu.
+
+- **2026-12-09** — Couvercle du refuge, 2e version (demandes de l'utilisateur) :
+  - **Plexi tenu par un cadre** rouge de 7 mm (choix de l'utilisateur parmi rainure / cadre / plexi plus haut) : le
+    plexi reste posé sur les rebords, le cadre se clipse dessous (bourrelet de 0,8 mm dans une rainure triangulaire de
+    1 mm des parois, haut à 45°) et cache sa tranche ; pas de colle, 2 encoches pour le déclipser. Le cadre fait
+    186 × 162 (plus grand que le plateau, comme le couvercle).
+  - **Ventilateur 80 × 80 × 25 en 12 V au centre** (`vent_uv`, choix de l'utilisateur) : grille d'aspiration dans le
+    fond (anneaux et rayons courbes), fentes d'entrée d'air en pointe dans les 4 parois entre le fond et le plexi.
+    **Capot-grille rouge** avec poisson-clown sur le moyeu, 4 pattes à clip aux coins (sans vis) : le ventilateur
+    est pris entre le couvercle et le capot. Ses fils passent par la grille et l'espace des LED jusqu'au boîtier de
+    soudure, en parallèle du ruban.
+  - **Trou des fils Ø 10** (au lieu de 8) : le trou du fond du boîtier existait déjà (l'utilisateur ne l'avait pas
+    vu).
+  - Décor recadré autour du capot. « Sans support au max » : poissons et coraux **gravés au trait** de 1,2 mm
+    (`decor_trait()`, `trait_grav`) au lieu de silhouettes pleines, donc des ponts de 1,2 mm au lieu de 30 mm sur
+    la face du plateau.
+  - STL renumérotés de 1 à 6 (cadre et capot ajoutés). Collisions vérifiées (volume nul), surplombs : seulement les
+    plafonds des gravures.
+
+- **2026-12-09** — **Couvercle du refuge** (`impression-3d/refuge/`, demande de l'utilisateur, d'après son modèle SketchUp
+  `couvercle refuge.skp` du Bureau, cotes extraites par un script Ruby dans une 2e instance de SketchUp, copie dans
+  `sources/`) : plateau 191 × 167 (plus grand que le plateau 180 : « reste sur 191 je vais me débrouiller »), parois de
+  23 mm, 4 montants en L 20 × 20 jusqu'à 45 mm (l'angle à 46 ramené à 45), tablettes triangulaires à 32-34 mm portées
+  par un gousset à 45°. Monté à l'envers de l'impression (fond = dessus, ruban LED dessous) : **rebords du plexi** tout
+  autour, dessus à **10 mm du fond** (plexi 184 × 160 × 3 supposé, collé), dessous à 45° ; congé de 2 mm fond-parois,
+  arête du plateau chanfreinée, entrée chanfreinée au bout des montants. **Décor gravé** en miroir sur la face du
+  plateau (`decor()` : coraux, poisson-clown, chirurgien, chelmon, bulles, « REFUGE », modules de `decor.scad`).
+  **Boîtier de soudure** 36 × 60 × 28 sur le dessus (`boite_uv` côté gauche vu de dessus), trou des fils Ø 8, tenu par
+  **2 goupilles à clip** passées depuis la cavité (crochet fendu sous le couvercle), capuchon rouge à **embase GX-12 4
+  broches** (éclairage refuge : 1 = −12 V, 2 = +12 V). Hypothèses par défaut (questions refusées) : plexi 3 mm,
+  boîtier près d'un petit côté. Surplombs : seulement les plafonds de gravure (≈ 3 000 mm² de ponts à 0,6 mm) ;
+  collisions vérifiées (volume nul). `make impression-3d`, Téléchargements « Couvercle refuge - à imprimer ».
+
+- **2026-12-09** — Pause du **filtre à rouleau** (demande de l'utilisateur) : ajouté à `Equipment::PAUSABLE` (effet « aucune
+  avance du papier »), donc mis en pause par « Changement d'eau » et bouton « Pause filtre à rouleau » (icône fa-film) dans les
+  Actions rapides, avec ✕. Le cron, pendant la pause, passe en `state_97` sans lire le niveau et remet à zéro le début du
+  niveau haut (le délai repart à la reprise). Durée `timer_filtre_rouleau` (25 min, migration 044, Configuration › Durées de
+  pause). Routes pause/reprise, smoke E2E et README mis à jour ; test `testNoAdvanceDuringPauseAndHighLevelRestartsAfterIt`.
 
 - **2026-12-08** — CI rouge sur PHPStan (`staticMethod.alreadyNarrowedType`) : retrait dans `PausesTest` de
   l'`assertSame` comparant les clés de `Equipment::PAUSABLE` et `PAUSE_EFFECTS` (constantes, donc toujours vrai) ;
