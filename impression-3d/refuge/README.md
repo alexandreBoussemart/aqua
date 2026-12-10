@@ -1,7 +1,7 @@
 # Couvercle du refuge
 
 Couvercle du refuge avec l'**éclairage LED** dessous, protégé par une **plaque de plexi** tenue par un cadre, **ventilé**
-par un ventilateur de 80 × 80. Le **boîtier de soudure** de l'éclairage est sur le dessus, et le câble s'y débranche
+par un ventilateur de 60 × 60. Le **boîtier de soudure** de l'éclairage est sur le dessus, et le câble s'y débranche
 par une **embase GX-12**. Il reprend le modèle SketchUp de l'utilisateur (`sources/couvercle refuge.skp`). Source
 paramétrable : `couvercle-refuge.scad`.
 
@@ -30,7 +30,7 @@ paramétrable : `couvercle-refuge.scad`.
   - le cadre cache la tranche du plexi et les rebords. Il n'y a pas de colle, et le plexi se démonte pour le
     nettoyer.
 - **Ventilation** :
-  - un **ventilateur 80 × 80 × 10 en 12 V**, au centre du dessus, aspire l'air chaud de l'espace des LED (entre le
+  - un **ventilateur 60 × 60 × 10 en 12 V**, au centre du dessus, aspire l'air chaud de l'espace des LED (entre le
     fond et le plexi) à travers une grille du fond ;
   - l'air frais entre par des **fentes** dans les 4 parois, dans ce même espace, au-dessus du plexi ;
   - le ventilateur est pris sous un **capot-grille rouge**, avec un poisson-clown sur le moyeu. Le capot est
@@ -56,7 +56,7 @@ paramétrable : `couvercle-refuge.scad`.
 | `1. Corps du couvercle noir.stl` | corps : rebords du plexi, 4 colonnes d'angle (vis du cadre et des pieds), fentes d'aération, grille du ventilateur, passages fraisés des vis du capot et du boîtier, décor gravé | 179 × 162 × 23 | dessus sur le plateau, tel qu'exporté. Sans support : dessous des rebords à 45°, fentes en pointe ; seuls les plafonds des gravures au trait, à 0,6 mm, sont de petits ponts (1,2 mm, 2,5 mm pour les lettres), et le haut des 8 avant-trous horizontaux des pieds (Ø 1,7) |
 | `2. Pieds d angle rouge - x4.stl` | les 4 pieds : 2 droits et 2 en miroir (coins opposés), bulles gravées | 75 × 97 × 29 | couchés sur leur face extérieure, tels qu'exportés, sans support (bloc d'angle en pente à 45° vers le haut ; trou de vis de la branche x horizontal, Ø 2,4) |
 | `3. Cadre plexi rouge.stl` | cadre du plexi, 4 trous fraisés dans les angles | 172 × 155 × 3 | à plat, face vue (chanfreinée) sur le plateau |
-| `4. Capot ventilateur rouge.stl` | capot-grille du ventilateur, 4 bossages d'angle avec avant-trous, poisson-clown gravé | 99 × 99 × 12 | grille sur le plateau |
+| `4. Capot ventilateur rouge.stl` | capot-grille du ventilateur, 4 bossages d'angle avec avant-trous, poisson-clown gravé | 79 × 79 × 14 | grille sur le plateau |
 | `5. Boitier de soudure noir.stl` | boîtier, trou des fils, 2 plots de vis dans la cavité, poisson-clown gravé sur le flanc | 36 × 60 × 28 | fond sur le plateau |
 | `6. Capuchon GX-12 rouge.stl` | ferme la cavité, trou de l'embase GX-12 avec un bossage dessous, poisson-clown gravé | 36 × 60 × 5 | dessus sur le plateau |
 
@@ -67,7 +67,7 @@ imprimer**.
 
 - Plaque de plexi de **172 × 155 × 4 mm**, **les 4 coins coupés à 45° à 17 mm** sur chaque bord (place des
   colonnes d'angle).
-- Ventilateur **80 × 80 × 10 mm, 12 V** (2 fils).
+- Ventilateur **60 × 60 × 10 mm, 12 V** (2 fils). Le capot laisse 2 mm de jeu en largeur et en hauteur.
 
 ## Visserie
 
