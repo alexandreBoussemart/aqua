@@ -4,7 +4,7 @@
 // la carte d'extension GPIO en T dans le fond, convertisseur 12 V → 5 V vissé sur le flanc gauche (fentes d'entrée
 // d'air), ventilateur 40 mm 12 V en extraction sur le flanc droit ; au-dessus, une étagère amovible (posée sur des
 // appuis des flancs, calée par le couvercle) porte les 2 modules 4 relais (l'un derrière l'autre) et, à côté, le
-// **Raspberry Pi 4 nu**, clipsé en dernier sur ses pions (rien au-dessus : microSD, nappe et USB-C accessibles
+// **Raspberry Pi 4 nu**, vissé en dernier sur ses plots (rien au-dessus : microSD, nappe et USB-C accessibles
 // couvercle ouvert) ; une seule prise au dos (IN 12 V) ; fixé au meuble par 4 vis à bois Ø 4
 // fraisées dans le fond (posées avant les connecteurs et le convertisseur).
 // Même liste de connecteurs que la page Câblage › Connecteurs (src/Domain/Connectors.php).
@@ -71,14 +71,13 @@ collerette = 22;                      // dégagement autour (écrou de 19 sur pl
 /* [Raspberry Pi 4 nu, sur l'étagère à côté des relais, posé en dernier] */
 // composants vers le haut, en long (85 mm suivant la profondeur) ; connecteur GPIO vers les relais (la nappe descend
 // par une fente de l'étagère jusqu'à la carte en T), USB-C vers le flanc droit (câble coudé qui descend par une fente),
-// microSD vers la façade, USB / Ethernet vers l'arrière (inutilisés, Wi-Fi) ; 4 pions à clipser, sans vis
+// microSD vers la façade, USB / Ethernet vers l'arrière (inutilisés, Wi-Fi) ; vissé sur 4 plots (vis de 2 mm autotaraudeuses)
 pi = [85, 56];
 trous_pi = [[3.5, 3.5], [61.5, 3.5], [3.5, 52.5], [61.5, 52.5]];   // plan officiel (repère : x bord microSD, y bord USB-C)
 pi_y0 = 70;             // bord microSD (y)
 usb_c_jeu = 9;          // bord USB-C du Pi → flanc droit : fiche coudée
 nappe_jeu = 8.5;        // carte relais → bord GPIO du Pi : fente de la nappe (fiche IDC 40 broches)
 entretoise_pi = 4;      // sous le Pi : soudures, support de microSD
-pion_pi_d = 2.4;        // trous Ø 2,7 du Pi
 coin_d = 10;            // tubes des vis du couvercle, dans les coins
 plot_support_d = 9;     // plots du fond sous les vis du support GPIO
 alim5_plot_d = 10;      // plots du convertisseur
@@ -106,7 +105,7 @@ fentes_pi_z = [83, 96];                         // par l'ajourage de l'étagère
 /* [2 modules 4 relais 5 V (75 × 55, trous Ø 3,1 aux coins), sur l'étagère amovible, l'un derrière l'autre] */
 // étagère (plaque ajourée à la forme de l'intérieur) posée sur 2 appuis des flancs (dessous à 45°), calée par
 // 4 butées qui touchent le couvercle fermé : pas de loquet, elle se sort par le haut avec les relais et le Pi.
-// Cartes relais en travers, relais vers le haut, clipsées sur 4 pions imprimés chacune ; borniers de la carte avant
+// Cartes relais en travers, relais vers le haut, vissées sur 4 plots chacune (vis de 2 mm autotaraudeuses) ; borniers de la carte avant
 // vers la façade, de la carte arrière vers l'arrière (fils par les fentes de l'étagère), entrées IN au milieu
 relais = [75, 55, 17];         // carte : longueur (x, borniers sur ce bord), largeur (y), hauteur relais + carte
 trous_relais = [[3.5, 3.5], [71.5, 3.5], [3.5, 51.5], [71.5, 51.5]];   // entraxe 68 × 48 (mesuré)
@@ -118,7 +117,6 @@ etagere_y = 31.5;              // bord avant de l'étagère : derrière les GX-1
 appui = 3;                     // largeur des appuis (dessous à 45°)
 butees = [[8, 65.5], [8, 125.5], [largeur - 8, 45], [largeur - 8, 140]];   // butées Ø 6 sous le couvercle
 entretoise_relais = 4;         // sous la carte : soudures des broches
-pion_relais_d = 2.9;
 
 /* [Carte GPIO en T (« GPIO Extension Board », mesurée sur photo quadrillée, échelle prise sur le pas de 2,54 des broches)] */
 longueur_carte = 72;    // du bord arrière (connecteur de nappe) au bout du pied
@@ -328,7 +326,7 @@ module boitier() {
     }
 }
 
-// étagère des relais et du Pi (imprimée à plat, pions et butées vers le haut, dans le sens du montage) : forme de
+// étagère des relais et du Pi (imprimée à plat, plots et butées vers le haut, dans le sens du montage) : forme de
 // l'intérieur du boîtier derrière les GX-12 (se centre entre les parois et les tubes des coins), ajourée sous les
 // cartes ; fentes pour les fils des borniers (devant et derrière, ouvertes sur le bord), des entrées (entre les cartes),
 // la nappe (entre les relais et le Pi) et le câble USB-C (côté flanc droit)
@@ -348,21 +346,18 @@ module etagere_relais() {
         fente(fente_nappe);
         fente(fente_usb);
     }
-    for (y = relais_y, t = trous_relais) translate([relais_x + t[0], y + t[1], 0]) pion(pion_relais_d, entretoise_relais, 8);
-    for (t = trous_pi) let(q = sur_pi(t)) translate([q[0], q[1], 0]) pion(pion_pi_d, entretoise_pi, 7);
+    for (y = relais_y, t = trous_relais) translate([relais_x + t[0], y + t[1], 0]) plot_vis(entretoise_relais, 8);
+    for (t = trous_pi) let(q = sur_pi(t)) translate([q[0], q[1], 0]) plot_vis(entretoise_pi, 7);
     h = hauteur - etagere_z - 0.5;   // jusqu'au couvercle, 0,5 de jeu
     for (b = butees) translate([b[0], b[1], 0]) { cylinder(d = 6, h = h); cylinder(d1 = 8, d2 = 6, h = ep + 2); }
 }
-// pion à clipser : entretoise (pied Ø pied), tige fendue Ø d, ergot conique ; carte de 1,6
-module pion(d, entretoise, pied) {
+// plot à vis sous une carte : pied évasé (Ø pied → 6), dessus à etagere_ep + entretoise, avant-trou de vis de 2 mm
+// autotaraudeuse sur toute la hauteur (M2 × 6 : 1,6 de carte, ≈ 4,4 dans le plot)
+module plot_vis(entretoise, pied) {
     e = etagere_ep + entretoise;
     difference() {
-        union() {
-            cylinder(d1 = pied, d2 = 6, h = e);
-            cylinder(d = d, h = e + 1.6 + 0.2);
-            translate([0, 0, e + 1.8]) cylinder(d1 = d + 0.6, d2 = d - 0.9, h = 1.6, $fn = 24);
-        }
-        translate([-0.4, -3, e - 1]) cube([0.8, 6, 6]);
+        cylinder(d1 = pied, d2 = 6, h = e);
+        translate([0, 0, -1]) cylinder(d = avant_trou, h = e + 2, $fn = 16);
     }
 }
 // relais schématiques (vue d'ensemble seulement), dans le repère de l'étagère
@@ -531,7 +526,7 @@ assert(pi_z + 1.5 + 16 <= hauteur - 1, "prises USB du Pi contre le couvercle");
 assert(pi_y0 - 3 >= etagere_y && pi_y0 + pi[0] + 2.5 <= profondeur - paroi - 1, "Pi hors de l'étagère");
 for (c = coins) assert(c[0] < pi_xg - coin_d / 2 - 0.4 || c[0] > pi_xd + coin_d / 2 + 0.4 || c[1] < pi_y0 - coin_d / 2 - 0.4 || c[1] > pi_y0 + pi[0] + 2.5 + coin_d / 2 + 0.4, "Pi sur un tube des coins");
 assert(fente_usb[2] - fente_usb[0] >= 4, "fente du câble USB-C trop étroite");
-for (t = trous_pi) let(q = sur_pi(t)) assert(q[0] - 3.5 >= fente_nappe[2], "pion du Pi sur la fente de la nappe");
+for (t = trous_pi) let(q = sur_pi(t)) assert(q[0] - 3.5 >= fente_nappe[2], "plot du Pi sur la fente de la nappe");
 // butées : hors des cartes, du Pi et des fentes, sur l'étagère
 for (b = butees) {
     assert(b[0] - 4 >= paroi + 0.4 && b[0] + 4 <= largeur - paroi - 0.4, "butée hors de l'étagère");
