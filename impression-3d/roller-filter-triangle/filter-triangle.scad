@@ -209,6 +209,19 @@ module bac() {
 // ---------------------------------------------------------------- supports de rouleau (4 plaques)
 // Profil de la plaque sous la tête (u = distance au milieu du filtre, z)
 plaque_pts = [[36, 190], [131, 190], [131, 170], [86, 100], [68, 80], [42, 80], [36, 90]];
+// Crochets de la fixation sur la vitre (4. Filter Holder - P2) : sur le bac d'origine, 2 crochets sortent de la paroi
+// côté vitre et P2 (une poche ouverte en haut à chaque bout) s'y suspend : il porte tout le filtre. Ici la paroi
+// s'arrête à la lèvre et les plaques côté vitre sont devant : les crochets d'origine sont repris tels quels (demande
+// de l'utilisateur : même forme que l'original), découpés dans le bac d'origine (printables.com/model/80776,
+// « 1. Kosz.stl », pièces de droite décalées de -37 comme la fixation) à partir de la face extérieure des plaques
+// (x 96,2) : socle de 30 mm jusqu'à z 151,9 avec son congé, tige de 21 mm (dessous en pente), tête de 30 × 3,2 mm de
+// z 144 à 158,9. Fichier : sources/Crochets P2 - bac d origine.stl (repère du filtre). Impression : la tête déborde
+// de la tige de 4,5 mm de chaque côté → supports sous la tête (plaque à plat).
+crochet_u = [36, 80];                // bande de chaque crochet (distance au milieu) : sur la plaque (bord à u = 36)
+module crochet(s) intersection() {
+    import(str(ORIG, "Crochets P2 - bac d origine.stl"));
+    translate([90, s > 0 ? crochet_u[0] : -crochet_u[1], 100]) cube([30, crochet_u[1] - crochet_u[0], 80]);
+}
 nervure = 2.4;      // largeur du rebord raidisseur
 z_nervure = 174;    // pas de rebord au-dessus (place du support moteur et des clamps)
 
@@ -238,7 +251,7 @@ module support(rouleau, cote) {
             tete(rouleau, x);
             en_x(x[0], x[1]) profil_plaque(s);
             if (cote == "gauche") en_x(x[0] - h_reb, x[0] + 0.01) rebord(s);
-            else                  en_x(x[1] - 0.01, x[1] + h_reb) rebord(s);
+            else                  { en_x(x[1] - 0.01, x[1] + h_reb) rebord(s); crochet(s); }
         }
         for (v = vis) goutte_x(s * v[0], v[1], x[0] - 10, x[1] + 10) goutte_bas(d_trou_pion);   // même forme que les pions
         // passage des fils du moteur dans l'axe des passe-câbles de la paroi (plaques du rouleau sale)
@@ -383,3 +396,6 @@ echo(flotteur_reglage = [flotteur_z_min, flotteur_z_max], bascule = [flotteur_z_
 // trou des fils dans les plaques du rouleau sale : loin des pions de collage et du rebord
 for (v = vis) assert(norm([v[0] - pc_axe[0], v[1] - pc_axe[1]]) >= trou_cable_d / 2 + 5 + 2, "trou des fils sur un pion de la plaque");
 echo(trou_fils_plaques = pc_axe);
+// crochets de P2 (socle de u 35,7 à 72,1, z 137,9 à 158,9) : hors des pions et des passe-câbles de la plaque
+for (v = vis) assert(v[1] + d_trou_pion / 2 < 137.8 || v[0] - d_pion / 2 > 72.1 + 0.5, "crochet de P2 sur un pion");
+assert(abs(pc_plaque[1]) - 6 > 72.1, "crochet de P2 sur les passe-câbles de la plaque");

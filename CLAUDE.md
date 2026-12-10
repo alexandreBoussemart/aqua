@@ -185,6 +185,15 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 
 ## Journal des échanges
 
+- **2026-12-10** — Filtre à rouleau : il manquait les **2 crochets** sur lesquels se suspend le support de la
+  fixation sur la vitre (4. Filter Holder - P2, une poche à chaque bout ; crochets sur la paroi du bac d'origine,
+  perdus au passage au bac en V). Le bac s'arrête à la lèvre et les plaques côté vitre sont devant : crochets moulés
+  sur les 2 plaques « right ». Premier jet en T sans support, puis (demande de l'utilisateur) **forme d'origine**,
+  découpée dans `1. Kosz.stl` (printables 80776, fourni par l'utilisateur ; téléchargement direct bloqué) à partir de
+  la face des plaques → `sources/Crochets P2 - bac d origine.stl`, `crochet()` l'importe ; **supports sous la tête**
+  (accepté par l'utilisateur). P2 repose dessus comme sur l'original (contact, volume nul). Notice (étapes 1 et 5,
+  vue de détail), README ; les 2 plaques à réimprimer dans Téléchargements.
+
 - **2026-12-10** — Couvercle du refuge : **vis au lieu des clips** (demande de l'utilisateur) : vis de 2 mm
   autotaraudeuses à tête fraisée (`passage_fraise`, avant-trous Ø 1,7). Capot du ventilateur : pattes à clip remplacées
   par 4 vis M2 × 10 passées côté LED dans ses bossages ; boîtier de soudure : goupilles supprimées (STL 7 retiré),

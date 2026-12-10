@@ -29,9 +29,9 @@ mise en place et tuyaux), brochage du GX-12 n° 3 « Filtre », vérifications �
 |---|---|---|---|
 | `1. Tank triangle 113mm black - reprint.stl` | bac en V (avec les 12 pions des plaques et le bord de déversement) | 151 × 176 × 174 | debout, ouverture en haut, **sans support** : rien au-delà de 45° (vérifié sur le STL) : pentes à 20° de la verticale, dessous du bec à ≈ 48°, bourrelet des lèvres raccordé aux parois par un chanfrein à 45°, pions, cales et bossages en goutte pointe en bas, trous horizontaux (tiges, languette) et haut des fentes en goutte pointe en haut, dessous de la languette chanfreiné |
 | `2. Clean Roll Holder triangle left black - reprint.stl` | rouleau propre, plaque côté moteur | 143 × 95 × 9 | à plat (rebord vers le haut) |
-| `2. Clean Roll Holder triangle right black - reprint.stl` | rouleau propre, plaque côté flotteur | 143 × 95 × 6 | à plat |
+| `2. Clean Roll Holder triangle right black - reprint.stl` | rouleau propre, plaque côté flotteur, **crochet de la fixation sur la vitre** (4. P2, forme d'origine) | 143 × 95 × 15 | à plat, **supports sous la tête du crochet** (elle déborde de 4,5 mm de chaque côté de la tige) |
 | `3. Dirty Roll Holder triangle left motor black - reprint.stl` | rouleau sale, plaque du support moteur | 136 × 95 × 9 | à plat |
-| `3. Dirty Roll Holder triangle right black - reprint.stl` | rouleau sale, plaque côté flotteur | 136 × 95 × 6 | à plat |
+| `3. Dirty Roll Holder triangle right black - reprint.stl` | rouleau sale, plaque côté flotteur, **crochet de la fixation sur la vitre** (4. P2, forme d'origine) | 136 × 95 × 15 | à plat, **supports sous la tête du crochet** (elle déborde de 4,5 mm de chaque côté de la tige) |
 
 ### Flotteur vertical (celui de l'osmolateur) : 3 pièces de plus
 
@@ -140,7 +140,15 @@ par-dessus le papier ou les rouleaux. Côté moteur comme l'original : le jet ne
   est plus profond) : le support du flotteur commence à 39 mm du fond. Régler la hauteur de déclenchement avec les
   entretoises (P4) après un essai en eau, en restant bien sous la crête du bord de déversement (125 mm) : le flotteur doit faire avancer le papier avant que
   l'eau ne passe par le déversoir.
-- **Fixation sur la vitre** : inchangée, sur la même languette ; la plaque P5 est réglable en hauteur.
+- **Fixation sur la vitre** : pièces inchangées. Le support **P2** (Filter Mount) a une poche ouverte en haut à
+  chaque bout : sur le bac d'origine, 2 crochets sortent de la paroi et on y descend P2, qui porte tout le filtre.
+  Sur le bac en V, la paroi s'arrête à la lèvre et les plaques côté vitre sont devant : **les 2 crochets d'origine
+  sont moulés sur les 2 plaques « right »**, de **la même forme** (découpés dans le bac d'origine, `1. Kosz.stl` de
+  printables.com/model/80776, à partir de la face des plaques : `sources/Crochets P2 - bac d origine.stl`) : socle
+  de 30 mm avec son congé, tige de 21 mm au dessous en pente, tête de 30 × 3,2 mm, de 138 à 159 mm du dessous du
+  bac, centrés à 54 mm du milieu. P2 s'y pose comme sur l'original (vérifié : contact sans chevauchement, même
+  jeu). Descendre P2 sur les 2 crochets, puis P3, P4, P5 (réglable en hauteur), P7 et P9 comme d'origine. Le poids
+  du filtre passe par les collages des plaques sur les pions du bac.
 
 ## Modifier
 
