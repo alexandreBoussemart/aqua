@@ -4,27 +4,30 @@
 // Refuge : 181 × 161 à l'extérieur du rebord du haut (rebord de 10 mm tout autour). Un couvercle d'une pièce qui
 // l'entoure ferait 188 × 168 : trop grand pour le plateau de 180. Il est donc en 5 pièces :
 // - corps de 179 × 162 × 23, monté à l'envers de l'impression : le fond est le DESSUS, le ruban LED se colle dessous ;
-// - 4 pieds d'angle rouges (cornières), séparés : ils emboîtent les coins du corps (clip par un ergot), descendent de
+// - 4 pieds d'angle rouges (cornières), séparés : ils emboîtent les coins du corps (2 vis chacun), descendent de
 //   11 mm autour des coins du rebord du refuge et se posent dessus par un bloc d'angle. Comme sur le modèle d'origine,
 //   le dessus est à 34 mm au-dessus du rebord et le bas du corps à 11 mm : espace d'air et passage des tuyaux tout
 //   autour, sauf aux angles.
-// Plexi : posé sur des rebords tout autour, 10 mm sous le fond, et tenu par un cadre imprimé qui se clipse dans une
-// rainure des parois : le cadre cache la tranche du plexi, sans colle (plexi démontable pour le nettoyer).
+// Plexi (coins coupés à 45°) : posé sur des rebords tout autour, 10 mm sous le fond, et tenu par un cadre imprimé
+// vissé sur 4 colonnes d'angle : le cadre cache la tranche du plexi, sans colle (plexi démontable pour le nettoyer).
 // Ventilation : un ventilateur de 80 × 80 × 10 au centre du dessus extrait l'air chaud de l'espace des LED (entre le
 // fond et le plexi) à travers une grille du fond ; l'air frais entre par des fentes dans les parois, dans ce même
-// espace. Le ventilateur est pris sous un capot-grille rouge qui se clipse dans le corps par 4 pattes (sans vis).
+// espace. Le ventilateur est pris sous un capot-grille rouge vissé par 4 vis passées de l'intérieur (côté LED).
 // Dessus (face contre le plateau d'impression) : coraux, poissons (au trait) et « REFUGE » gravés en miroir (lus à
 // l'endroit une fois le couvercle retourné).
 // Boîtier de soudure (comme ceux du filtre à rouleau et de l'osmolateur) : posé sur le dessus, au-dessus du trou des
-// fils (Ø 10, vers l'espace des LED), tenu par 2 goupilles à clip passées depuis la cavité. Les fils du ruban et du
+// fils (Ø 10, vers l'espace des LED), tenu par 2 vis passées de l'intérieur (côté LED) dans 2 plots de sa cavité. Les fils du ruban et du
 // ventilateur (en parallèle : il tourne avec l'éclairage) se soudent sur une embase GX-12 4 broches vissée dans le
 // capuchon (connecteur « Éclairage refuge » : broche 1 = −12 V, 2 = +12 V) ; cavité remplie de silicone.
 //
 // Repère d'impression du corps : fond sur le plateau, z = 0 = face du dessus.
 // Vue de dessus une fois monté (u vers la droite, v vers le haut) : x = L − u, y = v.
 // Repère monté (ensemble, pied) : coin extérieur du rebord du refuge en (0, 0), haut du rebord à z = 0.
+// Visserie (demande de l'utilisateur : des vis au lieu des clips) : vis de 2 mm autotaraudeuses à tête fraisée
+// (avant-trous Ø 1,7, passages Ø 2,4 fraisés) : capot 4 × M2 × 10, boîtier 2 × M2 × 10, cadre 4 × M2 × 8,
+// pieds 4 × M2 × 10 (branche du flanc) et 4 × M2 × 12 (branche du bout).
 // Rendu des STL : make impression-3d → refuge/stl/
-// piece = "corps" | "pieds" | "pied" | "cadre" | "capot" | "boitier" | "capuchon" | "goupille" | "tout"
+// piece = "corps" | "pieds" | "pied" | "cadre" | "capot" | "boitier" | "capuchon" | "tout"
 
 use <../osmolateur/osmolateur.scad>        // poisson(l), arrondi(r)
 use <../boitier-reef-pi/decor.scad>        // coraux, poissons, gravure_decor(p)
@@ -50,8 +53,7 @@ coin = 26;              // longueur des branches des pieds le long du corps
 pied_ep = 3;
 pied_bas = 11;          // les pieds descendent de 11 mm autour du rebord du refuge
 bloc = 18;              // bloc d'angle posé sur le rebord (triangle de 18 mm), porte le corps
-ergot = [1.5, 0.5];     // rayon, saillie (clip dans un creux des parois du corps)
-ergot_dx = 13;          // position des ergots le long des branches, depuis le coin du corps
+vis_pied = [[13, 9], [13, 13]];   // vis des branches : [distance au bout du corps, profondeur sous le dessus] (flanc, bout)
 
 /* [Plexi et cadre] */
 plexi_ep = 4;
@@ -62,7 +64,9 @@ plexi = [int[0] - 2 * jeu_plexi, int[1] - 2 * jeu_plexi];
 cadre_l = 7;            // largeur du cadre (cache la tranche du plexi et les rebords)
 cadre_ep = 3;
 jeu_cadre = 0.3;
-clip = 0.8;             // bourrelet du cadre dans la rainure des parois (rainure de 1 mm)
+colonne = 16;           // colonnes d'angle (triangle de 16 mm) sous le cadre : vis du cadre et des pieds
+vis_cadre = 3.5;        // vis du cadre : à 3,5 mm des parois, dans chaque angle (fraisure hors du chanfrein du cadre)
+coupe_plexi = 17;       // coins du plexi coupés à 45° (17 mm sur chaque bord) : place des colonnes
 z_plexi = ep + plexi_dz;                // dessus des rebords = face du plexi côté LED
 z_cadre = z_plexi + plexi_ep;           // face du cadre contre le plexi
 
@@ -72,12 +76,15 @@ vent_uv = [101, 81];    // centre, vue de dessus
 grille_r = [13.5, 38];  // grille : moyeu plein, bord de l'ouverture
 capot_paroi = 2.4;
 capot_dessus = 2;
-patte_xy = 44.6;        // pattes du capot aux 4 coins, hors du ventilateur
-patte_d = 5;
-patte_trou = 5.4;
+vis_capot_xy = 44.6;    // vis du capot aux 4 coins, hors du ventilateur
 fente = [3, 3.5];       // fentes d'entrée d'air dans les parois (largeur, hauteur droite), haut en pointe à 45°
 fente_z = 4.5;
 fente_pas = 9;
+
+/* [Vis de 2 mm autotaraudeuses, tête fraisée] */
+avant_trou = 1.7;
+vis_passe = 2.4;
+fraisure = 4.4;         // Ø de la fraisure (tête M2 ≈ 3,8)
 
 /* [Gravure] */
 grav = 0.6;
@@ -90,9 +97,8 @@ paroi_b = 2.4;
 fond_b = 3;
 trou_fils = 10;         // fils du ruban et du ventilateur, vers l'espace des LED (y = +10 dans le boîtier)
 fils_y = 10;
-goupilles_y = [-22, 22];
-goupille_d = 5;
-goupille_trou = 5.4;
+vis_boite_y = [-22, 22];  // vis du boîtier (plots Ø 7 dans la cavité)
+plot_b = [7, 5];        // plots des vis du boîtier : Ø, hauteur au-dessus du fond
 gx_trou = 12.2;         // embase GX-12 : filetage M12 + jeu
 gx_y = -4;
 gx_bossage = [22, 1];
@@ -111,14 +117,15 @@ module tronc(s0, z0, s1, z1) hull() {
     translate([(L - s0[0]) / 2, (W - s0[1]) / 2, z0]) cube([s0[0], s0[1], 0.01]);
     translate([(L - s1[0]) / 2, (W - s1[1]) / 2, z1 - 0.01]) cube([s1[0], s1[1], 0.01]);
 }
-// anneau rectangulaire centré sur le couvercle, de profil triangulaire (vers l'extérieur de s, profondeur p, centré en z)
-module bourrelet(s, p, z) hull() {
-    translate([(L - s[0]) / 2, (W - s[1]) / 2, z - p]) cube([s[0], s[1], 2 * p]);
-    translate([(L - s[0]) / 2 - p, (W - s[1]) / 2 - p, z - 0.005]) cube([s[0] + 2 * p, s[1] + 2 * p, 0.01]);
-}
 // les 4 angles du couvercle, à partir de l'angle (0, 0)
 module aux_angles() for (mx = [0, 1], my = [0, 1]) translate([mx * L, my * W, 0]) mirror([mx, 0, 0]) mirror([0, my, 0]) children();
-module aux_coins_capot() for (sx = [-1, 1], sy = [-1, 1]) translate([sx * patte_xy, sy * patte_xy]) children();
+// passage de vis fraisé : traverse de z = 0 à e (vers +z), fraisure côté z = 0
+module passage_fraise(e) {
+    translate([0, 0, -1]) cylinder(d = vis_passe, h = e + 2, $fn = 20);
+    f = (fraisure - vis_passe) / 2;
+    translate([0, 0, -0.01]) cylinder(d1 = fraisure + 0.02, d2 = vis_passe, h = f + 0.01, $fn = 24);
+}
+module aux_coins_capot() for (sx = [-1, 1], sy = [-1, 1]) translate([sx * vis_capot_xy, sy * vis_capot_xy]) children();
 
 // grille ronde (2D, centrée) : ouvertures en anneaux, moyeu plein, rayons courbes comme les pales
 module grille_2d(r0, r1) {
@@ -134,7 +141,7 @@ module grille_2d(r0, r1) {
 }
 
 // ---------------------------------------------------------------- décor du dessus (vue de dessus, u × v = 191 × 167)
-// hors du boîtier (u 7-43, v 51-111) et du capot du ventilateur (u 52-150, v 32-130 avec les pattes)
+// hors du boîtier (u 7-43, v 51-111) et du capot du ventilateur (u 52-150, v 32-130 avec les bossages)
 module decor(couche) {
     k = 0.22;
     // récif bas le long du bord (5 mm), sous le boîtier et le capot
@@ -177,20 +184,19 @@ module corps() {
         }
         // intérieur
         translate([ep, ep, ep]) cube([int[0], int[1], h_paroi]);
-        // rainure du clip du cadre dans les parois
-        bourrelet(int, 1, z_cadre + cadre_ep / 2);
         // fentes d'entrée d'air, dans l'espace des LED (entre le fond et le plexi), hors des pieds
         for (x = [coin + 4 : fente_pas : L - coin - 4]) for (y = [-1, W - ep - 1]) translate([x, y, fente_z]) fente_3d(ep + 2, [0, 1, 0]);
         for (y = [coin + 4 : fente_pas : W - coin - 4]) for (x = [-1, L - ep - 1]) translate([x, y, fente_z]) fente_3d(ep + 2, [1, 0, 0]);
-        // creux des ergots des pieds
-        aux_angles() for (p = [[ergot_dx, -ergot[1] - ergot[0] + 0.9], [-ergot[1] - ergot[0] + 0.9, ergot_dx]])
-            translate([p[0], p[1], h_paroi / 2]) sphere(r = ergot[0] + 0.2, $fn = 24);
-        // trou des fils et des goupilles du boîtier de soudure
+        // trou des fils du boîtier de soudure, passages fraisés (côté LED) des vis du boîtier et du capot
         translate([bxy[0], bxy[1] + fils_y, -1]) cylinder(d = trou_fils, h = ep + 2);
-        for (y = goupilles_y) translate([bxy[0], bxy[1] + y, -1]) cylinder(d = goupille_trou, h = ep + 2);
-        // ventilateur : grille d'aspiration et trous des pattes du capot
+        for (y = vis_boite_y) translate([bxy[0], bxy[1] + y, ep]) mirror([0, 0, 1]) passage_fraise(ep);
         translate([vxy[0], vxy[1], -1]) linear_extrude(ep + 2) mirror([1, 0]) grille_2d(grille_r[0], grille_r[1]);
-        translate([vxy[0], vxy[1], -1]) aux_coins_capot() cylinder(d = patte_trou, h = ep + 2);
+        translate([vxy[0], vxy[1], ep]) aux_coins_capot() mirror([0, 0, 1]) passage_fraise(ep);
+        // avant-trous des vis des pieds dans les parois (suite dans les colonnes)
+        aux_angles() {
+            translate([vis_pied[0][0], -1, vis_pied[0][1]]) rotate([-90, 0, 0]) cylinder(d = avant_trou, h = ep + 2, $fn = 16);
+            translate([-1, vis_pied[1][0], vis_pied[1][1]]) rotate([0, 90, 0]) cylinder(d = avant_trou, h = ep + 2, $fn = 16);
+        }
         // décor gravé sur le dessus (face contre le plateau), en miroir
         translate([L, 0, -0.01]) mirror([1, 0, 0]) linear_extrude(grav + 0.01) decor_trait();
     }
@@ -198,6 +204,16 @@ module corps() {
     difference() {
         translate([ep - 0.01, ep - 0.01, ep - 0.01]) cube([int[0] + 0.02, int[1] + 0.02, 2]);
         tronc([int[0] - 4, int[1] - 4], ep - 0.02, [int[0] + 0.04, int[1] + 0.04], ep + 2.01);
+    }
+    // colonnes d'angle (du fond au cadre) : avant-trous des vis du cadre (vertical) et des pieds (horizontaux)
+    difference() {
+        aux_angles() translate([0, 0, ep - 0.01]) linear_extrude(z_cadre - ep + 0.01)
+            polygon([[ep - 0.01, ep - 0.01], [ep + colonne, ep - 0.01], [ep - 0.01, ep + colonne]]);
+        aux_angles() {
+            translate([ep + vis_cadre, ep + vis_cadre, z_cadre - 6.5]) cylinder(d = avant_trou, h = 7, $fn = 16);
+            translate([vis_pied[0][0], -1, vis_pied[0][1]]) rotate([-90, 0, 0]) cylinder(d = avant_trou, h = ep + 6.5, $fn = 16);
+            translate([-1, vis_pied[1][0], vis_pied[1][1]]) rotate([0, 90, 0]) cylinder(d = avant_trou, h = ep + 6.5, $fn = 16);
+        }
     }
     // rebords du plexi : dessus à 10 mm du fond, dessous à 45° (sans support)
     difference() {
@@ -211,7 +227,8 @@ module corps() {
 // Coin extérieur du rebord du refuge en (0, 0), rebord en x > 0, y > 0, son dessus à z = 0. Le corps est en
 // x ≥ cx (cx = 1 : 179 centré sur 181), y ≥ −0,5, z de 11 à 34. Cornière en L de 3 mm de z = −11 à 34 (branches de
 // 26 mm), cale de 1,5 mm contre le bout du corps (côté x), bloc d'angle de 0 à 11 (posé sur le rebord, porte le
-// corps), ergots de clip dans les creux des parois. Imprimé couché sur la face extérieure de la branche y.
+// corps), 2 vis fraisées (branche y et branche x avec la cale) dans les colonnes d'angle du corps. Imprimé couché
+// sur la face extérieure de la branche y.
 cx = (refuge[0] - L) / 2;               // bout du corps par rapport à l'extérieur du rebord
 cy = -(W - refuge[1]) / 2;              // flanc du corps
 xi = -jeu_refuge;                       // face intérieure de la branche x (contre le rebord)
@@ -229,10 +246,10 @@ module pied() {
             translate([xi - 0.01, yi - 0.01, z_bas]) cube([cx - xi + 0.01 - 0.2, coin + 0.01, h_paroi]);
             // bloc d'angle : posé sur le rebord, porte le corps
             linear_extrude(z_bas) polygon([[xi - 0.01, yi - 0.01], [xi + bloc, yi - 0.01], [xi - 0.01, yi + bloc]]);
-            // ergots
-            translate([cx + ergot_dx, yi - ergot[0] + ergot[1], z_bas + h_paroi / 2]) sphere(r = ergot[0], $fn = 24);
-            translate([cx - 0.2 - ergot[0] + ergot[1], cy + ergot_dx, z_bas + h_paroi / 2]) sphere(r = ergot[0], $fn = 24);
         }
+        // vis fraisées : branche y (flanc du corps), branche x et cale (bout du corps)
+        translate([cx + vis_pied[0][0], yi - pied_ep, z_haut - vis_pied[0][1]]) rotate([-90, 0, 0]) passage_fraise(pied_ep + 0.5);
+        translate([xi - pied_ep, cy + vis_pied[1][0], z_haut - vis_pied[1][1]]) rotate([0, 90, 0]) passage_fraise(cx - xi + pied_ep + 0.5);
         // entrée chanfreinée sur le rebord (bas, côté intérieur)
         hull() {
             translate([xi, yi, -pied_bas + 1]) cube([coin, coin, 0.01]);
@@ -251,8 +268,8 @@ module fente_3d(e, n) {
 }
 
 // ---------------------------------------------------------------- cadre du plexi (imprimé à plat)
-// anneau de 7 mm qui appuie le plexi sur les rebords et cache sa tranche ; bourrelet de 0,8 mm tout autour qui se
-// clipse dans la rainure des parois ; arête intérieure chanfreinée côté vu ; 2 encoches pour le déclipser
+// anneau de 7 mm qui appuie le plexi sur les rebords et cache sa tranche ; vissé dans les angles sur les colonnes
+// du corps (4 vis fraisées côté vu) ; arête intérieure chanfreinée côté vu
 cadre_ext = [int[0] - 2 * jeu_cadre, int[1] - 2 * jeu_cadre];
 module cadre() translate([-(L - cadre_ext[0]) / 2, -(W - cadre_ext[1]) / 2, 0]) cadre_place();
 // dans le repère du couvercle (x, y), face vue à z = 0
@@ -263,20 +280,15 @@ module cadre_place() {
         // ouverture, chanfrein de 1,5 mm côté vu (face au plateau = face vue une fois monté)
         tronc([ext[0] - 2 * cadre_l + 3, ext[1] - 2 * cadre_l + 3], -0.01, [ext[0] - 2 * cadre_l, ext[1] - 2 * cadre_l], 1.5);
         translate([(L - ext[0]) / 2 + cadre_l, (W - ext[1]) / 2 + cadre_l, -1]) cube([ext[0] - 2 * cadre_l, ext[1] - 2 * cadre_l, cadre_ep + 2]);
-        // encoches pour un tournevis plat, au milieu des petits côtés
-        for (x = [(L - ext[0]) / 2 - 1, (L + ext[0]) / 2 - 2]) translate([x, W / 2 - 6, -1]) cube([3, 12, 1.8]);
-    }
-    difference() {
-        bourrelet(ext, clip, cadre_ep / 2);
-        translate([(L - ext[0]) / 2 + 1, (W - ext[1]) / 2 + 1, -1]) cube([ext[0] - 2, ext[1] - 2, cadre_ep + 2]);
-        for (x = [(L - ext[0]) / 2 - 2, (L + ext[0]) / 2 - 2]) translate([x, W / 2 - 7, -1]) cube([4, 14, cadre_ep + 2]);
+        // vis dans les angles, fraisées côté vu
+        aux_angles() translate([ep + vis_cadre, ep + vis_cadre, 0]) passage_fraise(cadre_ep);
     }
 }
 
 // ---------------------------------------------------------------- capot du ventilateur (posé sur le dessus, z = 0)
-// carré de 85,6 au-dessus du ventilateur, grille de soufflage, poisson-clown en relief sur le moyeu ; 4 pattes à clip
-// aux coins (hors du ventilateur) traversent le couvercle et s'encliquettent dessous : le ventilateur est pris entre
-// le couvercle et le capot. Imprimé dessus sur le plateau.
+// carré de 85,6 au-dessus du ventilateur, grille de soufflage, poisson-clown gravé sur le moyeu ; 4 bossages aux coins
+// (hors du ventilateur) avec avant-trous : 4 vis fraisées passées de l'intérieur du couvercle (côté LED) ; le
+// ventilateur est pris entre le couvercle et le capot. Imprimé dessus sur le plateau.
 module capot() {
     h = vent[1] + 0.2;
     difference() {
@@ -287,29 +299,22 @@ module capot() {
         translate([-capot_int / 2, -capot_int / 2, -1]) cube([capot_int, capot_int, h + 1]);
         translate([0, 0, h - 1]) linear_extrude(capot_dessus + 2) grille_2d(grille_r[0], grille_r[1]);
         translate([0, 0, h + capot_dessus - grav]) linear_extrude(grav + 0.01) mirror([1, 0]) poisson(22);
-    }
-    aux_coins_capot() rotate([180, 0, 0]) patte(ep);
-}
-
-// patte à clip, vers +z, à partir de z = 0 : traverse une épaisseur e, crochet fendu au bout
-module patte(e) {
-    crochet = [patte_d + 1, 2.2];
-    difference() {
-        union() {
-            translate([0, 0, -0.01]) cylinder(d = patte_d, h = e + 0.2 + 0.01);
-            translate([0, 0, e + 0.2]) cylinder(d1 = crochet[0], d2 = patte_d - 0.8, h = crochet[1]);
-        }
-        translate([-0.7, -5, e * 0.3]) cube([1.4, 10, e + crochet[1]]);   // fente : le crochet se serre au passage
+        aux_coins_capot() translate([0, 0, -1]) cylinder(d = avant_trou, h = 10, $fn = 16);   // M2 × 10 : 7 mm dans le bossage
     }
 }
 
 // ---------------------------------------------------------------- boîtier de soudure (posé sur le dessus, z = 0)
 module boitier() {
     difference() {
-        translate([-boite[0] / 2, -boite[1] / 2, 0]) linear_extrude(boite[2]) rect_arrondi([boite[0], boite[1]], 3);
-        translate([-cav_b[0] / 2, -cav_b[1] / 2, fond_b]) linear_extrude(boite[2]) rect_arrondi(cav_b, 1);
+        union() {
+            difference() {
+                translate([-boite[0] / 2, -boite[1] / 2, 0]) linear_extrude(boite[2]) rect_arrondi([boite[0], boite[1]], 3);
+                translate([-cav_b[0] / 2, -cav_b[1] / 2, fond_b]) linear_extrude(boite[2]) rect_arrondi(cav_b, 1);
+            }
+            for (y = vis_boite_y) translate([0, y, fond_b - 0.01]) cylinder(d = plot_b[0], h = plot_b[1] + 0.01);   // plots des vis
+        }
         translate([0, fils_y, -1]) cylinder(d = trou_fils, h = fond_b + 2);
-        for (y = goupilles_y) translate([0, y, -1]) cylinder(d = goupille_trou, h = fond_b + 2);
+        for (y = vis_boite_y) translate([0, y, -1]) cylinder(d = avant_trou, h = fond_b + plot_b[1] + 0.5, $fn = 16);   // M2 × 10 : 7 mm
         // poisson-clown gravé sur le flanc côté capot
         translate([boite[0] / 2 - grav, 0, boite[2] / 2]) rotate([90, 0, 90]) linear_extrude(grav + 0.01) poisson(26);
     }
@@ -332,12 +337,6 @@ module capuchon() {
     }
 }
 
-// goupille à clip : tête dans la cavité, traverse le fond du boîtier et celui du couvercle, crochet fendu dessous
-module goupille() {
-    cylinder(d = 9, h = 2, $fn = 12);
-    translate([0, 0, 2]) patte(fond_b + ep);
-}
-
 module pied_a_plat() rotate([90, 0, 0]) translate([0, -(yi - pied_ep), 0]) pied();
 
 // ---------------------------------------------------------------- vue d'ensemble (montée : dessus en haut)
@@ -348,7 +347,9 @@ module sur_dessus(uv) translate([cx + uv[0], cy + uv[1], z_haut]) children();
 module aux_pieds() for (mx = [0, 1], my = [0, 1]) translate([mx * refuge[0], my * refuge[1], 0]) mirror([mx, 0, 0]) mirror([0, my, 0]) children();
 // cadre en place dans le repère d'impression du corps (face vue côté ouvert)
 module cadre_monte() translate([0, 0, z_cadre + cadre_ep]) mirror([0, 0, 1]) cadre_place();
-module plexi_fantome() color([0.75, 0.9, 1, 0.45]) au_monte() translate([(L - plexi[0]) / 2, (W - plexi[1]) / 2, z_plexi]) cube([plexi[0], plexi[1], plexi_ep]);
+module plexi_fantome() color([0.75, 0.9, 1, 0.45]) au_monte() translate([(L - plexi[0]) / 2, (W - plexi[1]) / 2, z_plexi]) linear_extrude(plexi_ep)
+    polygon([[coupe_plexi, 0], [plexi[0] - coupe_plexi, 0], [plexi[0], coupe_plexi], [plexi[0], plexi[1] - coupe_plexi],
+             [plexi[0] - coupe_plexi, plexi[1]], [coupe_plexi, plexi[1]], [0, plexi[1] - coupe_plexi], [0, coupe_plexi]]);
 module ventilateur_fantome() color([0.35, 0.35, 0.38]) difference() {
     translate([-vent[0] / 2, -vent[0] / 2, 0]) cube([vent[0], vent[0], vent[1]]);
     translate([0, 0, -1]) cylinder(d = 76, h = vent[1] + 2);
@@ -368,7 +369,6 @@ module ensemble() {
     sur_dessus(boite_uv) {
         color(noir) boitier();
         color(rouge) translate([0, 0, boite[2]]) capuchon();
-        color(rouge) for (y = goupilles_y) translate([0, y, fond_b + 2]) rotate([180, 0, 0]) goupille();
     }
 }
 
@@ -380,18 +380,24 @@ else if (piece == "cadre") cadre();
 else if (piece == "capot") rotate([180, 0, 0]) translate([0, 0, -(vent[1] + 0.2 + capot_dessus)]) capot();
 else if (piece == "boitier") boitier();
 else if (piece == "capuchon") rotate([180, 0, 0]) translate([0, 0, -2]) capuchon();
-else if (piece == "goupille") for (i = [0, 1]) translate([i * 12, 0, 0]) goupille();
 else if (piece == "tout") ensemble();
 
 // ---------------------------------------------------------------- vérifications
 assert(boite[2] - fond_b - gx_bossage[1] >= gx_derriere, "cavité trop basse sous l'embase GX-12");
 assert(abs(gx_y) + gx_bossage[0] / 2 < cav_b[1] / 2 - jeu - 1.2 && gx_bossage[0] / 2 < cav_b[0] / 2 - jeu - 1.2, "bossage de l'embase sur le rebord du capuchon");
-assert(abs(goupilles_y[0]) + 4.5 < cav_b[1] / 2 && abs(goupilles_y[0]) - 4.5 > abs(gx_y) + 8, "tête de goupille contre la paroi ou l'embase");
-assert(goupilles_y[1] - 4.5 > fils_y + trou_fils / 2, "goupille sur le trou des fils");
+assert(vis_boite_y[1] - 4.5 > fils_y + trou_fils / 2, "plot de vis du boîtier sur le trou des fils");
 assert(boite_uv[0] - boite[0] / 2 >= ep + rebord + 1, "boîtier sur les rebords");
-assert(vent_uv[0] - patte_xy - 4.8 > boite_uv[0] + boite[0] / 2 + 2, "capot du ventilateur contre le boîtier de soudure");
-assert(vent_uv[0] + patte_xy + 4.8 < L - ep - rebord - 1 && vent_uv[1] - patte_xy - 4.8 > ep + rebord + 1 && vent_uv[1] + patte_xy + 4.8 < W - ep - rebord - 1, "pattes du capot sur les rebords ou hors du dessus");
-assert(patte_xy - patte_d / 2 > capot_int / 2 && patte_xy - 4.8 < capot_ext / 2, "pattes du capot dans le ventilateur ou détachées du capot");
+assert(vent_uv[0] - vis_capot_xy - 4.8 > boite_uv[0] + boite[0] / 2 + 2, "capot du ventilateur contre le boîtier de soudure");
+assert(vent_uv[0] + vis_capot_xy + 4.8 < L - ep - rebord - 1 && vent_uv[1] - vis_capot_xy - 4.8 > ep + rebord + 1 && vent_uv[1] + vis_capot_xy + 4.8 < W - ep - rebord - 1, "bossages du capot sur les rebords ou hors du dessus");
+assert(vis_capot_xy - fraisure / 2 > vent[0] / 2 + 0.5 && vis_capot_xy - 4.8 < capot_ext / 2, "vis du capot dans le ventilateur ou bossages détachés du capot");
+assert(abs(vis_boite_y[0]) + plot_b[0] / 2 < cav_b[1] / 2 && abs(vis_boite_y[0]) - plot_b[0] / 2 > abs(gx_y) + 8, "plot de vis du boîtier contre la paroi ou l'embase");
+// colonnes d'angle : hors des fentes, vis du cadre sous le cadre et dans la colonne, vis des pieds dans la colonne
+assert(ep + colonne < coin + 4 - fente[0], "colonne d'angle sur une fente d'aération");
+assert(vis_cadre + fraisure / 2 < jeu_cadre + cadre_l - 1.5 && vis_cadre - fraisure / 2 > jeu_cadre + 0.3, "fraisure du cadre hors de sa face plate");
+assert(colonne - 2 * vis_cadre > 2 * (avant_trou / 2 + 1.5) * sqrt(2) / 2 * 2, "vis du cadre trop près du bord de la colonne");
+for (v = vis_pied) assert(v[0] - ep + 1 < colonne - 4 && v[1] > ep + 2 && v[1] < z_cadre - 2, "vis du pied hors de la colonne");
+assert(abs(vis_pied[0][1] - vis_pied[1][1]) >= 3, "vis des pieds qui se croisent");
+assert(2 * (jeu_plexi + coupe_plexi) / sqrt(2) > (colonne + 0.5) * sqrt(2), "coins du plexi pas assez coupés pour les colonnes");
 assert(grille_r[1] < vent[0] / 2 - 1, "grille plus grande que le ventilateur");
 assert(fente_z + fente[1] + fente[0] / 2 <= z_plexi - rebord, "fentes d'aération sous le plexi");
 assert(z_cadre + cadre_ep + 1 < h_paroi, "cadre plus haut que les parois");

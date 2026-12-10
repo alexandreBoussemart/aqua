@@ -185,6 +185,14 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 
 ## Journal des échanges
 
+- **2026-12-10** — Couvercle du refuge : **vis au lieu des clips** (demande de l'utilisateur) : vis de 2 mm
+  autotaraudeuses à tête fraisée (`passage_fraise`, avant-trous Ø 1,7). Capot du ventilateur : pattes à clip remplacées
+  par 4 vis M2 × 10 passées côté LED dans ses bossages ; boîtier de soudure : goupilles supprimées (STL 7 retiré),
+  2 plots dans la cavité + 2 vis M2 × 10 côté LED ; cadre du plexi : bourrelet, rainure et encoches supprimés, 4 vis
+  M2 × 8 dans 4 **colonnes d'angle** du corps (triangle de 16 mm, du fond au cadre) → **plexi aux coins coupés à 45°
+  à 17 mm** ; pieds : ergots remplacés par 2 vis par pied (M2 × 10 branche du flanc, M2 × 12 branche du bout) dans les
+  colonnes. Collisions revérifiées (volume nul), sans support hors petits trous horizontaux ; Téléchargements à jour.
+
 - **2026-12-10** — Boîtier Reef Pi, étagère : les 2 modules relais et le Pi sont **vissés** (demande de l'utilisateur :
   vis comme ailleurs) au lieu d'être clipsés : 12 pions fendus remplacés par des plots pleins (`plot_vis`, même hauteur,
   pied évasé, avant-trou Ø 1,7), 12 vis M2 × 6 autotaraudeuses ; README, visserie et notice de montage (étapes 5-6,
