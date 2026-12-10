@@ -10,7 +10,7 @@
 //   autour, sauf aux angles.
 // Plexi (coins coupés à 45°) : posé sur des rebords tout autour, 10 mm sous le fond, et tenu par un cadre imprimé
 // vissé sur 4 colonnes d'angle : le cadre cache la tranche du plexi, sans colle (plexi démontable pour le nettoyer).
-// Ventilation : un ventilateur de 80 × 80 × 10 au centre du dessus extrait l'air chaud de l'espace des LED (entre le
+// Ventilation : un ventilateur de 60 × 60 × 10 au centre du dessus extrait l'air chaud de l'espace des LED (entre le
 // fond et le plexi) à travers une grille du fond ; l'air frais entre par des fentes dans les parois, dans ce même
 // espace. Le ventilateur est pris sous un capot-grille rouge vissé par 4 vis passées de l'intérieur (côté LED).
 // Dessus (face contre le plateau d'impression) : coraux, poissons (au trait) et « REFUGE » gravés en miroir (lus à
@@ -71,12 +71,13 @@ z_plexi = ep + plexi_dz;                // dessus des rebords = face du plexi c�
 z_cadre = z_plexi + plexi_ep;           // face du cadre contre le plexi
 
 /* [Ventilation] */
-vent = [80, 10];        // ventilateur 80 × 80 × 10 (étiquette vers le haut : il souffle vers le capot)
+vent = [60, 10];        // ventilateur 60 × 60 × 10 (étiquette vers le haut : il souffle vers le capot)
+jeu_vent = 2;           // jeu du ventilateur sous le capot, en largeur et en hauteur (demande de l'utilisateur)
 vent_uv = [101, 81];    // centre, vue de dessus
-grille_r = [13.5, 38];  // grille : moyeu plein, bord de l'ouverture
+grille_r = [11, 27.5];  // grille : moyeu plein, bord de l'ouverture
 capot_paroi = 2.4;
 capot_dessus = 2;
-vis_capot_xy = 44.6;    // vis du capot aux 4 coins, hors du ventilateur
+vis_capot_xy = 34.5;    // vis du capot aux 4 coins, hors du ventilateur
 fente = [3, 3.5];       // fentes d'entrée d'air dans les parois (largeur, hauteur droite), haut en pointe à 45°
 fente_z = 4.5;
 fente_pas = 9;
@@ -106,7 +107,7 @@ gx_derriere = 22;       // écrou, corps, cosses et départ des fils sous le cap
 jeu = 0.25;
 
 cav_b = [boite[0] - 2 * paroi_b, boite[1] - 2 * paroi_b];
-capot_int = vent[0] + 0.8;
+capot_int = vent[0] + jeu_vent;
 capot_ext = capot_int + 2 * capot_paroi;
 function lid_xy(uv) = [L - uv[0], uv[1]];
 
@@ -286,11 +287,11 @@ module cadre_place() {
 }
 
 // ---------------------------------------------------------------- capot du ventilateur (posé sur le dessus, z = 0)
-// carré de 85,6 au-dessus du ventilateur, grille de soufflage, poisson-clown gravé sur le moyeu ; 4 bossages aux coins
+// carré de 66,8 au-dessus du ventilateur (1 mm de jeu de chaque côté, 2 mm au-dessus), grille de soufflage, poisson-clown gravé sur le moyeu ; 4 bossages aux coins
 // (hors du ventilateur) avec avant-trous : 4 vis fraisées passées de l'intérieur du couvercle (côté LED) ; le
 // ventilateur est pris entre le couvercle et le capot. Imprimé dessus sur le plateau.
 module capot() {
-    h = vent[1] + 0.2;
+    h = vent[1] + jeu_vent;
     difference() {
         union() {
             translate([-capot_ext / 2, -capot_ext / 2, 0]) linear_extrude(h + capot_dessus) rect_arrondi([capot_ext, capot_ext], 4);
@@ -298,7 +299,7 @@ module capot() {
         }
         translate([-capot_int / 2, -capot_int / 2, -1]) cube([capot_int, capot_int, h + 1]);
         translate([0, 0, h - 1]) linear_extrude(capot_dessus + 2) grille_2d(grille_r[0], grille_r[1]);
-        translate([0, 0, h + capot_dessus - grav]) linear_extrude(grav + 0.01) mirror([1, 0]) poisson(22);
+        translate([0, 0, h + capot_dessus - grav]) linear_extrude(grav + 0.01) mirror([1, 0]) poisson(18);
         aux_coins_capot() translate([0, 0, -1]) cylinder(d = avant_trou, h = 10, $fn = 16);   // M2 × 10 : 7 mm dans le bossage
     }
 }
@@ -352,7 +353,7 @@ module plexi_fantome() color([0.75, 0.9, 1, 0.45]) au_monte() translate([(L - pl
              [plexi[0] - coupe_plexi, plexi[1]], [coupe_plexi, plexi[1]], [0, plexi[1] - coupe_plexi], [0, coupe_plexi]]);
 module ventilateur_fantome() color([0.35, 0.35, 0.38]) difference() {
     translate([-vent[0] / 2, -vent[0] / 2, 0]) cube([vent[0], vent[0], vent[1]]);
-    translate([0, 0, -1]) cylinder(d = 76, h = vent[1] + 2);
+    translate([0, 0, -1]) cylinder(d = vent[0] - 4, h = vent[1] + 2);
 }
 // haut du refuge schématique : vitres de 5 mm, rebord de 10 mm (épaisseur supposée 5 mm)
 module refuge_fantome() color([0.7, 0.85, 0.9, 0.35]) difference() {
@@ -377,7 +378,7 @@ else if (piece == "pied") pied_a_plat();
 // les 4 pieds : 2 droits, 2 en miroir (coins opposés), couchés sur la face extérieure de la branche y
 else if (piece == "pieds") for (i = [0 : 3]) translate([(i % 2) * 40, floor(i / 2) * 52, 0]) if (i < 2) pied_a_plat(); else mirror([1, 0, 0]) translate([-28, 0, 0]) pied_a_plat();
 else if (piece == "cadre") cadre();
-else if (piece == "capot") rotate([180, 0, 0]) translate([0, 0, -(vent[1] + 0.2 + capot_dessus)]) capot();
+else if (piece == "capot") rotate([180, 0, 0]) translate([0, 0, -(vent[1] + jeu_vent + capot_dessus)]) capot();
 else if (piece == "boitier") boitier();
 else if (piece == "capuchon") rotate([180, 0, 0]) translate([0, 0, -2]) capuchon();
 else if (piece == "tout") ensemble();

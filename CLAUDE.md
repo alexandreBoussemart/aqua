@@ -185,6 +185,11 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 
 ## Journal des échanges
 
+- **2026-12-10** — Couvercle du refuge : ventilateur de l'utilisateur **60 × 60 × 10** (`vent = [60, 10]`), capot avec
+  **2 mm de jeu** en largeur et en hauteur (`jeu_vent`, demande de l'utilisateur) : capot 79 × 79 × 14, grille
+  `grille_r = [11, 27.5]`, vis du capot rapprochées (`vis_capot_xy = 34.5`), poisson du moyeu 18 mm. Corps à
+  réimprimer aussi (grille et passages des vis) ; collisions revérifiées ; Téléchargements à jour.
+
 - **2026-12-10** — Filtre à rouleau : il manquait les **2 crochets** sur lesquels se suspend le support de la
   fixation sur la vitre (4. Filter Holder - P2, une poche à chaque bout ; crochets sur la paroi du bac d'origine,
   perdus au passage au bac en V). Le bac s'arrête à la lèvre et les plaques côté vitre sont devant : crochets moulés
