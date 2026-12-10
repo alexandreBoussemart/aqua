@@ -185,6 +185,11 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 
 ## Journal des échanges
 
+- **2026-12-10** — Boîtier Reef Pi, étagère : les 2 modules relais et le Pi sont **vissés** (demande de l'utilisateur :
+  vis comme ailleurs) au lieu d'être clipsés : 12 pions fendus remplacés par des plots pleins (`plot_vis`, même hauteur,
+  pied évasé, avant-trou Ø 1,7), 12 vis M2 × 6 autotaraudeuses ; README, visserie et notice de montage (étapes 5-6,
+  images) mises à jour.
+
 - **2026-12-09** — Couvercle du refuge : plexi de **4 mm** (`plexi_ep = 4`, au lieu de 3 supposé) : cadre et rainure du clip
   1 mm plus loin du fond ; collisions revérifiées.
 

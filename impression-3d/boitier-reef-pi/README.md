@@ -12,7 +12,7 @@ Pi 4, convertisseur 5 V, ventilateur, 2 modules 4 relais), une seule prise au do
 - **Convertisseur 12 V → 5 V 5 A** (Greluma) vissé sur le flanc gauche, sous des fentes d'entrée d'air.
 - **Ventilateur 40 mm 12 V** en extraction sur le flanc droit.
 - **Étagère amovible** au-dessus : les **2 modules 4 relais 5 V** (75 × 55 mm, l'un derrière l'autre) et, à côté, le
-  **Raspberry Pi 4 nu**, **posé en dernier** et clipsé sans vis : rien au-dessus de lui, couvercle ouvert on a la
+  **Raspberry Pi 4 nu**, **posé en dernier** et vissé sur 4 plots : rien au-dessus de lui, couvercle ouvert on a la
   microSD, la nappe et l'USB-C sous la main. Le couvercle reste une simple plaque.
 - Au dos : la prise **IN 12 V** seulement.
 
@@ -37,7 +37,7 @@ Pi 4, convertisseur 5 V, ventilateur, 2 modules 4 relais), une seule prise au do
 | `1. Boitier connecteurs noir.stl` | boîtier : façade, côtés décorés (fentes d'air, grille du ventilateur), arrière, fond, plots du convertisseur | 164 × 165 × 103 mm |
 | `2. Couvercle connecteurs rouge.stl` | couvercle gravé (plaque simple, vissée aux 4 coins) | 164 × 164 × 3,5 mm |
 | `3. Support GPIO rouge.stl` | support de la carte en T, vissé dans le fond | 66 × 75 × 29 mm |
-| `4. Etagere relais et Pi rouge.stl` | étagère amovible des 2 modules 4 relais et du Pi (plaque ajourée à la forme de l'intérieur, 12 pions à clipser, fentes des fils, de la nappe et de l'USB-C, 4 butées sous le couvercle) | 156 × 129 × 25,5 mm |
+| `4. Etagere relais et Pi rouge.stl` | étagère amovible des 2 modules 4 relais et du Pi (plaque ajourée à la forme de l'intérieur, 12 plots à vis, fentes des fils, de la nappe et de l'USB-C, 4 butées sous le couvercle) | 156 × 129 × 25,5 mm |
 | `5. Gabarit percage plaque rouge.stl` | gabarit de perçage de la plaque à souder 4 × 6 cm : cadre posé sur la plaque (logement de 1,2 mm), 4 trous guides Ø 2,6 pour un foret de 2,5 au droit des colonnes, fenêtre, encoche, « FACADE » gravé ; imprimé logement vers le haut, sans support, puis retourné sur la plaque | 68,6 × 48,6 × 6,2 mm |
 | `assemblage.stl` / `.3mf` | **ensemble monté sans le couvercle** pour voir l'intérieur (pas à imprimer) ; le 3MF est en **noir et rouge** (couleurs `noir` / `rouge` en tête de `ensemble.scad`) ; Pi, convertisseur, ventilateur et relais schématiques | 164 × 165 × 103 mm |
 
@@ -96,8 +96,9 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
 ## Raspberry Pi 4, relais, convertisseur et ventilateur
 
 - **Pi nu sur l'étagère, à côté des relais, posé en dernier** (demande de l'utilisateur : le Pi en dernier, rien
-  au-dessus de lui), composants vers le haut, en long (85 mm suivant la profondeur), sur 4 **pions à clipser** (entretoise
-  de 4 mm, tige fendue Ø 2,4 pour les trous Ø 2,7, ergot) : sans vis.
+  au-dessus de lui), composants vers le haut, en long (85 mm suivant la profondeur), vissé sur 4 **plots** de 4 mm
+  (avant-trous Ø 1,7, pied évasé) par **4 vis M2 × 6 autotaraudeuses** dans ses trous Ø 2,7 (demande de l'utilisateur :
+  vis comme ailleurs au lieu de pions à clipser).
   - **Connecteur GPIO côté relais** : la nappe descend par une fente de l'étagère (7 × 60 mm, la fiche IDC 40 broches y
     passe) jusqu'à la carte en T, dont le connecteur est juste en dessous (nappe de 20 à 30 cm, l'excédent replié).
   - **USB-C vers le flanc droit** : **câble USB-C à fils coudé** (9 mm jusqu'à la paroi), qui descend par une fente de
@@ -122,7 +123,8 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
   - **4 butées** Ø 6 montent de l'étagère jusqu'à 0,5 mm du couvercle : couvercle fermé, l'étagère ne peut plus
     bouger ; couvercle ouvert, elle **se sort par le haut** avec les relais et le Pi (accès à la carte en T) : pas de
     loquet ni de vis ;
-  - chaque carte se **clipse** sur **4 pions imprimés** (entretoise de 4 mm, tige fendue Ø 2,9, ergot) : sans vis ;
+  - chaque carte se **visse** sur **4 plots** de 4 mm (avant-trous Ø 1,7, pied évasé) par **4 vis M2 × 6
+    autotaraudeuses** dans ses trous Ø 3,1 ;
   - **borniers** de la carte avant vers la façade, de la carte arrière vers l'arrière (7 mm de fils de chaque côté,
     fentes ouvertes sur le bord de l'étagère), entrées IN et VCC / GND au milieu (fente entre les cartes) ; **laisser
     du mou** pour poser l'étagère à côté du boîtier ;
@@ -153,7 +155,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
   couleur du dessous, le dessus prend l'autre.
   Titre, nom et taille du poisson : section « Couvercle : gravure » du fichier.
 - **Support GPIO** : à plat, entretoises vers le haut.
-- **Étagère relais et Pi** : à plat, pions et butées vers le haut.
+- **Étagère relais et Pi** : à plat, plots et butées vers le haut.
 
 ## Montage
 
@@ -165,10 +167,10 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
    Ø 2 des entretoises) ; brancher et câbler ses fils Dupont ; visser le support dans le fond (4 vis M2 × 6),
    connecteur de nappe vers l'arrière.
 5. Brancher la nappe sur la carte en T ; câbler le câble USB-C à fils sur la sortie 5 V du convertisseur.
-6. Clipser les 2 modules relais sur l'étagère (relais vers le haut, borniers vers l'avant et vers l'arrière), les
+6. Visser les 2 modules relais sur l'étagère (4 vis M2 × 6 chacun) (relais vers le haut, borniers vers l'avant et vers l'arrière), les
    câbler en passant les fils par les fentes ; passer la nappe et le câble USB-C par leurs fentes ; poser l'étagère sur
    ses appuis.
-7. **En dernier, le Pi** : le clipser sur ses 4 pions (GPIO côté relais, USB-C vers le flanc droit), brancher la nappe
+7. **En dernier, le Pi** : le visser sur ses 4 plots (4 vis M2 × 6 ; GPIO côté relais, USB-C vers le flanc droit), brancher la nappe
    puis l'USB-C.
 8. Couvercle : 4 vis M2 × 8 à tête fraisée.
 
@@ -177,6 +179,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
 | Pièce | Vis |
 |---|---|
 | Support GPIO : carte en T, support dans le fond | 2 × M2 × 6, 4 × M2 × 6 |
+| Étagère : 2 modules relais, Pi | 8 × M2 × 6, 4 × M2 × 6 |
 | Couvercle | 4 × M2 × 8 tête fraisée |
 | Convertisseur | 2 × M2 × 6 + 2 rondelles |
 | Ventilateur | 4 vis fournies avec le ventilateur |
