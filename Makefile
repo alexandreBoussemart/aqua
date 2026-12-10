@@ -160,7 +160,6 @@ impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (i
 	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" -o "stl/$$2" couvercle-refuge.scad || exit 1; }; \
 	  r corps "1. Corps du couvercle noir.stl"; r pieds "2. Pieds d angle rouge - x4.stl"; r cadre "3. Cadre plexi rouge.stl"; \
 	  r capot "4. Capot ventilateur rouge.stl"; r boitier "5. Boitier de soudure noir.stl"; r capuchon "6. Capuchon GX-12 rouge.stl"; \
-	  r goupille "7. Goupilles clip rouge - x2.stl"; \
 	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl couvercle-refuge.scad && \
 	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf couvercle-refuge.scad'
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/refuge/stl/assemblage.3mf
