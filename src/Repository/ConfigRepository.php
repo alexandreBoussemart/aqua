@@ -13,6 +13,7 @@ final class ConfigRepository
         'temps_mini_pompe_osmolateur' => [0, 60, 10],
         'temps_moteur_filtre_rouleau' => [1, 60, 5],
         'delai_niveau_filtre_rouleau' => [0, 600, 20],
+        'duree_amorcage_pompes' => [1, 120, 15],
     ];
 
     public function __construct(private readonly Connection $db)

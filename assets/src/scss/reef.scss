@@ -389,7 +389,16 @@ ul.to_do li {
       color: $ocean !important;
       font-family: $font-title !important;
       letter-spacing: 1px;
+      // nom du jour centré en hauteur dans son bandeau
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px !important;
+      line-height: 1.1 !important;
+      padding: 0 6px;
     }
+
+    .contenu { padding: 8px !important; }
 
     .event {
       border-radius: 999px !important;
@@ -400,10 +409,113 @@ ul.to_do li {
       background: $lagoon !important;
 
       &.coraux { background: $coral !important; }
-      &.algue { background: $seaweed !important; }
       &.bacterie { background: $violet !important; }
     }
   }
+}
+
+// --- Calendrier de la semaine : frise 0 h → 24 h, nuit / jour d'après l'éclairage de l'aquarium -------------
+$night: #0E2A4A;
+$dawn: #F6B26B;
+$day: #DFF4FB;
+.week-legend {
+  list-style: none; margin: 12px 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: $muted;
+  li { display: flex; align-items: center; gap: 6px; }
+}
+.week-key {
+  display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 12px; border-radius: 4px;
+  &.is-day { background: linear-gradient(90deg, $dawn, $day); }
+  &.is-night { background: $night; }
+  &.is-feed { width: auto; height: auto; padding: 1px 5px; background: #fff; color: $ocean; font-size: 10px; box-shadow: 0 1px 3px rgba($deep, 0.3); }
+  &.is-now { height: 2px; background: $coral; }
+  &.is-extra { width: 12px; height: 12px; border-radius: 50%; &.coraux { background: $coral; } &.bacterie { background: $violet; } }
+  &.is-dot { width: 9px; height: 9px; border-radius: 50%; background: $lagoon; }
+  &.is-care { width: auto; height: auto; padding: 1px 4px; font-size: 10px; color: $seaweed; border: 1px dashed $seaweed; background: transparent; }
+}
+.calendrier.agenda {
+  align-items: stretch;
+  .days { display: flex; flex-direction: column; min-width: 0; }
+  .title {
+    flex-direction: column; height: auto !important; padding: 8px 6px 4px; gap: 1px;
+    span { font-size: 14px; }
+    small { font-family: $font; font-size: 11px; letter-spacing: 0; color: $muted; font-weight: 600; }
+  }
+  &.today .title small, .today .title small { color: $coral-dark; }
+  // barre 0 h → 24 h : nuit, aube, jour, crépuscule, nuit
+  .day-bar {
+    position: relative; height: 12px; margin: 4px 10px 0; border-radius: 6px;
+    background: linear-gradient(90deg,
+      $night 0%, $night calc(var(--light-start) - 3%), $dawn var(--light-start), $day calc(var(--light-start) + 4%),
+      $day calc(var(--light-end) - 4%), $dawn var(--light-end), $night calc(var(--light-end) + 3%), $night 100%);
+    box-shadow: inset 0 0 0 1px rgba($deep, 0.15);
+  }
+  .day-dot {
+    position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+    background: $lagoon; box-shadow: 0 0 0 2px #fff;
+    &.has-extras { background: $coral; }
+  }
+  .day-now {
+    position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: $coral; border-radius: 2px;
+    box-shadow: 0 0 5px rgba($coral, 0.9);
+  }
+  .day-scale {
+    display: flex; justify-content: space-between; margin: 2px 8px 0; font-size: 8.5px; color: $muted; font-weight: 700;
+  }
+  .day-events { list-style: none; margin: 8px 0 0; padding: 0 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+  .ev {
+    display: grid; grid-template-columns: 38px 1fr; column-gap: 6px; align-items: start;
+    padding: 5px 7px; border-radius: 9px; font-size: 12px; line-height: 1.25;
+    background: rgba(255, 255, 255, 0.75); border-left: 3px solid $lagoon;
+    time { font-family: $font-title; font-weight: 600; color: $deep; font-variant-numeric: tabular-nums; }
+    .ev-what { font-weight: 700; color: $ocean; .fa { width: 13px; text-align: center; margin-right: 2px; } }
+    .ev-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+    em { font-style: normal; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 8px; color: #fff; background: $lagoon;
+      &.poisson { background: rgba($lagoon, 0.15); color: $ocean; }
+      &.coraux { background: $coral; } &.bacterie { background: $violet; } }
+    .ev-status { grid-column: 2; font-size: 10px; font-weight: 700; color: $muted; text-transform: uppercase; letter-spacing: 0.3px; margin-top: 2px; }
+    &.ev-light_on { border-left-color: $anemone; background: rgba($dawn, 0.22); .ev-what { color: darken($anemone, 8%); } }
+    &.ev-light_off { border-left-color: $night; background: rgba($night, 0.08); .ev-what { color: $night; } }
+    &.ev-feed.is-night { border-left-color: $night; }
+    &.st-fait .ev-status { color: $seaweed; }
+    &.st-manque .ev-status, &.st-erreur .ev-status { color: $coral-dark; }
+    &.st-saute, &.st-desactive { .ev-what { text-decoration: line-through; } }
+    &.is-past { opacity: 0.5; }
+    &.is-next { box-shadow: 0 0 0 2px $coral; background: #fff; opacity: 1;
+      time::after { content: "prochain"; display: block; font-family: $font; font-size: 8.5px; font-weight: 800; color: $coral-dark; text-transform: uppercase; } }
+  }
+  // entretien du jour : tests d'eau, changement d'eau, nettoyages
+  .day-care { list-style: none; margin: 0; padding: 0 8px 10px; display: flex; flex-direction: column; gap: 4px;
+    &::before { content: "Entretien"; font-size: 9px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: $muted; padding-left: 2px; }
+  }
+  .care {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5px; padding: 5px 7px; border-radius: 9px;
+    font-size: 11.5px; font-weight: 700; line-height: 1.25; color: $ocean;
+    background: rgba($seaweed, 0.12); border: 1px dashed rgba($seaweed, 0.6);
+    > .fa { width: 13px; text-align: center; color: $seaweed; }
+    span { flex: 1; min-width: 0; }
+    em { flex-basis: 100%; padding-left: 18px; font-style: normal; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
+    &.care-test { background: rgba($anemone, 0.10); border-color: rgba($anemone, 0.55); > .fa { color: $anemone; } }
+    &.care-eau { background: rgba($lagoon, 0.10); border-color: rgba($lagoon, 0.55); > .fa { color: $lagoon; } }
+    &.is-retard { border-style: solid; border-color: $coral; background: rgba($coral, 0.12); em { color: $coral-dark; } > .fa { color: $coral; } }
+  }
+  .contenu { padding: 0 8px 10px !important; display: flex; flex-direction: column; gap: 4px; }
+  .event { margin: 0 !important; justify-content: center; text-align: center; }
+  @media (max-width: 1199px) { .ev { grid-template-columns: 1fr; } .ev .ev-status { grid-column: 1; } }
+}
+// --- Tuiles de l'accueil : 3 lignes de 4, fond légèrement teinté par groupe ------------------------------
+.tile-rows { margin-bottom: 0 !important; }
+.tile_count .tile_stats_count {
+  &.tile-g-eau:not(.error) { background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba($lagoon, 0.10)) !important; }
+  &.tile-g-filtration:not(.error) { background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba($seaweed, 0.12)) !important; }
+  &.tile-g-vie:not(.error) { background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba($anemone, 0.10)) !important; }
+  &.tile-g-dosage:not(.error) { background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba($violet, 0.10)) !important; }
+}
+
+// --- To Do List : titre et bordure en rouge ----------------------------------------------------------------
+.todo-block .x_panel {
+  border: 2px solid $coral !important;
+  &::before { background: linear-gradient(90deg, $coral-dark, $coral 50%, lighten($coral, 8%)); }
+  .x_title h2 { color: $coral-dark !important; i { margin-right: 4px; } }
 }
 
 // --- Tableaux -------------------------------------------------------------------------
@@ -1154,6 +1266,16 @@ body.login .reef-decor .shrimp { bottom: 18px; }
 }
 .roller-3d-fallback { width: 100%; height: 100%; object-fit: contain; }
 .roller-3d-status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: $muted; margin: 0; }
+.roller-manual {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; padding: 10px 12px;
+  border-radius: 12px; background: rgba($lagoon, 0.07);
+  > strong { color: $ocean; margin-right: 4px; }
+  .btn { margin: 0; min-width: 92px; }
+  .roller-manual-timer { font-weight: 700; color: $ink; font-variant-numeric: tabular-nums; }
+  small { flex-basis: 100%; color: $muted; }
+}
+html[data-theme="dark"] .roller-manual { background: rgba(255, 255, 255, 0.05); > strong { color: $aqua; } .roller-manual-timer { color: #DCEFF8; } }
+.roll-calib-timer { font-variant-numeric: tabular-nums; }
 .roller-legend {
   list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: $muted;
   li { display: flex; align-items: center; gap: 6px; }
@@ -1217,7 +1339,12 @@ body.login .reef-decor .shrimp { bottom: 18px; }
   strong { display: block; font-family: $font-title; font-size: 16px; color: $ink; }
   small { color: $muted; font-size: 11px; }
 }
-.dose-manual { margin-bottom: 14px; label { font-weight: 700; } .btn { margin: 0; } }
+.dose-manual { margin-bottom: 14px; label { font-weight: 700; } .btn { margin: 0; }
+  // champ et bouton Run séparés (plus collés en groupe)
+  .input-group { display: flex; gap: 8px; }
+  .input-group .form-control { border-radius: 10px !important; }
+  .input-group-btn { width: auto; .btn { border-radius: 10px !important; } }
+}
 .dose-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; align-items: end; margin-bottom: 8px;
   label { font-weight: 600; font-size: 12px; margin: 0; }
   .dose-enabled { display: flex; gap: 6px; align-items: center; }
@@ -1252,6 +1379,26 @@ body.login .reef-decor .shrimp { bottom: 18px; }
   .btn { margin: 0; }
   &.is-next { background: rgba($seaweed, 0.08); border-radius: 10px; padding: 8px; }
 }
+.balling-recipes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 10px;
+  @media (max-width: 991px) { grid-template-columns: 1fr; }
+}
+.balling-recipe { border-radius: 14px; padding: 12px 14px; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba($lagoon, 0.2);
+  border-top: 5px solid var(--pump, $lagoon);
+  .balling-head { margin-bottom: 8px; }
+}
+.balling-recipe-list { list-style: none; margin: 0; padding: 0;
+  li { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; border-bottom: 1px dashed rgba($muted, 0.25); &:last-child { border-bottom: 0; } }
+  li.is-none { color: $muted; font-style: italic; }
+}
+.balling-qty { flex: 0 0 64px; text-align: right; font-family: $font-title; font-weight: 600; font-size: 16px; color: $ocean; }
+html[data-theme="dark"] .balling-recipe { background: #0B3350; border-color: rgba($aqua, 0.2); }
+html[data-theme="dark"] .balling-qty { color: $aqua; }
+.calib-steps .calib-held {
+  select.form-control { width: 90px; display: inline-block; }
+  [hidden] { display: none !important; }
+  .calib-timer { flex-basis: 100%; font-weight: 700; color: $ink; font-variant-numeric: tabular-nums; &:empty { display: none; } }
+}
+html[data-theme="dark"] .calib-steps .calib-held .calib-timer { color: #DCEFF8; }
 .calib-n { width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: $ocean; color: #fff; font-family: $font-title; font-size: 12px; }
 tr.dose-refused td { color: $coral-dark; }
 
@@ -2393,6 +2540,16 @@ html[data-theme="dark"] {
   .calendrier .days .title { color: $aqua !important; }
   .calendrier .days.today { background: rgba($anemone, 0.18) !important; }
   .calendrier .days.today .title { color: #FFB38A !important; }
+  .week-legend { color: $d-muted; }
+
+  // tuiles par groupe
+  .tile_count .tile_stats_count {
+    &.tile-g-eau:not(.error) { background: linear-gradient(135deg, $d-surface, rgba($lagoon, 0.22)) !important; }
+    &.tile-g-filtration:not(.error) { background: linear-gradient(135deg, $d-surface, rgba($seaweed, 0.24)) !important; }
+    &.tile-g-vie:not(.error) { background: linear-gradient(135deg, $d-surface, rgba($anemone, 0.18)) !important; }
+    &.tile-g-dosage:not(.error) { background: linear-gradient(135deg, $d-surface, rgba($violet, 0.22)) !important; }
+  }
+  .todo-block .x_panel { border-color: $coral !important; .x_title h2 { color: #FF8A7E !important; } }
 }
 
 // graphique sans donnée (ex. appoint d'eau osmosée avant les premiers remplissages)
@@ -2528,4 +2685,24 @@ html[data-theme="dark"] {
 
 html[data-theme="dark"] {
   .pause-pop { background: $d-surface-2; color: $d-text; small { color: $d-muted; } }
+}
+
+// --- Calendrier en agenda : thème sombre ---
+html[data-theme="dark"] {
+  .calendrier.agenda {
+    .title small { color: $d-muted; }
+    .today .title small { color: #FFB38A; }
+    .day-scale { color: $d-muted; }
+    .day-dot { box-shadow: 0 0 0 2px $d-surface-2; }
+    .ev { background: rgba(255, 255, 255, 0.05);
+      time { color: #fff; } .ev-what { color: $d-text; }
+      em.poisson { background: rgba($aqua, 0.15); color: $aqua; }
+      &.ev-light_on { background: rgba($dawn, 0.12); .ev-what { color: #FFC98F; } }
+      &.ev-light_off { background: rgba(0, 0, 0, 0.25); border-left-color: #6C8BB0; .ev-what { color: #C9D8EE; } }
+      &.ev-feed.is-night { border-left-color: #6C8BB0; }
+      &.is-next { background: rgba($coral, 0.12); time::after { color: #FF8A7E; } }
+    }
+    .care { color: $d-text; }
+    .care.is-retard em { color: #FF8A7E; }
+  }
 }

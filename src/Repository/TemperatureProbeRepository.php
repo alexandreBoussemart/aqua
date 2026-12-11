@@ -19,7 +19,10 @@ final class TemperatureProbeRepository
         return array_map('strval', $this->db->fetchAllKeyValue('SELECT `role`, `serial` FROM `core_config_probe`'));
     }
 
-    /** Remplace toutes les affectations. @param array<string, string> $assignments rôle => numéro */
+    /**
+     * Remplace toutes les affectations.
+     * @param array<string, string> $assignments rôle => numéro
+     */
     public function replace(array $assignments): void
     {
         $this->db->transactional(function (Connection $db) use ($assignments): void {

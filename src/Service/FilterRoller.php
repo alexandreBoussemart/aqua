@@ -23,6 +23,8 @@ class FilterRoller
 
     /** durée maximale d'un calibrage (s) ; confirmation manquée au-delà de LOST_SECONDS ⇒ calibrage à refaire */
     public const MAX_CALIBRATION_SECONDS = 60.0;
+    /** marche manuelle (boutons Start / Stop sous le modèle 3D) : même mécanisme, durée maximale */
+    public const MAX_MANUAL_SECONDS = 120.0;
     public const LOST_SECONDS = 2.5;
 
     private readonly TimedRelay $timed;
@@ -100,10 +102,10 @@ class FilterRoller
     }
 
     /** @throws \App\Gpio\GpioException */
-    public function calibrationStart(?float $now = null): void
+    public function calibrationStart(?float $now = null, bool $manual = false): void
     {
         $now ??= microtime(true);
-        $this->writeCalibration(['started' => $now, 'last' => $now]);
+        $this->writeCalibration(['started' => $now, 'last' => $now, 'manual' => $manual]);
         $this->relay->on(self::MOTOR);
     }
 
@@ -118,11 +120,11 @@ class FilterRoller
         if ($c === null) {
             return ['running' => false, 'seconds' => 0.0, 'error' => 'Aucun calibrage en cours.'];
         }
-        if ($now - $c['started'] >= self::MAX_CALIBRATION_SECONDS || $now - $c['last'] >= self::LOST_SECONDS) {
+        if ($now - $c['started'] >= self::maxSeconds($c['manual']) || $now - $c['last'] >= self::LOST_SECONDS) {
             return ['running' => false] + $this->calibrationStop($now);
         }
         $this->relay->on(self::MOTOR);
-        $this->writeCalibration(['started' => $c['started'], 'last' => $now]);
+        $this->writeCalibration(['last' => $now] + $c);
 
         return ['running' => true, 'seconds' => round($now - $c['started'], 1), 'error' => null];
     }
@@ -142,9 +144,14 @@ class FilterRoller
             return ['seconds' => 0.0, 'error' => 'Aucun calibrage en cours.'];
         }
         $lost = $now - $c['last'] >= self::LOST_SECONDS;
-        $end = $lost ? min($now, $c['last'] + 3.0) : min($now, $c['started'] + self::MAX_CALIBRATION_SECONDS); // watchdog : 3 s après la dernière confirmation
+        $end = $lost ? min($now, $c['last'] + 3.0) : min($now, $c['started'] + self::maxSeconds($c['manual'])); // watchdog : 3 s après la dernière confirmation
         $seconds = round(max(0.0, $end - $c['started']), 1);
         $this->roll?->addSeconds($seconds);
+        if ($c['manual']) {
+            $this->logs->log(sprintf('Filtre à rouleau - marche manuelle : moteur %s s%s', number_format($seconds, 1, ',', ''), $lost ? ' (connexion perdue, coupé par sécurité)' : ''));
+
+            return ['seconds' => $seconds, 'error' => $lost ? 'Moteur coupé par sécurité (page fermée ou connexion perdue).' : null];
+        }
         if ($lost) {
             $this->logs->log(sprintf('Filtre à rouleau - calibrage interrompu (connexion perdue, environ %s s)', number_format($seconds, 1, ',', '')));
 
@@ -155,7 +162,12 @@ class FilterRoller
         return ['seconds' => $seconds, 'error' => null];
     }
 
-    /** @return array{started: float, last: float}|null */
+    private static function maxSeconds(bool $manual): float
+    {
+        return $manual ? self::MAX_MANUAL_SECONDS : self::MAX_CALIBRATION_SECONDS;
+    }
+
+    /** @return array{started: float, last: float, manual: bool}|null */
     private function calibration(): ?array
     {
         if ($this->calibrationFile === '' || !is_file($this->calibrationFile)) {
@@ -163,10 +175,12 @@ class FilterRoller
         }
         $data = json_decode((string)@file_get_contents($this->calibrationFile), true);
 
-        return is_array($data) && isset($data['started'], $data['last']) ? ['started' => (float)$data['started'], 'last' => (float)$data['last']] : null;
+        return is_array($data) && isset($data['started'], $data['last'])
+            ? ['started' => (float)$data['started'], 'last' => (float)$data['last'], 'manual' => !empty($data['manual'])]
+            : null;
     }
 
-    /** @param array{started: float, last: float} $data */
+    /** @param array{started: float, last: float, manual: bool} $data */
     private function writeCalibration(array $data): void
     {
         if ($this->calibrationFile === '') {

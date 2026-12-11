@@ -5,7 +5,7 @@
         <div class="row">
             <div class="col-md-12 col-xs-12 col-sm-12 todo-block">
                 <div class="x_panel">
-                    <div class="x_title"><h2>To Do List</h2><div class="clearfix"></div></div>
+                    <div class="x_title"><h2><i class="fa fa-exclamation-circle"></i> To Do List</h2><div class="clearfix"></div></div>
                     <div class="x_content">
                         <ul class="to_do">
                             {% for message in overdue %}<li><p>{{ message }}</p></li>{% endfor %}
@@ -21,50 +21,38 @@
         {{ include('dashboard/_progress.html.twig') }}
     </div>
 
-    <div class="row">
-        <div class="col-md-12 col-sm-12 col-xs-12">
-            {{ include('_partials/sockets.html.twig') }}
-        </div>
-    </div>
-
-    <div class="row" id="nourrissage-du-jour">
-        <div class="col-md-12 col-sm-12 col-xs-12">
-            <div class="x_panel">
-                <div class="x_title"><h2><i class="fa fa-cutlery"></i> Nourrissage du jour <small><a href="{{ path('nourrissage') }}">programmation</a></small></h2><div class="clearfix"></div></div>
-                <div class="x_content2 feed-dashboard">
-                    {{ include('nourrissage/_today.html.twig', {today: feeding_today, skipped: feeding_skipped, auto: feeding_auto, pause: feeding_pause}) }}
-                </div>
-            </div>
-        </div>
-    </div>
-
     {{ include('dashboard/_calendar.html.twig') }}
 
-    <div class="row tile_count" style="--per-row: {{ (equipments|length / (equipments|length / 5)|round(0, 'ceil'))|round(0, 'ceil') }}">
-        {% for state in equipments %}
-            <div class="col-xs-12 tile_stats_count {{ state.stopped ? 'stopped' : (state.paused ? 'paused' : (state.error ? 'error')) }}">
-                <span class="count_top"><i class="fa {{ state.icon }}"></i> {{ state.label }}</span>
-                <div class="count">{{ state.stopped ? 'ARRÊTÉ' : (state.paused ? 'PAUSE' : (state.resuming ? 'REPRISE' : (state.error ? 'ERREUR' : 'OK'))) }} <small>{{ state.detail }}</small></div>
-                <span class="count_bottom">Dernière mise à jour le {{ state.created_at|date_fr }}</span>
-            </div>
-        {% endfor %}
-    </div>
-
-    <div class="row tile_count">
-        {% for tile in bailling %}
-            <div class="col-md-4 col-sm-4 col-xs-12 tile_stats_count {{ tile.error ? 'error' }}">
-                <span class="count_top"><i class="fa fa-flask"></i> {{ tile.label }}</span>
-                <div class="count">{{ tile.error ? 'ERREUR' : 'OK' }} {% if tile.detail %}<small>{{ tile.detail }}</small>{% endif %}</div>
-                <span class="count_bottom">Dernière mise à jour le {{ tile.date|date_fr }}</span>
-            </div>
-        {% endfor %}
-    </div>
+    {# tuiles d'état : 3 lignes de 4 regroupées par type (DashboardController::TILE_ROWS), fond teinté par groupe #}
+    {% for row in tile_rows %}
+        <div class="row tile_count tile-rows" style="--per-row: 4">
+            {% for state in row %}
+                <div class="col-xs-12 tile_stats_count tile-g-{{ tile_groups[state.path] ?? 'autre' }} {{ state.stopped ? 'stopped' : (state.paused ? 'paused' : (state.error ? 'error')) }}">
+                    <span class="count_top"><i class="fa {{ state.icon }}"></i> {{ state.label }}</span>
+                    <div class="count">{{ state.stopped ? 'ARRÊTÉ' : (state.paused ? 'PAUSE' : (state.resuming ? 'REPRISE' : (state.error ? 'ERREUR' : 'OK'))) }} {% if state.detail %}<small>{{ state.detail }}</small>{% endif %}</div>
+                    <span class="count_bottom">Dernière mise à jour le {{ state.created_at|date_fr }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endfor %}
 
     <div class="row first-bloc">
         {{ include('_partials/panel_chart.html.twig', {title: 'Température eau (°C)', chart: charts.water}) }}
         {{ include('_partials/panel_chart.html.twig', {title: 'Température air (°C)', chart: charts.air}) }}
     </div>
 
+    {# contrôle des crons : en bas de page (moins important) ; lignes équilibrées, 5 tuiles au plus par ligne (8 = 2 × 4) #}
+    <div class="row tile_count" style="--per-row: {{ (controles|length / (controles|length / 5)|round(0, 'ceil'))|round(0, 'ceil') }}">
+        {% for controle in controles %}
+            <div class="col-xs-12 tile_stats_count {{ controle.error ? 'error' }}">
+                <span class="count_top"><i class="fa fa-heartbeat"></i> {{ controle.label }}</span>
+                <div class="count">{{ controle.error ? 'ERREUR' : 'OK' }}</div>
+                <span class="count_bottom">Dernière mise à jour le {{ controle.date|date_fr }}</span>
+            </div>
+        {% endfor %}
+    </div>
+
+    {# en bas de page : appoint d'eau osmosée, changement d'eau, prises #}
     <div class="row">
         {{ include('_partials/panel_chart.html.twig', {title: "Appoint d'eau osmosée par jour (" ~ (charts.evaporation.unit == 'L' ? 'litres' : 'secondes de pompe') ~ ', 30 jours)', chart: charts.evaporation, cols: 'col-md-12 col-sm-12', empty: "Pas encore de remplissage enregistré : la courbe apparaîtra après les premiers remplissages de l'osmolateur (alerte quand l'appoint d'un jour est anormal, au bout de 7 jours de suivi)."}) }}
     </div>
@@ -94,14 +82,9 @@
         </div>
     </div>
 
-    {# contrôle des crons : en bas de page (moins important) ; lignes équilibrées, 5 tuiles au plus par ligne (8 = 2 × 4) #}
-    <div class="row tile_count" style="--per-row: {{ (controles|length / (controles|length / 5)|round(0, 'ceil'))|round(0, 'ceil') }}">
-        {% for controle in controles %}
-            <div class="col-xs-12 tile_stats_count {{ controle.error ? 'error' }}">
-                <span class="count_top"><i class="fa fa-heartbeat"></i> {{ controle.label }}</span>
-                <div class="count">{{ controle.error ? 'ERREUR' : 'OK' }}</div>
-                <span class="count_bottom">Dernière mise à jour le {{ controle.date|date_fr }}</span>
-            </div>
-        {% endfor %}
+    <div class="row">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            {{ include('_partials/sockets.html.twig') }}
+        </div>
     </div>
 {% endblock %}

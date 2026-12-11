@@ -136,7 +136,7 @@ final class GpioWiring
     }
 
     /**
-     * Les 3 rallonges (onglet « Câblage prises ») : 5 prises chacune, sur relais (prises 1 à 8) ou directes.
+     * Les 2 rallonges (onglet « Câblage prises ») : 5 prises chacune, sur relais (prises 1 à 7) ou directes (8 à 10).
      * @param array<string, array{n: int, pin: int, contact?: string, watchdog?: int, circuit?: string}> $relays relais de config/gpio.json
      * @return list<array{sockets: list<array<string, mixed>>, summary: string, direct: bool}>
      */
@@ -146,12 +146,12 @@ final class GpioWiring
         foreach (Equipment::DIRECT_SOCKETS as $n => $equipment) {
             $positions[$n] = [
                 'n' => $n,
-                'name' => $equipment['name'] ?? 'libre_' . $n,
-                'label' => $equipment['label'] ?? 'Libre',
-                'icon' => $equipment['icon'] ?? 'fa-plug',
+                'name' => $equipment['name'],
+                'label' => $equipment['label'],
+                'icon' => $equipment['icon'],
                 'relay' => false,
                 'auto' => null,
-                'free' => $equipment === null,
+                'free' => false,
             ];
         }
         ksort($positions);

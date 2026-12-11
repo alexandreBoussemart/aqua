@@ -104,16 +104,14 @@ final class Equipment
         'nourrisseur' => ['label' => 'Nourrisseur', 'icon' => 'fa-cutlery', 'auto' => 'programmation du nourrissage', 'dc12v' => true, 'dashboard' => false],
     ];
 
-    /** Prises sans relais, toujours alimentées : n° de prise => appareil (null = prise libre). */
+    /**
+     * Prises sans relais, toujours alimentées : n° de prise => appareil.
+     * @var array<int, array{name: string, label: string, icon: string}>
+     */
     public const DIRECT_SOCKETS = [
-        8 => null,
-        9 => null,
-        10 => null,
-        11 => ['name' => 'eclairage_aquarium', 'label' => 'Éclairage aquarium', 'icon' => 'fa-sun-o'],
-        12 => ['name' => 'eclairage_decante', 'label' => 'Éclairage décante', 'icon' => 'fa-lightbulb-o'],
-        13 => ['name' => 'alimentation_raspberry', 'label' => 'Alimentation Raspberry', 'icon' => 'fa-power-off'],
-        14 => null,
-        15 => null,
+        8 => ['name' => 'eclairage_aquarium', 'label' => 'Éclairage aquarium', 'icon' => 'fa-sun-o'],
+        9 => ['name' => 'eclairage_decante', 'label' => 'Éclairage décante', 'icon' => 'fa-lightbulb-o'],
+        10 => ['name' => 'alimentation_raspberry', 'label' => 'Alimentation Raspberry', 'icon' => 'fa-power-off'],
     ];
 
     public static function relayLabel(string $relay): string
@@ -121,21 +119,20 @@ final class Equipment
         return self::RELAYS[$relay]['label'] ?? $relay;
     }
 
-    /** Rappels hebdomadaires (mail quotidien + calendrier du dashboard) */
+    /** Rappels hebdomadaires (mail quotidien + calendrier du dashboard ; « poisson » placé aux créneaux du nourrisseur) */
     public const WEEKLY_FEEDING = [
-        'Mon' => ['surgele' => 'Nourriture congelée', 'coraux' => 'Nourriture coraux', 'bacterie' => 'Bactérie', 'algue' => 'Algue'],
-        'Tue' => ['surgele' => 'Nourriture congelée'],
-        'Wed' => ['surgele' => 'Nourriture congelée', 'algue' => 'Algue'],
-        'Thu' => ['surgele' => 'Nourriture congelée', 'coraux' => 'Nourriture coraux'],
-        'Fri' => ['surgele' => 'Nourriture congelée', 'algue' => 'Algue'],
-        'Sat' => ['surgele' => 'Nourriture congelée'],
-        'Sun' => ['surgele' => 'Nourriture congelée'],
+        'Mon' => ['poisson' => 'Nourriture poisson', 'coraux' => 'Nourriture coraux', 'bacterie' => 'Bactérie'],
+        'Tue' => ['poisson' => 'Nourriture poisson'],
+        'Wed' => ['poisson' => 'Nourriture poisson'],
+        'Thu' => ['poisson' => 'Nourriture poisson', 'coraux' => 'Nourriture coraux'],
+        'Fri' => ['poisson' => 'Nourriture poisson'],
+        'Sat' => ['poisson' => 'Nourriture poisson'],
+        'Sun' => ['poisson' => 'Nourriture poisson'],
     ];
 
     public const FEEDING_COLORS = [
-        'surgele' => '#3a87ad',
+        'poisson' => '#3a87ad',
         'coraux' => '#E74C3C',
         'bacterie' => '#9B59B6',
-        'algue' => '#1ABB9C',
     ];
 }

@@ -18,12 +18,21 @@
                         <p class="roller-3d-status">Chargement du modèle 3D…</p>
                     </div>
                     <ul class="roller-legend">
-                        <li><span style="background:#2A2C31"></span>Corps du filtre</li>
-                        <li><span style="background:#D7261E"></span>Flasques</li>
-                        <li><span style="background:#C81E17"></span>Moteur 12 V</li>
-                        <li><span style="background:#F7F7F2"></span>Rouleaux de papier</li>
+                        <li><span style="background:#2A2C31"></span>Bac en V et supports</li>
+                        <li><span style="background:#D7261E"></span>Flasques, moteur, fixations</li>
+                        <li><span style="background:#F7F7F2"></span>Papier propre</li>
+                        <li><span style="background:#C9B089"></span>Papier usagé</li>
+                        <li><span style="background:#B0C4DE"></span>Tuyaux d'arrivée</li>
                         <li class="roller-hint"><i class="fa fa-hand-pointer-o"></i> glisser pour tourner, molette pour zoomer</li>
                     </ul>
+                    {# marche manuelle : Start / Stop (confirmation chaque seconde, watchdog du moteur de 3 s) #}
+                    <div class="roller-manual" data-url="{{ path('filtre_rouleau_calib_step', {step: 'start'}) }}">
+                        <strong><i class="fa fa-hand-paper-o"></i> Marche manuelle</strong>
+                        <button type="button" class="btn btn-success roller-manual-start"><i class="fa fa-play"></i> Start</button>
+                        <button type="button" class="btn btn-danger roller-manual-stop" disabled><i class="fa fa-stop"></i> Stop</button>
+                        <span class="roller-manual-timer" aria-live="polite"></span>
+                        <small>Le moteur tourne jusqu'à Stop ({{ manual_max|number_format(0) }} s max.) ; il s'arrête tout seul si la page se ferme.</small>
+                    </div>
                 </div>
             </div>
         </div>
@@ -264,47 +273,39 @@
 
 {% block javascripts %}
     <script>
-        // Calibrage d'une avance : Start, confirmation chaque seconde (watchdog moteur de 3 s), Stop ⇒ durée, puis papier mesuré
+        // app.js (Aqua) est chargé en différé : attendre la fin du chargement de la page
+        document.addEventListener('DOMContentLoaded', function () {
+        // Calibrage d'une avance : Start / Stop ⇒ durée de marche (au dixième), puis papier mesuré
         (function () {
             var box = document.querySelector('.roll-calib');
             if (!box) { return; }
-            var url = function (step) { return box.getAttribute('data-url').replace(/start$/, step); };
-            var start = box.querySelector('.roll-calib-start'), stop = box.querySelector('.roll-calib-stop');
-            var timer = box.querySelector('.roll-calib-timer'), form = box.querySelector('.roll-calib-form');
-            var tick = null, t0 = 0;
-            var fmt = function (s) { return s.toFixed(1).replace('.', ',') + ' s'; };
-            function running(on) {
-                start.hidden = on; stop.hidden = !on;
-                if (on) {
-                    t0 = Date.now(); form.hidden = true;
-                    tick = setInterval(function () {
-                        timer.textContent = 'Moteur en marche · ' + fmt((Date.now() - t0) / 1000);
-                        Aqua.post(url('keep'), {}).then(function (res) { if (res.data && res.data.running === false) { done(res); } });
-                    }, 1000);
-                } else if (tick) {
-                    clearInterval(tick); tick = null;
+            var form = box.querySelector('.roll-calib-form');
+            box.querySelector('.roll-calib-start').addEventListener('click', function () { form.hidden = true; });
+            Aqua.heldRun(box, {
+                start: '.roll-calib-start', stop: '.roll-calib-stop', timer: '.roll-calib-timer', running: 'Moteur en marche',
+                done: function (res, timer, fmt, error) {
+                    if (error) { timer.textContent = error; return; }
+                    timer.textContent = 'Moteur arrêté après ' + fmt(res.data.seconds) + ' : mesure le papier sorti.';
+                    form.querySelector('[name=seconds]').value = res.data.seconds;
+                    form.hidden = false;
+                    form.querySelector('[name=cm]').focus();
                 }
-            }
-            function done(res) {
-                running(false);
-                var d = res.data || {};
-                if (!res.ok || d.error) { timer.textContent = d.error || Aqua.message(res); return; }
-                timer.textContent = 'Moteur arrêté après ' + fmt(d.seconds) + ' : mesure le papier sorti.';
-                form.querySelector('[name=seconds]').value = d.seconds;
-                form.hidden = false;
-                form.querySelector('[name=cm]').focus();
-            }
-            start.addEventListener('click', function () {
-                timer.textContent = 'Démarrage…';
-                Aqua.post(url('start'), {}).then(function (res) {
-                    if (!res.ok) { timer.textContent = Aqua.message(res); return; }
-                    running(true);
-                });
             });
-            stop.addEventListener('click', function () { Aqua.post(url('stop'), {}).then(done); });
-            // page quittée pendant la marche : arrêt demandé (sinon le watchdog coupe le moteur en 3 s)
-            window.addEventListener('pagehide', function () { if (tick) { Aqua.post(url('stop'), {}); } });
         })();
+        // Marche manuelle du moteur (sous le modèle 3D) : Start / Stop
+        (function () {
+            var box = document.querySelector('.roller-manual');
+            if (!box) { return; }
+            Aqua.heldRun(box, {
+                start: '.roller-manual-start', stop: '.roller-manual-stop', timer: '.roller-manual-timer', running: 'Moteur en marche',
+                visible: true,
+                data: function () { return {mode: 'manuel'}; },
+                done: function (res, timer, fmt, error) {
+                    timer.textContent = error || ('Moteur arrêté après ' + fmt(res.data.seconds) + '.');
+                }
+            });
+        })();
+        });
     </script>
     <script type="importmap">
         {"imports": {"three": "{{ asset('build/js/vendor/three/three.module.min.js') }}"}}

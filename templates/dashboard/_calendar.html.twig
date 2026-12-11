@@ -1,19 +1,75 @@
-{% set day_names = {Mon: 'Lundi', Tue: 'Mardi', Wed: 'Mercredi', Thu: 'Jeudi', Fri: 'Vendredi', Sat: 'Samedi', Sun: 'Dimanche'} %}
-<div class="row">
+{# Calendrier de la semaine en agenda (WeekCalendar::build) et nourrissage du jour : par jour, nom et date, barre
+   jour / nuit 0 h → 24 h (éclairage de l'aquarium, repas en points), puis les événements dans l'ordre. #}
+{% set c = calendar %}
+<div class="row" id="nourrissage-du-jour">
     <div class="col-md-12 col-xs-12 col-sm-12 content-calendrier">
         <div class="x_panel">
-            <div class="x_title"><h2>Calendrier</h2><div class="clearfix"></div></div>
-            <div class="x_content">
-                <div class="calendrier">
-                    {% for day, events in feeding %}
-                        <div class="days {{ day == today ? 'today' }}">
-                            <div class="title">{{ day_names[day] }}</div>
-                            <div class="contenu">
-                                {% for class, label in events %}
-                                    <div class="event {{ class }}">{{ label }}</div>
-                                {% endfor %}
+            <div class="x_title">
+                <h2><i class="fa fa-calendar"></i> Calendrier &amp; nourrissage <small><a href="{{ path('nourrissage') }}">programmation du nourrisseur</a></small></h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content2">
+                <div class="feed-dashboard">
+                    {{ include('nourrissage/_today.html.twig', {today: feeding_today, skipped: feeding_skipped, auto: feeding_auto, pause: feeding_pause}) }}
+                </div>
+                {% set h = c.light.start|replace({':': ' h '})|replace({' h 00': ' h'}) %}
+                {% set h2 = c.light.end|replace({':': ' h '})|replace({' h 00': ' h'}) %}
+                {% set status_labels = {fait: 'distribué', saute: 'sauté', erreur: 'erreur', desactive: 'désactivé', manque: 'manqué', a_venir: 'à venir'} %}
+                <ul class="week-legend">
+                    <li><span class="week-key is-day"></span> Aquarium éclairé ({{ h }} → {{ h2 }})</li>
+                    <li><span class="week-key is-night"></span> Nuit</li>
+                    <li><span class="week-key is-dot"></span> Repas</li>
+                    <li><span class="week-key is-now"></span> Maintenant</li>
+                    <li><span class="week-key is-care"><i class="fa fa-wrench"></i></span> Entretien (en retard : reporté sur aujourd'hui)</li>
+                </ul>
+                <div class="calendrier agenda" style="--light-start: {{ c.light.start_pct }}%; --light-end: {{ c.light.end_pct }}%">
+                    {% for day in c.days %}
+                        <section class="days{{ day.today ? ' today' }}" aria-label="{{ day.name }} {{ day.date }}">
+                            <header class="title">
+                                <span>{{ day.name }}</span>
+                                <small>{{ day.today ? "aujourd'hui · " }}{{ day.date }}</small>
+                            </header>
+                            {# barre 0 h → 24 h : nuit / jour, repas en points, maintenant #}
+                            <div class="day-bar" aria-hidden="true">
+                                {% for f in day.feedings %}<span class="day-dot{{ f.extras ? ' has-extras' }}" style="left: {{ f.pct }}%"></span>{% endfor %}
+                                {% if day.now_pct is not null %}<span class="day-now" style="left: {{ day.now_pct }}%"></span>{% endif %}
                             </div>
-                        </div>
+                            <div class="day-scale" aria-hidden="true"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>
+                            <ol class="day-events">
+                                {% for e in day.events %}
+                                    <li class="ev ev-{{ e.kind }} {{ e.day ? 'is-day' : 'is-night' }}{{ e.past ? ' is-past' }}{{ e.next ? ' is-next' }}{{ e.status ? ' st-' ~ e.status }}">
+                                        <time>{{ e.time }}</time>
+                                            <span class="ev-what">
+                                                {% if e.fish %}<i class="fa fa-cutlery"></i> Repas poissons{% else %}<i class="fa fa-cutlery"></i> Repas{% endif %}
+                                                {% if e.portions > 1 or e.extras %}
+                                                    <span class="ev-tags">
+                                                        {% if e.fish and e.portions > 1 %}<em class="poisson">{{ e.portions }} portions</em>{% endif %}
+                                                        {% for class, label in e.extras %}<em class="{{ class }}">+ {{ label|replace({'Nourriture ': ''})|capitalize }}</em>{% endfor %}
+                                                    </span>
+                                                {% endif %}
+                                            </span>
+                                            {% if e.status %}<span class="ev-status">{{ status_labels[e.status] ?? e.status }}</span>{% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ol>
+                            {# entretien qui reste à faire : prévu ce jour-là, ou en retard (reporté sur aujourd'hui) #}
+                            {% if day.maintenance %}
+                                <ul class="day-care">
+                                    {% for m in day.maintenance %}
+                                        <li class="care care-{{ m.kind }} is-{{ m.state }}">
+                                            <i class="fa {{ m.kind == 'test' ? 'fa-flask' : (m.kind == 'eau' ? 'fa-tint' : 'fa-wrench') }}"></i>
+                                            <span>{{ m.label }}</span>
+                                            {% if m.state == 'retard' %}<em>en retard de {{ m.late }} j</em>{% endif %}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                            {% if day.tasks %}
+                                <div class="contenu">
+                                    {% for class, label in day.tasks %}<div class="event {{ class }}">{{ label }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                        </section>
                     {% endfor %}
                 </div>
             </div>

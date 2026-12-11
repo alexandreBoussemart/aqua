@@ -147,9 +147,8 @@
                         <div class="x_content2">
                             <ol class="relay-steps">
                                 <li><strong>Amorcer</strong> : tuyau d'aspiration dans le bidon, sortie dans un récipient ; faire tourner jusqu'à ce que le liquide sorte sans bulles.</li>
-                                <li><strong>Marche de calibrage</strong> : vider le récipient, placer la sortie dans une <strong>éprouvette graduée</strong> et lancer la marche chronométrée (30 s conseillées).</li>
-                                <li><strong>Mesurer</strong> le volume obtenu et le saisir : l'appli calcule le débit, donc le temps de marche pour chaque quantité.</li>
-                                <li><strong>Vérifier</strong> : vider l'éprouvette et lancer « Vérifier 50 ml » ; on doit obtenir 50 ml (sinon recommencer avec une marche plus longue).</li>
+                                <li><strong>Calibrer</strong> : vider le récipient, placer la sortie dans une <strong>éprouvette graduée</strong>, choisir 50 ou 100 ml et appuyer sur <em>Start</em> ; appuyer sur <em>Stop</em> dès que le liquide atteint le trait. L'appli chronomètre la marche et en déduit le débit (100 ml : plus précis).</li>
+                                <li><strong>Vérifier</strong> : vider l'éprouvette et lancer « Vérifier 50 ml » ; on doit obtenir 50 ml (sinon recommencer).</li>
                             </ol>
                             <p class="info"><i class="fa fa-info-circle"></i> Amorçage, calibrage et vérification ne comptent pas dans les volumes versés (le liquide ne va pas dans le bac).</p>
                         </div>
@@ -173,24 +172,18 @@
                                     <label>Amorcer <input name="seconds" type="number" min="1" max="{{ limits.test }}" step="1" value="10" class="form-control"> s</label>
                                     <button type="submit" class="btn btn-default"><i class="fa fa-tint"></i> Amorcer</button>
                                 </form>
-                                <form method="post" action="{{ path('dosage_run', {id: pump.id}) }}" class="calib-step">
-                                    {{ include('_partials/csrf.html.twig') }}
-                                    <input type="hidden" name="kind" value="calibrage">
+                                <div class="calib-step calib-held" data-url="{{ path('dosage_calib_step', {id: pump.id, step: 'start'}) }}">
                                     <span class="calib-n">2</span>
-                                    <label>Marche de <input name="seconds" type="number" min="1" max="{{ limits.test }}" step="1" value="{{ calib.pump == pump.id ? calib.seconds : 30 }}" class="form-control"> s</label>
-                                    <button type="submit" class="btn btn-primary"><i class="fa fa-clock-o"></i> Lancer</button>
-                                </form>
-                                <form method="post" action="{{ path('dosage_calibrate', {id: pump.id}) }}" class="calib-step{{ calib.pump == pump.id ? ' is-next' : '' }}">
-                                    {{ include('_partials/csrf.html.twig') }}
-                                    <span class="calib-n">3</span>
-                                    <input type="hidden" name="seconds" value="{{ calib.pump == pump.id ? calib.seconds : 30 }}">
-                                    <label>Mesuré <input name="ml" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal" class="form-control" required {{ calib.pump == pump.id ? 'autofocus' }}> ml en {{ calib.pump == pump.id ? calib.seconds : 30 }} s</label>
-                                    <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Calibrer</button>
-                                </form>
+                                    <label>Jusqu'au trait
+                                        <select name="ml" class="form-control">{% for v in calib_ml %}<option value="{{ v }}">{{ v }} ml</option>{% endfor %}</select></label>
+                                    <button type="button" class="btn btn-primary calib-start"><i class="fa fa-play"></i> Start</button>
+                                    <button type="button" class="btn btn-danger calib-stop" hidden><i class="fa fa-stop"></i> Stop</button>
+                                    <span class="calib-timer" aria-live="polite"></span>
+                                </div>
                                 <form method="post" action="{{ path('dosage_run', {id: pump.id}) }}" class="calib-step">
                                     {{ include('_partials/csrf.html.twig') }}
                                     <input type="hidden" name="kind" value="verification">
-                                    <span class="calib-n">4</span>
+                                    <span class="calib-n">3</span>
                                     <label>{{ pump.flow_ml_s ? 'Verser 50 ml (' ~ pump.check_seconds|number_format(1, ',', ' ') ~ ' s)' : 'Vérifier après calibrage' }}</label>
                                     <button type="submit" class="btn btn-default" {{ pump.flow_ml_s ? '' : 'disabled' }}><i class="fa fa-check-square-o"></i> Vérifier 50 ml</button>
                                 </form>
@@ -267,7 +260,39 @@
                             <label>Balling 2 : NaHCO₃ (g / L) <input name="kh_g_per_l" type="number" min="0.1" max="200" step="0.1" inputmode="decimal" class="form-control" value="{{ balling.kh_g_per_l }}" required></label>
                             <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
                         </form>
-                        <p class="help-block">Volume d'eau réel (bac + décante, sans les pierres ni le sable). Concentration : grammes de poudre dissous par litre d'eau osmosée. Recette Zoanthus pour 5 L : 358 g de Zoa Calcium (71,6 g/L), 420 g de Zoa Bicarbo (84 g/L), 122 g de Zoa Mineral, plus les oligo-éléments 1 et 2 dans le bidon 1 et le 3 dans le bidon 2 (25 ml chacun).</p>
+                        <p class="help-block">Volume d'eau réel (bac + décante, sans les pierres ni le sable). Concentration : grammes de poudre dissous par litre d'eau osmosée (recette Zoanthus : 71,6 g/L de Zoa Calcium, 84 g/L de Zoa Bicarbo).</p>
+                        <p class="help-block"><strong>Balling 3</strong> (Zoa Mineral) : pas de réglage, il n'entre pas dans le calcul. Il se dose au <strong>même volume par jour que le Balling 1</strong> (méthode Zoanthus : volumes égaux) et apporte le magnésium, suivi avec tes analyses de Mg.</p>
+                    </div>
+                </div>
+                <div class="col-md-12 col-sm-12 col-xs-12">
+                    <div class="x_panel">
+                        <div class="x_title"><h2><i class="fa fa-flask"></i> Préparer {{ solution_liters }} L de solution <small>recette Zoanthus, eau osmosée</small></h2><div class="clearfix"></div></div>
+                        <div class="x_content2">
+                            <div class="balling-recipes">
+                                {% for id, r in recipes %}
+                                    <div class="balling-recipe pump-c{{ id }}">
+                                        <div class="balling-head">
+                                            <span class="strip-number is-static is-12v">{{ id }}</span>
+                                            <div><strong>{{ pumps[id].name ?? r.title }}</strong><small>{{ r.title }}</small></div>
+                                        </div>
+                                        <ul class="balling-recipe-list">
+                                            <li><span class="balling-qty">{{ r.grams|number_format(0, ',', ' ') }} g</span> {{ r.powder }}</li>
+                                            {% for label, ml in r.traces %}
+                                                <li><span class="balling-qty">{{ ml }} ml</span> {{ label }} pour Balling (Zoanthus)</li>
+                                            {% else %}
+                                                <li class="is-none"><span class="balling-qty">—</span> pas d'oligo-éléments dans ce bidon</li>
+                                            {% endfor %}
+                                            <li><span class="balling-qty">{{ solution_liters }} L</span> d'eau osmosée au total</li>
+                                        </ul>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <ol class="relay-steps balling-steps">
+                                <li>Verser environ <strong>4 L d'eau osmosée</strong> dans le bidon, ajouter la poudre et remuer jusqu’à dissolution complète (le bicarbonate est le plus long : remuer plusieurs minutes, sans chauffer).</li>
+                                <li>Ajouter les <strong>oligo-éléments</strong> une fois la poudre dissoute (jamais dans le Balling 3), puis compléter à <strong>{{ solution_liters }} L</strong> et mélanger.</li>
+                                <li>Bien étiqueter chaque bidon (couleurs : 1 fuchsia, 2 jaune, 3 turquoise) puis « Bidon rempli » dans l'onglet Programmation.</li>
+                            </ol>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -377,4 +402,22 @@
 
 {% block javascripts %}
     {{ include('dosage/_schedule_js.html.twig', {tabs: '.dosage-tabs'}) }}
+    <script>
+        // Calibrage Start / Stop : la pompe tourne jusqu'au trait (50 ou 100 ml) ⇒ débit calculé par le serveur
+        // (app.js, donc Aqua, est chargé en différé : attendre la fin du chargement de la page)
+        document.addEventListener('DOMContentLoaded', function () { document.querySelectorAll('.calib-held').forEach(function (box) {
+            var select = box.querySelector('select[name=ml]');
+            Aqua.heldRun(box, {
+                start: '.calib-start', stop: '.calib-stop', timer: '.calib-timer', running: 'Pompe en marche',
+                data: function () { return {ml: select.value}; },
+                done: function (res, timer, fmt, error) {
+                    if (error) { timer.textContent = error; return; }
+                    var d = res.data;
+                    timer.textContent = select.value + ' ml en ' + fmt(d.seconds) + ' : ' + (d.flow * 60).toFixed(1).replace('.', ',') + ' ml/min enregistrés.';
+                    setTimeout(function () { location.reload(); }, 1800);
+                }
+            });
+            select.addEventListener('change', function () { box.querySelector('.calib-timer').textContent = ''; });
+        }); });
+    </script>
 {% endblock %}

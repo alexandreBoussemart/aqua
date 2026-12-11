@@ -2,27 +2,29 @@
 
 [![CI](https://github.com/alexandreBoussemart/aqua/actions/workflows/ci.yml/badge.svg)](https://github.com/alexandreBoussemart/aqua/actions/workflows/ci.yml)
 
-Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Raspberry Pi 4 : capteurs, prises sur relais, osmolateur, écumeur, pompes doseuses Balling, nourrisseur, filtre à rouleau, alertes mail et iPhone, commande vocale « Ok Google ». Version **4.1.0**.
+Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Raspberry Pi 4 : capteurs, prises sur relais, osmolateur, écumeur, pompes doseuses Balling, nourrisseur, filtre à rouleau, alertes mail et iPhone, commande vocale « Ok Google ». Version **4.1.1**.
 
 **Stack** : Symfony 7.4 · PHP 8.5 · MariaDB 11.8 · Doctrine DBAL · Twig · JavaScript natif (sans jQuery) · Python 3.13 (service GPIO) · Chart.js · three.js · Docker.
 
 ## Fonctionnalités
 
 ### Accueil (tableau de bord)
-- **To Do list** : tâches signalées par les capteurs (cuve d'eau osmosée vide, fuite, refuge sur le point de déborder, filtre à rouleau bloqué, bidon Balling ou rouleau de papier bientôt vide, alimentation trop faible ou surchauffe du Pi, carte SD presque pleine) et entretiens en retard (analyses, changement d'eau, nettoyages).
+- **To Do list** (titre, bordure et liseré du haut en rouge) : tâches signalées par les capteurs (cuve d'eau osmosée vide, fuite, refuge sur le point de déborder, filtre à rouleau bloqué, bidon Balling ou rouleau de papier bientôt vide, alimentation trop faible ou surchauffe du Pi, carte SD presque pleine) et entretiens en retard (analyses, changement d'eau, nettoyages).
 - **Actions rapides** : interrupteur « Activer l'osmolateur » et boutons de pause minutée, chacun avec sa croix ✕ pour reprendre tout de suite.
   - **Pause écumeur**, **Pause osmolateur**, **Pause brassage**, **Pause pompe de remontée** : seules les pompes qui tournaient sont coupées, et seules elles sont rallumées à la fin.
   - **Pause filtre à rouleau** : le papier n'avance plus pendant la pause ; à la reprise, le niveau haut doit de nouveau durer le délai réglé avant une avance.
   - **Changement d'eau** : met les cinq en pause d'un coup ; au survol, une bulle liste ce qu'il met en pause et pour combien de minutes (durées réglées dans Configuration › Réglages).
   - Durées réglables, 25 min par défaut.
+  - **Amorcer les pompes** : fait tourner les 3 pompes doseuses ensemble pendant 15 s (durée réglable dans Configuration › Réglages › Pompes doseuses, 1 à 120 s).
 - **Suivi entretien** : jauges jusqu'au prochain rappel (tests, changement d'eau, nettoyages).
-- **Prises** : les 10 prises sur relais, état réel et bouton marche / arrêt. La pastille « auto » signale une prise pilotée par un cron. La prise de l'**écumeur** (n° 6) est sa seule commande : elle bascule « Écumeur en marche », et le cron allume la prise si le godet est OK.
-- **Nourrissage du jour** : créneaux du jour (fait, à venir, manqué, sauté), bouton « Désactiver les créneaux d'aujourd'hui » et « Rallumer maintenant » pendant le mode nourrissage.
-- **Calendrier** des repas de la semaine.
-- **Tuiles d'état** de chaque équipement, colorées selon l'état : vert OK, corail pulsant en erreur, orange en pause, gris arrêté volontairement, « REPRISE » quand une pause vient d'être levée et que le cron n'a pas encore relu le capteur. Une tuile par capteur de bailling.
+- **Calendrier & nourrissage** (un seul encart) : créneaux du nourrisseur du jour (fait, à venir, manqué, sauté), bouton « Désactiver le nourrisseur automatique aujourd'hui » (créneaux restants du nourrisseur seulement, reprise le lendemain) et « Rallumer maintenant » pendant le mode nourrissage, puis la semaine **en agenda** : pour chaque jour, son nom et sa date, une petite barre jour / nuit de 0 h à 24 h (éclairage de l'aquarium, 10 h → 22 h réglable dans Configuration › Réglages ; repas en points, trait rouge à l'heure actuelle), puis les repas dans l'ordre : repas des poissons (11 h, 16 h, 19 h 30 par défaut), coraux (lundi, jeudi) et bactéries (lundi) avec le repas de 19 h 30, et l'**entretien** prévu ce jour-là (tests d'eau regroupés, changement d'eau, nettoyages, d'après la dernière fois et le délai réglé dans Configuration › Entretien) ; un entretien **pas fait à temps est reporté de jour en jour** sur aujourd'hui (« en retard de N j ») jusqu'à ce qu'il soit enregistré ; rien n'est affiché quand il n'y a rien à faire. Aujourd'hui : événements passés grisés, prochain encadré, état de chaque repas.
+- **Tuiles d'état** de chaque équipement, en 3 lignes de 4 regroupées par type avec un fond léger commun (eau : osmolateur, cuve, refuge, fuite ; filtration et vie : écumeur, filtre, température, nourrissage ; dosage : pompes doseuses, bailling 1 à 3), colorées selon l'état : vert OK, corail pulsant en erreur, orange en pause, gris arrêté volontairement, « REPRISE » quand une pause vient d'être levée et que le cron n'a pas encore relu le capteur. Une tuile par capteur de bailling.
 - **Graphiques** : températures de l'eau et de l'air sur 24 h (zone de confort, seuils, points hors limites), **appoint d'eau osmosée par jour** sur 30 jours (évaporation, lignes « habituel » et « anormal »).
 - **Changement d'eau** : saisie du volume.
 - **Contrôle des crons** : une tuile par tâche automatique surveillée, en bas de page.
+- **Prises** (tout en bas, sous l'appoint d'eau osmosée et le changement d'eau) : les 10 prises sur relais, état réel et bouton marche / arrêt. La pastille « auto » signale une prise pilotée par un cron. La prise de l'**écumeur** (n° 6) est sa seule commande : elle bascule « Écumeur en marche », et le cron allume la prise si le godet est OK.
+
+- Une adresse qui n'existe pas (page supprimée, faute de frappe) ramène à l'accueil.
 
 ### Barre du haut
 - **LED d'urgence virtuelle** : rouge pulsante en cas d'erreur, rouge fixe s'il y a une tâche, verte sinon, avec une bulle listant les raisons. Relue toutes les minutes.
@@ -34,9 +36,11 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - **Réglages** :
   - températures min. et max. ;
   - éclairage du refuge (plage horaire, allumage automatique, « Allumer maintenant ») ;
-  - osmolateur : sécurité de durée max., appoint, débit de la pompe ;
+  - éclairage de l'aquarium (heures d'allumage et d'extinction, pour la frise jour / nuit du calendrier) ;
+  - pompes doseuses : durée de l'amorçage (bouton de l'accueil) ;
+  - osmolateur : sécurité de durée max., appoint, débit de la pompe (10 L/min, 0,5 bar) ;
   - durées de pause (écumeur, osmolateur, brassage, remontée, filtre à rouleau).
-- **Entretien** : rappels (jours), nettoyages (refuge, écumeur, pompes), relecture des sondes, purge manuelle.
+- **Entretien** : rappels (jours), nettoyages (refuge, écumeur, pompes), températures et relecture des sondes, affectation des sondes eau / air, purge manuelle.
 - **Notifications** :
   - mails : serveur SMTP, destinataires, mail de test, relance des alertes ;
   - **iPhone** (ntfy) : sujet, seuil, notification de test, **heures calmes** (22 h → 8 h : seules les alertes critiques sonnent, les autres arrivent sans son) ;
@@ -52,14 +56,16 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - Le flotteur déclenche l'avance du papier quand le niveau reste haut **20 s d'affilée** (réglable, pas d'avance sur une vague), durée d'avance réglable (5 s par défaut). Après 3 avances sans retour au niveau normal : erreur (rouleau vide ou bloqué).
 - Bouton « Avancer maintenant », réglages, schéma de branchement, historique.
 - **Rouleau de papier** : longueur du rouleau (28 m par défaut) et longueur d'une avance (cm), bouton « Rouleau neuf posé » ; chaque seconde de moteur est comptée. Jauge des mètres restants, jours restants d'après les 7 derniers jours, alerte quand il reste 3 jours ou 10 %.
-- **Calibrer une avance** : Start fait tourner le moteur, Stop l'arrête (60 s max.), on saisit le papier sorti en cm : la durée de marche devient la **durée d'avance** (au dixième de seconde) et la vitesse du papier en est déduite.
-- **Modèle 3D** interactif du filtre.
+- **Marche manuelle** : boutons Start / Stop sous le modèle 3D (2 min max., moteur coupé tout seul si la page se ferme).
+- **Calibrer une avance** : Start fait tourner le moteur (chrono au dixième de seconde), Stop l'arrête (60 s max.), on saisit le papier sorti en cm : la durée de marche devient la **durée d'avance** (au dixième de seconde) et la vitesse du papier en est déduite.
+- **Modèle 3D** interactif du filtre replié en V (bac en V, rouleaux de papier propre et usagé, moteur, fixation sur la vitre, tuyaux d'arrivée), avec les boutons de marche manuelle en dessous.
 
 ### Pompes doseuses (3 moteurs 12 V, couleurs des produits Balling Zoanthus)
 - **Programmation** : créneaux libres (heure, ml, jours), assistant « Répartir », dose manuelle (ml + Run), dosage automatique activable.
-- **Calibrage** : amorçage, marche chronométrée, saisie du volume mesuré (débit), vérification sur 50 ml. Jamais de dose sans calibrage.
+- **Calibrage** : amorçage, puis on choisit 50 ou 100 ml, Start, et Stop quand l'éprouvette atteint le trait (chrono au dixième, 5 min max.) : le débit est calculé et enregistré ; vérification sur 50 ml. Jamais de dose sans calibrage. Une seule pompe à la fois.
 - **Conseils** (méthode Balling Zoanthus) :
-  - **Réglages** : volume du bac (150 L), concentration des solutions (recette 358 g / 420 g / 122 g pour 5 L).
+  - **Réglages** : volume du bac (150 L), concentration des solutions 1 et 2 ; le Balling 3 n'a pas de réglage (même volume que le 1, il apporte le magnésium).
+  - **Préparer 5 L de solution** : 3 encarts côte à côte avec les quantités de chaque bidon (358 g de Zoa Calcium + 25 ml d'oligo-éléments 1 et 25 ml d'oligo-éléments 2 ; 420 g de Zoa Bicarbo + 25 ml d'oligo-éléments 3 ; 122 g de Zoa Mineral sans oligo-éléments) et les étapes.
   - **Dose de départ** : 20 ml pour 100 L par jour de chaque solution.
   - **Ajustement** : d'après les deux dernières analyses de Ca et de KH et les doses versées, l'onglet calcule la consommation et les ml/jour à programmer. Hausse plafonnée à 20 mg/l de Ca et 0,5 °dKH par jour. Balling 3 au même volume que le Balling 1.
   - **Magnésium** : suivi de la dernière analyse.
@@ -78,9 +84,8 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - **Test relais**, **Capteurs** (contact lu en direct, état, sens réglable de chaque capteur), **Liste crons** (expression modifiable, activation, dernière exécution, bouton Run).
 
 ### Câblage et schéma
-- **Câblage** : GPIO (connecteur du Pi), prises (3 rallonges), circuit 12 V, modules relais, capteurs (contact sec, détecteur de fuite 12 V à sortie relais avec ses 5 fils, 1-Wire), connecteur des futures sondes pH / ORP / salinité.
+- **Câblage** : GPIO (connecteur du Pi), prises (2 rallonges), circuit 12 V, modules relais, capteurs (contact sec, détecteur de fuite 12 V à sortie relais avec ses 5 fils, 1-Wire), connecteur des futures sondes pH / ORP / salinité.
 - **Câblage › Connecteurs** : les 16 connecteurs aviation GX-12 en façade du boîtier, **numérotés de 1 à 16** comme sur la façade imprimée (numéro à reporter sur chaque câble) (rallonges 1 et 2, pompe osmolateur, éclairage refuge, filtre à rouleau, pompes doseuses, nourrisseur, détecteur de fuite, capteurs osmolateur, réserve d'eau osmosée, bailling, écumeur, trop-plein du refuge, sondes de température eau et air, sondes pH / ORP / salinité) : dessin de la face avec la couleur de chaque broche, tableau broche par broche (côté boîtier : broche du Pi / relais / alimentation ; côté appareil : fil), règles de détrompage (paires GX-12 standard partout, embase mâle sur le boîtier ; connecteurs de même nombre de broches à ne pas confondre) et conseils de montage.
-- **Schéma de branchement** général.
 
 ### Automatismes et sécurités
 - **Osmolateur** : remplissage, appoint après niveau atteint, sécurité de durée max. (pompe à vide), flotteur « trop haut », watchdog de 15 s sur la pompe.

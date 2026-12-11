@@ -150,6 +150,31 @@ final class Reminders
     }
 
     /**
+     * Échéances d'entretien pour le calendrier de l'accueil (WeekCalendar) : dernière fois faite et date prévue
+     * (dernière fois + délai réglé ; jamais faite ⇒ aujourd'hui).
+     * @return list<array{key: string, label: string, short: string, kind: string, last: ?string, due: string}>
+     */
+    public function schedule(?\DateTimeImmutable $today = null): array
+    {
+        $today = ($today ?? new \DateTimeImmutable())->setTime(0, 0);
+        $rows = [];
+        foreach (self::CHECKS as $key => [$table, $type, $configKey, $label]) {
+            $last = $this->measures->lastDate($table, $type)?->setTime(0, 0);
+            $max = max(1, $this->config->getInt($configKey));
+            $rows[] = [
+                'key' => $key,
+                'label' => $label,
+                'short' => $table === M::WATER_PARAMS ? substr($label, strlen('Test ')) : $label,
+                'kind' => $table === M::WATER_PARAMS ? 'test' : ($key === 'changement_eau' ? 'eau' : 'nettoyage'),
+                'last' => $last?->format('Y-m-d'),
+                'due' => ($last ? $last->modify("+$max days") : $today)->format('Y-m-d'),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
      * Encart affiché sous un délai de la page Configuration.
      * @return array{class: string, text: string}|null
      */
