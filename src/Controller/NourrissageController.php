@@ -141,7 +141,7 @@ final class NourrissageController extends AbstractController
     {
         $skip = $request->request->get('action') === 'off';
         $this->repository->setSkipDate($skip ? date('Y-m-d') : null);
-        $this->notify($skip ? 'Nourrissage : créneaux d\'aujourd\'hui désactivés (reprise automatique demain).' : 'Nourrissage : créneaux d\'aujourd\'hui réactivés.');
+        $this->notify($skip ? 'Nourrisseur automatique désactivé pour aujourd\'hui (reprise automatique demain).' : 'Nourrisseur automatique réactivé pour aujourd\'hui.');
 
         return $this->redirectToRoute('dashboard', ['_fragment' => 'nourrissage-du-jour']);
     }

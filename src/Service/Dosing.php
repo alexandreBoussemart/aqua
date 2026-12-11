@@ -20,6 +20,9 @@ class Dosing
     public const CATCH_UP_MINUTES = 5;
     /** volume de vérification proposé après calibrage */
     public const CHECK_ML = 50.0;
+    /** calibrage Start / Stop : volumes cibles (ml) et durée maximale de marche (s) */
+    public const CALIBRATION_ML = [50, 100];
+    public const CALIBRATION_MAX_SECONDS = 300.0;
 
     private readonly TimedRelay $timed;
 
@@ -28,6 +31,7 @@ class Dosing
         Relay $relay,
         private readonly string $lockDir,
         ?\Closure $sleep = null,
+        private readonly ?HeldRun $held = null,
     ) {
         $this->timed = new TimedRelay($relay, $sleep);
     }
@@ -88,14 +92,33 @@ class Dosing
     }
 
     /**
+     * Amorçage des 3 pompes ensemble (bouton « Amorcer les pompes » de l'accueil) : hors volumes versés.
+     * @throws DosingException|\App\Gpio\GpioException
+     */
+    public function primeAll(float $seconds): void
+    {
+        if ($seconds <= 0 || $seconds > self::MAX_TEST_SECONDS) {
+            throw new DosingException(sprintf('Amorçage : durée de 1 à %d secondes.', self::MAX_TEST_SECONDS));
+        }
+        $pumps = $this->repository->pumps();
+        $this->locked(fn() => $this->timed->runAll(array_column($pumps, 'relay'), $seconds));
+        foreach ($pumps as $id => $pump) {
+            if ($pump['flow_ml_s']) {
+                $this->repository->draw($id, $seconds * $pump['flow_ml_s']);
+            }
+            $this->repository->log($id, 'amorcage', 0, $seconds, true, sprintf('%s : amorçage pendant %s s (3 pompes ensemble)', $pump['name'], self::ml($seconds)));
+        }
+    }
+
+    /**
      * Calibrage : la pompe a tourné $seconds secondes et versé $measuredMl ml (mesurés à l'éprouvette).
      * @return float débit (ml/s)
      */
     public function calibrate(int $pumpId, float $seconds, float $measuredMl): float
     {
         $pump = $this->repository->find($pumpId) ?? throw new DosingException("Pompe doseuse $pumpId inconnue.");
-        if ($seconds <= 0 || $seconds > self::MAX_TEST_SECONDS || $measuredMl <= 0 || $measuredMl > 1000) {
-            throw new DosingException('Calibrage : durée de 1 à 120 s et volume mesuré de 0,1 à 1000 ml.');
+        if ($seconds < 1 || $seconds > self::CALIBRATION_MAX_SECONDS || $measuredMl <= 0 || $measuredMl > 1000) {
+            throw new DosingException(sprintf('Calibrage : durée de 1 à %d s et volume de 0,1 à 1000 ml.', self::CALIBRATION_MAX_SECONDS));
         }
         $flow = $measuredMl / $seconds;
         $this->repository->setFlow($pumpId, $flow);
@@ -135,9 +158,57 @@ class Dosing
         return rtrim(rtrim(number_format($value, 1, ',', ''), '0'), ',');
     }
 
+    /**
+     * Calibrage Start / Stop : la pompe tourne jusqu'à ce que l'éprouvette atteigne $targetMl (50 ou 100 ml).
+     * @return array{running: bool, seconds: float, error: ?string, flow?: float}
+     * @throws DosingException|\App\Gpio\GpioException
+     */
+    public function calibrationStep(int $pumpId, string $step, int $targetMl = 50): array
+    {
+        $pump = $this->repository->find($pumpId) ?? throw new DosingException("Pompe doseuse $pumpId inconnue.");
+        $held = $this->held ?? throw new DosingException('Calibrage Start / Stop indisponible.');
+        if ($step === 'start') {
+            if ($this->busy()) {
+                throw new DosingException('Une pompe doseuse tourne déjà (calibrage ou dose) : attendre la fin.');
+            }
+            $held->start($pump['relay'], self::CALIBRATION_MAX_SECONDS);
+
+            return ['running' => true, 'seconds' => 0.0, 'error' => null];
+        }
+        if ($step === 'keep') {
+            return $held->keep($pump['relay']);
+        }
+        $result = ['running' => false] + $held->stop($pump['relay']);
+        if ($result['error'] === null) {
+            if (!in_array($targetMl, self::CALIBRATION_ML, true)) {
+                throw new DosingException('Volume de calibrage : 50 ou 100 ml.');
+            }
+            $result['flow'] = $this->calibrate($pumpId, $result['seconds'], $targetMl);
+        } else {
+            $this->repository->log($pumpId, 'calibrage', 0, $result['seconds'], false, $pump['name'] . ' : ' . $result['error']);
+        }
+
+        return $result;
+    }
+
+    /** Un calibrage Start / Stop est en cours sur l'une des pompes. */
+    private function busy(): bool
+    {
+        foreach ($this->repository->pumps() as $pump) {
+            if ($this->held?->running($pump['relay'])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** Une seule pompe à la fois (cron et page). @param callable(): void $run */
     private function locked(callable $run): void
     {
+        if ($this->busy()) {
+            throw new DosingException('Calibrage en cours sur une pompe doseuse : aucune autre marche avant la fin.');
+        }
         if (!is_dir($this->lockDir)) {
             @mkdir($this->lockDir, 0775, true);
         }

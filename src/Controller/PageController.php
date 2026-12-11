@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** Pages de consultation : logs, monitoring, schéma, câblage (GPIO et prises). */
+/** Pages de consultation : logs, monitoring, câblage (GPIO et prises). */
 final class PageController extends AbstractController
 {
     #[Route('/logs', name: 'logs', methods: ['GET'])]
@@ -61,7 +61,7 @@ final class PageController extends AbstractController
         return $this->redirectToRoute('cablage', [], Response::HTTP_MOVED_PERMANENTLY);
     }
 
-    /** Câblage : onglets « Câblage GPIO » (connecteur du Pi), « Câblage prises » (3 rallonges de 5 prises) et « Câblage relais » (modules 1 relais), « Câblage capteurs », « Connecteurs » (GX-12 du boîtier). */
+    /** Câblage : onglets « Câblage GPIO » (connecteur du Pi), « Câblage prises » (2 rallonges de 5 prises) et « Câblage relais » (modules 1 relais), « Câblage capteurs », « Connecteurs » (GX-12 du boîtier). */
     #[Route('/cablage', name: 'cablage', methods: ['GET'])]
     public function cablage(#[Autowire('%kernel.project_dir%')] string $projectDir, SensorConfigRepository $sensorConfig): Response
     {
@@ -113,11 +113,5 @@ final class PageController extends AbstractController
             'theme_color' => '#0B5C80',
             'icons' => [$icon('icon-192.png', '192x192'), $icon('icon-512.png', '512x512'), $icon('icon-maskable-512.png', '512x512', 'maskable')],
         ], Response::HTTP_OK, ['Content-Type' => 'application/manifest+json']);
-    }
-
-    #[Route('/schema', name: 'schema', methods: ['GET'])]
-    public function schema(): Response
-    {
-        return $this->render('schema/index.html.twig');
     }
 }

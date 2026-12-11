@@ -155,6 +155,18 @@ final class ReservesTest extends CronTestCase
         self::assertSame('Aucun calibrage en cours.', $this->roller->calibrationStop()['error']);
     }
 
+    public function testManualRunIsNotACalibration(): void
+    {
+        $t = 1000.0;
+        $this->roller->calibrationStart($t, true);
+        for ($i = 1; $i <= 90; $i++) {
+            self::assertTrue($this->roller->calibrationKeep($t + $i)['running'], 'marche manuelle au-delà de 60 s');
+        }
+        self::assertSame(['seconds' => 90.3, 'error' => null], $this->roller->calibrationStop($t + 90.3));
+        self::assertFalse($this->motorOn());
+        self::assertSame(0.0, (float)$this->rollRepo->get()['cm_per_s'], 'vitesse du papier inchangée');
+    }
+
     private function motorOn(): bool
     {
         return $this->gpio->relays[FilterRoller::MOTOR];

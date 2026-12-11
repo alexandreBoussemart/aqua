@@ -55,7 +55,9 @@ final class DosageController extends AbstractController
             'state' => $states->find(E::DOSAGE),
             'history' => $this->repository->history(40),
             'totals' => $this->repository->dailyTotals(7),
-            'balling' => $this->repository->ballingSettings(),
+            'balling' => $ballingSettings = $this->repository->ballingSettings(),
+            'recipes' => BallingAdvisor::recipes($ballingSettings),
+            'solution_liters' => BallingAdvisor::SOLUTION_LITERS,
             'advice' => $advisor->advice(new \DateTimeImmutable()),
             'magnesium' => $advisor->magnesium(),
             'advice_limits' => ['min' => BallingAdvisor::MIN_DAYS, 'max' => BallingAdvisor::MAX_DAYS, 'correction' => BallingAdvisor::CORRECTION_DAYS, 'rise' => BallingAdvisor::MAX_RISE,
@@ -64,6 +66,7 @@ final class DosageController extends AbstractController
             'day_names' => [1 => 'lundi', 2 => 'mardi', 3 => 'mercredi', 4 => 'jeudi', 5 => 'vendredi', 6 => 'samedi', 7 => 'dimanche'],
             'bottle_limits' => ['low_days' => \App\Service\Reserves::BOTTLE_LOW_DAYS, 'low_percent' => \App\Service\Reserves::LOW_PERCENT],
             'calib' => ['pump' => $request->query->getInt('pompe'), 'seconds' => $request->query->get('duree')],
+            'calib_ml' => Dosing::CALIBRATION_ML,
             'limits' => ['dose' => Dosing::MAX_DOSE_ML, 'run' => Dosing::MAX_RUN_SECONDS, 'test' => Dosing::MAX_TEST_SECONDS, 'check' => Dosing::CHECK_ML, 'catch_up' => Dosing::CATCH_UP_MINUTES],
         ]);
     }
@@ -85,6 +88,21 @@ final class DosageController extends AbstractController
         }
 
         return $this->redirect($this->generateUrl('dosage') . '#dosage-conseils');
+    }
+
+    /** Actions rapides de l'accueil : les 3 pompes doseuses tournent ensemble (durée réglable, Configuration › Réglages). */
+    #[Route('/amorcer', name: 'dosage_prime', methods: ['POST'])]
+    public function prime(\App\Repository\ConfigRepository $config): Response
+    {
+        $seconds = $config->getBounded('duree_amorcage_pompes');
+        try {
+            $this->dosing->primeAll($seconds);
+            $this->notify(sprintf('Amorçage : les 3 pompes doseuses ont tourné %d s.', $seconds));
+        } catch (DosingException | GpioException $e) {
+            $this->addFlash('error', 'Amorçage impossible : ' . $e->getMessage());
+        }
+
+        return $this->redirectToRoute('dashboard');
     }
 
     #[Route('/auto', name: 'dosage_auto', methods: ['POST'])]
@@ -192,6 +210,33 @@ final class DosageController extends AbstractController
         return $kind === 'calibrage'
             ? $this->redirectToRoute('dosage', ['pompe' => $id, 'duree' => $seconds, '_fragment' => 'dosage-calibrage'])
             : $response;
+    }
+
+    /**
+     * Calibrage Start / Stop (AJAX) : Start fait tourner la pompe, la page confirme chaque seconde, Stop quand
+     * l'éprouvette atteint le volume choisi (50 ou 100 ml) ⇒ débit enregistré.
+     */
+    #[Route('/{id}/calibrage/{step}', name: 'dosage_calib_step', requirements: ['id' => '[1-3]', 'step' => 'start|keep|stop'], methods: ['POST'])]
+    public function calibrationStep(int $id, string $step, Request $request): \Symfony\Component\HttpFoundation\JsonResponse
+    {
+        try {
+            $result = $this->dosing->calibrationStep($id, $step, $request->request->getInt('ml', 50));
+            if (isset($result['flow'])) {
+                $this->notify(sprintf('Calibrage enregistré : %d ml en %s s, soit %s ml/min. Lance la vérification sur 50 ml.',
+                    $request->request->getInt('ml', 50), Dosing::ml($result['seconds']), Dosing::ml($result['flow'] * 60)));
+            }
+
+            return $this->json($result);
+        } catch (DosingException | GpioException $e) {
+            if ($step === 'keep') { // relais injoignable pendant la marche : arrêt (le watchdog coupe de toute façon)
+                try {
+                    $this->dosing->calibrationStep($id, 'stop', 0);
+                } catch (\Throwable) {
+                }
+            }
+
+            return $this->json(['running' => false, 'error' => $e->getMessage()], 409);
+        }
     }
 
     #[Route('/{id}/calibrage', name: 'dosage_calibrate', requirements: ['id' => '[1-3]'], methods: ['POST'])]

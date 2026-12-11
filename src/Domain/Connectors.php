@@ -45,7 +45,7 @@ final class Connectors
      * @var array<string, array{label: string, icon: string, detail: string, pins: list<array{string, ?string, ?int, string}>}>
      */
     public const CONNECTORS = [
-        'pompe_osmolateur' => ['label' => 'Pompe osmolateur', 'icon' => 'fa-tint', 'detail' => 'pompe 12 V, relais 8 dans le boîtier', 'pins' => [
+        'pompe_osmolateur' => ['label' => 'Pompe osmolateur', 'icon' => 'fa-tint', 'detail' => 'pompe 12 V (10 L/min, 0,5 bar), relais 8 dans le boîtier', 'pins' => [
             [self::V12N, null, null, '− pompe'],
             [self::SW12, 'pompe_osmolateur', null, '+ pompe'],
             [self::NC, null, null, '—'],

@@ -301,7 +301,53 @@
         }, 3500);
     });
 
-    window.Aqua = {post: post, showTab: showTab, message: message, on: on};
+    /**
+     * Marche tenue par la page (Start / Stop) : Start (data-url se terminant par « start »), confirmation au serveur
+     * chaque seconde (« keep » : le watchdog du service GPIO coupe le relais en 3 s si la page se ferme), chrono au
+     * dixième de seconde, Stop (« stop »). opts : start, stop, timer (sélecteurs), running (texte), data() (champs
+     * envoyés), visible (Start et Stop toujours affichés), started() au démarrage, done(res, timer, fmt, erreur) à l'arrêt.
+     */
+    function heldRun(box, opts) {
+        var start = box.querySelector(opts.start), stop = box.querySelector(opts.stop), timer = box.querySelector(opts.timer);
+        var keep = null, tick = null, t0 = 0;
+        var url = function (step) { return box.getAttribute('data-url').replace(/start$/, step); };
+        var fmt = function (s) { return (Math.round(s * 10) / 10).toFixed(1).replace('.', ',') + ' s'; };
+        var data = function () { return opts.data ? opts.data() : {}; };
+        // opts.visible : Start et Stop toujours affichés (activés / désactivés), sinon l'un remplace l'autre
+        function show(running) {
+            if (opts.visible) { start.disabled = running; stop.disabled = !running; }
+            else { start.hidden = running; stop.hidden = !running; stop.disabled = false; }
+        }
+        var error = function (res) { return (res.data && typeof res.data === 'object' && res.data.error) || (!res.ok && message(res)); };
+        function end(res) {
+            clearInterval(keep); clearInterval(tick); keep = tick = null;
+            show(false);
+            opts.done(res, timer, fmt, error(res));
+        }
+        start.addEventListener('click', function () {
+            timer.textContent = 'Démarrage…';
+            start.disabled = true;
+            post(url('start'), data()).then(function (res) {
+                start.disabled = false;
+                if (error(res)) { timer.textContent = error(res); return; }
+                if (opts.started) { opts.started(); }
+                show(true); t0 = Date.now();
+                tick = setInterval(function () { timer.textContent = opts.running + ' · ' + fmt((Date.now() - t0) / 1000); }, 100);
+                keep = setInterval(function () {
+                    post(url('keep'), {}).then(function (r) { if (keep && (error(r) || (r.data && r.data.running === false))) { end(r); } });
+                }, 1000);
+            }, function () { start.disabled = false; timer.textContent = 'Serveur injoignable'; });
+        });
+        stop.addEventListener('click', function () {
+            stop.disabled = true;
+            clearInterval(tick); tick = null;
+            post(url('stop'), data()).then(end, function () { end({ok: false, status: 0, data: {error: 'Serveur injoignable : la pompe / le moteur est coupé par sécurité en 3 s.'}}); });
+        });
+        // page quittée pendant la marche : arrêt demandé (sinon le watchdog coupe le relais en 3 s)
+        window.addEventListener('pagehide', function () { if (keep) { post(url('stop'), data()); } });
+    }
+
+    window.Aqua = {post: post, showTab: showTab, message: message, on: on, heldRun: heldRun};
     window.showLoader = showLoader;
     window.hideLoader = hideLoader;
 })();

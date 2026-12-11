@@ -72,6 +72,7 @@ final class FiltreRouleauController extends AbstractController
             'history' => $roller->history(12),
             'roll' => $reserves->roll(new \DateTimeImmutable()),
             'calib_max' => FilterRoller::MAX_CALIBRATION_SECONDS,
+            'manual_max' => FilterRoller::MAX_MANUAL_SECONDS,
             'roll_limits' => ['low_days' => \App\Service\Reserves::ROLL_LOW_DAYS, 'low_percent' => \App\Service\Reserves::LOW_PERCENT],
             'wiring' => [
                 'sensor_bcm' => $sensorBcm,
@@ -144,14 +145,14 @@ final class FiltreRouleauController extends AbstractController
         return $this->redirectToRoute('filtre_rouleau');
     }
 
-    /** Calibrage d'une avance : Start / confirmation (chaque seconde) / Stop, en AJAX. */
+    /** Calibrage d'une avance ou marche manuelle (mode=manuel) : Start / confirmation (chaque seconde) / Stop, en AJAX. */
     #[Route('/calibrage/{step}', name: 'filtre_rouleau_calib_step', requirements: ['step' => 'start|keep|stop'], methods: ['POST'])]
-    public function calibrationStep(string $step, FilterRoller $roller): JsonResponse
+    public function calibrationStep(string $step, FilterRoller $roller, Request $request): JsonResponse
     {
         try {
             return match ($step) {
-                'start' => (function () use ($roller) {
-                    $roller->calibrationStart();
+                'start' => (function () use ($roller, $request) {
+                    $roller->calibrationStart(null, $request->request->get('mode') === 'manuel');
 
                     return new JsonResponse(['running' => true, 'seconds' => 0]);
                 })(),

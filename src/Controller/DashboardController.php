@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Domain\Equipment as E;
+use App\Domain\WeekCalendar;
 use App\Mail\AlertMailer;
 use App\Repository\MeasureRepository;
 use App\Repository\StateRepository;
@@ -44,6 +45,24 @@ final class DashboardController extends AbstractController
         E::NOURRISSAGE => 'fa-cutlery',
     ];
 
+    /**
+     * Tuiles d'état de l'accueil : 3 lignes de 4, regroupées par type (fond teinté par groupe).
+     * Ligne 1 : eau et niveaux ; ligne 2 : filtration, puis vie du bac ; ligne 3 : dosage Balling.
+     */
+    public const TILE_ROWS = [
+        [E::OSMOLATEUR, E::CUVE_OSMOSE, E::REFUGE_TROP_PLEIN, E::FUITE],
+        [E::ECUMEUR, E::FILTRE_ROULEAU, E::TEMPERATURE, E::NOURRISSAGE],
+        [E::DOSAGE, 'bailling_1', 'bailling_2', 'bailling_3'],
+    ];
+
+    /** groupe de chaque tuile (classe tile-g-… : fond teinté) */
+    public const TILE_GROUPS = [
+        E::OSMOLATEUR => 'eau', E::CUVE_OSMOSE => 'eau', E::REFUGE_TROP_PLEIN => 'eau', E::FUITE => 'eau',
+        E::ECUMEUR => 'filtration', E::FILTRE_ROULEAU => 'filtration',
+        E::TEMPERATURE => 'vie', E::NOURRISSAGE => 'vie',
+        E::DOSAGE => 'dosage', 'bailling_1' => 'dosage', 'bailling_2' => 'dosage', 'bailling_3' => 'dosage',
+    ];
+
     #[Route('/', name: 'dashboard', methods: ['GET'])]
     public function index(
         Reminders $reminders,
@@ -57,6 +76,7 @@ final class DashboardController extends AbstractController
         Feeding $feeding,
         \App\Repository\FeedingRepository $feedingRepository,
         \App\Service\Pauses $pauses,
+        \App\Repository\ConfigRepository $config,
     ): Response {
         $equipments = [];
         foreach ($states->findByPaths([E::OSMOLATEUR, E::ECUMEUR, E::TEMPERATURE, E::CUVE_OSMOSE, E::FILTRE_ROULEAU, E::FUITE, E::REFUGE_TROP_PLEIN, E::DOSAGE, E::NOURRISSAGE]) as $state) {
@@ -83,15 +103,18 @@ final class DashboardController extends AbstractController
         }
 
         $bailling = $states->find(E::BAILLING);
-        $baillingTiles = [];
         foreach (self::BAILLING_ERRORS as $n => $errorStates) {
-            $baillingTiles[] = [
+            $equipments[] = [
+                'path' => 'bailling_' . $n,
                 'label' => 'Niveau bailling ' . $n,
+                'icon' => 'fa-flask',
                 'error' => $bailling && in_array($bailling['value'], $errorStates, true),
+                'stopped' => false, 'paused' => false, 'resuming' => false,
                 'detail' => $bailling && $bailling['value'] === 'state_99' ? self::lastPart($bailling['message']) : '',
-                'date' => $bailling['created_at'] ?? null,
+                'created_at' => $bailling['created_at'] ?? null,
             ];
         }
+        $equipments = self::tileRows($equipments);
 
         $timersByType = [];
         $waterChange = [];   // bulle du bouton « Changement d'eau » : ce qu'il met en pause et combien de temps
@@ -102,11 +125,12 @@ final class DashboardController extends AbstractController
         }
 
         $lastChange = $measures->last(MeasureRepository::WATER_CHANGES);
+        $feedingToday = $feeding->today($now);
 
         return $this->render('dashboard/index.html.twig', [
             'overdue' => $reminders->todo(),
             'sockets' => $relay->sockets(),
-            'feeding_today' => $feeding->today(new \DateTimeImmutable()),
+            'feeding_today' => $feedingToday,
             'feeding_skipped' => $feeding->isSkippedOn(new \DateTimeImmutable()),
             'feeding_auto' => $status->isEnabled(E::NOURRISSAGE),
             'feeding_pause' => $feedingRepository->pause(),
@@ -114,11 +138,20 @@ final class DashboardController extends AbstractController
             'timers' => $timersByType,
             'water_change_pauses' => $waterChange,
             'progress' => $reminders->progress(),
-            'feeding' => E::WEEKLY_FEEDING,
-            'today' => date('D'),
+            'calendar' => WeekCalendar::build(
+                E::WEEKLY_FEEDING,
+                $feedingRepository->schedules(),
+                $feedingToday,
+                (string)$config->getRaw('eclairage_aquarium_debut'),
+                (string)$config->getRaw('eclairage_aquarium_fin'),
+                $now,
+                $reminders->schedule(),
+            ),
+            'feeding_colors' => E::FEEDING_COLORS,
             'controles' => $states->controles(),
-            'equipments' => $equipments,
-            'bailling' => $baillingTiles,
+            'tile_rows' => $equipments,
+            'tile_groups' => self::TILE_GROUPS,
+            'prime_seconds' => $config->getBounded('duree_amorcage_pompes'),
             'charts' => [
                 'water' => $charts->waterTemperature(),
                 'air' => $charts->airTemperature(),
@@ -126,6 +159,31 @@ final class DashboardController extends AbstractController
             ],
             'last_change' => $lastChange ? $lastChange['value'] . ' litres ' . Dates::ago($lastChange['created_at']) : '',
         ]);
+    }
+
+    /**
+     * Range les tuiles selon TILE_ROWS (une tuile inconnue va sur une ligne de plus).
+     * @param list<array<string, mixed>> $tiles
+     * @return list<list<array<string, mixed>>>
+     */
+    public static function tileRows(array $tiles): array
+    {
+        $byPath = array_column($tiles, null, 'path');
+        $rows = [];
+        foreach (self::TILE_ROWS as $paths) {
+            $row = array_values(array_filter(array_map(fn(string $p) => $byPath[$p] ?? null, $paths)));
+            foreach ($paths as $p) {
+                unset($byPath[$p]);
+            }
+            if ($row) {
+                $rows[] = $row;
+            }
+        }
+        if ($byPath) {
+            $rows[] = array_values($byPath);
+        }
+
+        return $rows;
     }
 
     private static function lastPart(?string $message): string

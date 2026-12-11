@@ -38,7 +38,10 @@ final class SensorReader
         }
     }
 
-    /** Numéros des sondes DS18B20 présentes sur le bus (dossiers 28-… de /sys/bus/w1/devices), triés. @return list<string> */
+    /**
+     * Numéros des sondes DS18B20 présentes sur le bus (dossiers 28-… de /sys/bus/w1/devices), triés.
+     * @return list<string>
+     */
     public function detected(): array
     {
         $serials = array_values(array_filter(

@@ -19,13 +19,27 @@ class TimedRelay
     /** @throws \App\Gpio\GpioException */
     public function run(string $relay, float $seconds): void
     {
+        $this->runAll([$relay], $seconds);
+    }
+
+    /**
+     * Plusieurs relais ensemble (amorçage des 3 pompes doseuses) : tous coupés quoi qu'il arrive.
+     * @param list<string> $relays
+     * @throws \App\Gpio\GpioException
+     */
+    public function runAll(array $relays, float $seconds): void
+    {
         try {
             for ($elapsed = 0.0; $elapsed < $seconds; $elapsed += 0.5) {
-                $this->relay->on($relay);
+                foreach ($relays as $relay) {
+                    $this->relay->on($relay);
+                }
                 ($this->sleep)(min(0.5, $seconds - $elapsed));
             }
         } finally {
-            $this->relay->tryOff($relay);
+            foreach ($relays as $relay) {
+                $this->relay->tryOff($relay);
+            }
         }
     }
 }

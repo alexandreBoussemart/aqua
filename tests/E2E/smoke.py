@@ -9,7 +9,7 @@ from html.parser import HTMLParser
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080/aqua"
 USER, PWD = (sys.argv[2], sys.argv[3]) if len(sys.argv) > 3 else ("admin", "admin")
-PAGES = ["/", "/configuration", "/analyse", "/schema", "/cablage", "/logs", "/monitoring", "/relais", "/capteurs", "/filtre-rouleau", "/pompes-doseuses", "/nourrissage", "/crons"]
+PAGES = ["/", "/configuration", "/analyse", "/cablage", "/logs", "/monitoring", "/relais", "/capteurs", "/filtre-rouleau", "/pompes-doseuses", "/nourrissage", "/crons"]
 ERR = re.compile(r"(Fatal error|Warning:|Deprecated:|Notice:|Uncaught|Exception|Twig\\Error|An exception has been thrown)[^\n<]{0,200}")
 
 
@@ -180,7 +180,8 @@ st, body, _ = fetch("/analyse", {"value_ca": "420"})
 check("POST sans jeton CSRF refusé", st == 403, f"{st}")
 st, body, _ = fetch("/changement-eau", {"_token": app_token, "value": "<script>alert(1)</script>"})
 check("valeur non numérique refusée", st == 302)
-st, body, _ = fetch("/budget")
-check("page budget supprimée", st == 404, f"{st}")
+for gone in ("/budget", "/entretien", "/schema", "/page-inexistante"):
+    st, body, h = fetch(gone)
+    check(f"page {gone} introuvable : redirigée vers l'accueil", st == 302 and urllib.parse.urlparse(h.get("Location") or "").path.rstrip("/") == urllib.parse.urlparse(BASE).path.rstrip("/"), f"{st} {h.get('Location')}")
 print("TOTAL ÉCHECS:", fails)
 sys.exit(1 if fails else 0)

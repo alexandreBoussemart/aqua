@@ -42,8 +42,10 @@ final class ConfigurationController extends AbstractController
     private const VALUE_SECTIONS = [
         'reglages' => [
             ["Température de l'eau", 'fa-sun-o', ['temperature_min', 'temperature_max']],
+            ["Éclairage de l'aquarium", 'fa-sun-o', ['eclairage_aquarium_debut', 'eclairage_aquarium_fin']],
             ['Éclairage du refuge', 'fa-leaf', ['eclairage_refuge_debut', 'eclairage_refuge_fin'], ['refuge_eclairage', 'force_turn_on_eclairage']],
             ['Osmolateur', 'fa-tint', ['temps_coupure_pompe_osmolateur', 'temps_mini_pompe_osmolateur', 'debit_pompe_osmolateur']],
+            ['Pompes doseuses', 'fa-eyedropper', ['duree_amorcage_pompes']],
             ['Durées de pause', 'fa-clock-o', ['timer_ecumeur', 'timer_osmolateur', 'timer_brassage', 'timer_remontee', 'timer_filtre_rouleau']],
         ],
         'entretien' => [
@@ -558,13 +560,14 @@ final class ConfigurationController extends AbstractController
 
     /**
      * Sondes de la carte « Sondes de température » : détectées sur le bus et affectées (même absentes du bus),
-     * avec leur affectation et leur lecture. @return list<array{serial: string, role: ?string, present: bool, value: string}>
+     * avec leur affectation et leur lecture.
+     * @return list<array{serial: string, role: ?string, present: bool, value: string}>
      */
     private static function probes(SensorReader $sensors): array
     {
         $assigned = array_flip($sensors->assignments());
         $detected = $sensors->detected();
-        $serials = array_unique(array_merge($detected, array_keys($assigned)));
+        $serials = array_unique(array_merge($detected, array_map('strval', array_keys($assigned))));
         sort($serials);
 
         return array_map(static fn(string $serial) => [
@@ -572,7 +575,7 @@ final class ConfigurationController extends AbstractController
             'role' => $assigned[$serial] ?? null,
             'present' => in_array($serial, $detected, true),
             'value' => in_array($serial, $detected, true) ? $sensors->display($sensors->serialFile($serial)) : 'Absente du bus',
-        ], array_values($serials));
+        ], $serials);
     }
 
     /** Confirmation à l'écran et dans le journal (pas de mail : réservé aux alertes, rappels et rapport). */

@@ -6,6 +6,7 @@ use App\Command\Cron\DosageCommand;
 use App\Repository\DosingRepository;
 use App\Service\Dosing;
 use App\Service\DosingException;
+use App\Service\HeldRun;
 
 /** Pompes doseuses : calibrage, durée de marche, bornes par dose, créneaux (une seule fois, rattrapage limité). */
 final class DosingTest extends CronTestCase
@@ -42,6 +43,40 @@ final class DosingTest extends CronTestCase
         }
         self::assertSame([], $this->gpio->commands);
         self::assertSame(0, (int)$this->db->fetchOne('SELECT ok FROM dosing_log'), 'refus journalisé');
+    }
+
+    public function testHeldCalibrationStartStopAndOnePumpAtATime(): void
+    {
+        $held = new HeldRun($this->tools->relay, $this->varDir);
+        $dosing = new Dosing($this->repo, $this->tools->relay, $this->varDir . '/lock', fn(float $s) => null, $held);
+        $t = microtime(true); // le refus d'une 2e pompe lit l'heure réelle
+        $held->start('dose_1', Dosing::CALIBRATION_MAX_SECONDS, $t);
+        self::assertTrue($this->relayOn('dose_1'));
+        self::assertTrue($held->running('dose_1', $t + 1));
+        try {
+            $dosing->calibrationStep(2, 'start');
+            self::fail('deuxième pompe pendant un calibrage');
+        } catch (DosingException $e) {
+            self::assertStringContainsString('tourne déjà', $e->getMessage());
+        }
+        for ($i = 1; $i <= 20; $i++) {
+            self::assertTrue($held->keep('dose_1', $t + $i)['running']);
+        }
+        self::assertSame(['seconds' => 20.4, 'error' => null], $held->stop('dose_1', $t + 20.4));
+        self::assertFalse($this->relayOn('dose_1'), 'pompe coupée');
+
+        $held->start('dose_1', 300, $t);
+        $held->keep('dose_1', $t + 1);
+        $lost = $held->stop('dose_1', $t + 30);
+        self::assertSame(4.0, $lost['seconds'], 'coupée par le watchdog 3 s après la dernière confirmation');
+        self::assertNotNull($lost['error']);
+
+        self::assertEqualsWithDelta(100 / 40, $dosing->calibrate(1, 40, 100), 0.0001, '100 ml en 40 s');
+    }
+
+    private function relayOn(string $relay): bool
+    {
+        return $this->gpio->relays[$relay];
     }
 
     public function testCalibrationGivesRunningTime(): void

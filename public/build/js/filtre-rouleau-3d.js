@@ -1,17 +1,19 @@
 /*
- * Modèle 3D du filtre à rouleau (page Filtre à rouleau) : public/build/models/filtre-rouleau.glb,
- * généré depuis Assembly_all.stl (allégé, pièces colorées). three.js 0.160.0 servi localement (build/js/vendor/three).
+ * Modèle 3D du filtre à rouleau (page Filtre à rouleau) : public/build/models/filtre-rouleau.glb, filtre replié en V
+ * généré depuis impression-3d/roller-filter-triangle/stl/Assembly_triangle.3mf (scripts/tools/3mf_to_glb.py, allégé,
+ * un maillage par couleur). three.js 0.160.0 servi localement (build/js/vendor/three).
  */
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/three/GLTFLoader.js';
 import { OrbitControls } from './vendor/three/OrbitControls.js';
 
-/** couleurs des pièces (noms des maillages du GLB) : corps noir, flasques et moteur rouges, papier blanc */
+/** couleurs des pièces (noms des maillages du GLB = couleurs d'impression) */
 const COLORS = {
-    corps: { color: 0x2a2c31, roughness: 0.5, metalness: 0.2 },
-    flasques: { color: 0xd7261e, roughness: 0.4, metalness: 0.05 },
-    moteur: { color: 0xc81e17, roughness: 0.45, metalness: 0.1 },
-    papier: { color: 0xf7f7f2, roughness: 0.85, metalness: 0 },
+    corps: { color: 0x2a2c31, roughness: 0.5, metalness: 0.2 },       // pièces noires
+    rouge: { color: 0xd7261e, roughness: 0.4, metalness: 0.05 },      // pièces rouges
+    papier: { color: 0xf7f7f2, roughness: 0.85, metalness: 0 },       // papier propre
+    papier_sale: { color: 0xc9b089, roughness: 0.9, metalness: 0 },   // papier usagé enroulé
+    tuyaux: { color: 0xb0c4de, roughness: 0.6, metalness: 0.1, transparent: true, opacity: 0.55 }, // tuyaux d'arrivée
 };
 
 const box = document.getElementById('roller-3d');

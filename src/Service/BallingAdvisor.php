@@ -39,6 +39,30 @@ final class BallingAdvisor
     /** 1 meq/L d'alcalinité = 2,8 °dKH */
     private const DKH_PER_MEQ = 2.8;
 
+    /**
+     * Préparation de 5 L de chaque solution (mode d'emploi Zoanthus) : poudre (g / L, Balling 1 et 2 d'après les
+     * réglages) et oligo-éléments Zoanthus pour Balling (ml pour 5 L) ; le Balling 3 n'en reçoit pas.
+     */
+    public const SOLUTION_LITERS = 5;
+    public const MINERAL_G_PER_L = 24.4;
+    public const TRACE_ML = [1 => ['Oligo-éléments 1' => 25, 'Oligo-éléments 2' => 25], 2 => ['Oligo-éléments 3' => 25], 3 => []];
+
+    /**
+     * Recettes des 3 bidons pour SOLUTION_LITERS litres.
+     * @param array{ca_g_per_l: float, kh_g_per_l: float} $settings
+     * @return array<int, array{title: string, powder: string, grams: float, traces: array<string, int>}>
+     */
+    public static function recipes(array $settings): array
+    {
+        $l = self::SOLUTION_LITERS;
+
+        return [
+            1 => ['title' => 'Balling 1 · calcium', 'powder' => 'Zoa Calcium (chlorure de calcium CaCl₂·2H₂O)', 'grams' => round($settings['ca_g_per_l'] * $l), 'traces' => self::TRACE_ML[1]],
+            2 => ['title' => 'Balling 2 · KH', 'powder' => 'Zoa Bicarbo (bicarbonate de sodium NaHCO₃)', 'grams' => round($settings['kh_g_per_l'] * $l), 'traces' => self::TRACE_ML[2]],
+            3 => ['title' => 'Balling 3 · minéraux', 'powder' => 'Zoa Mineral (sels sans NaCl, apporte le magnésium)', 'grams' => round(self::MINERAL_G_PER_L * $l), 'traces' => self::TRACE_ML[3]],
+        ];
+    }
+
     /** pompe => [paramètre, produit] */
     public const ELEMENTS = [
         1 => ['ca', 'Balling 1 · chlorure de calcium (Zoa Calcium)'],

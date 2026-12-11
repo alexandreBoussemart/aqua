@@ -3,7 +3,7 @@
 {% if not auto %}
     <p class="feed-note is-off"><i class="fa fa-pause-circle"></i> Nourrissage automatique désactivé.</p>
 {% elseif skipped %}
-    <p class="feed-note is-skipped"><i class="fa fa-ban"></i> Créneaux d'aujourd'hui désactivés : reprise automatique demain.</p>
+    <p class="feed-note is-skipped"><i class="fa fa-ban"></i> Nourrisseur automatique désactivé pour aujourd'hui : reprise automatique demain.</p>
 {% endif %}
 {% if pause.until %}
     <form method="post" action="{{ path('nourrissage_resume') }}" class="feed-pause">
@@ -25,10 +25,11 @@
     {{ include('_partials/csrf.html.twig') }}
     {% if skipped %}
         <input type="hidden" name="action" value="on">
-        <button type="submit" class="btn btn-default"><i class="fa fa-undo"></i> Réactiver les créneaux d'aujourd'hui</button>
+        <button type="submit" class="btn btn-default"><i class="fa fa-undo"></i> Réactiver le nourrisseur automatique aujourd'hui</button>
     {% else %}
         <input type="hidden" name="action" value="off">
         <button type="submit" class="btn btn-warning" {{ today is empty ? 'disabled' }}
-                onclick="return confirm('Désactiver les créneaux de nourrissage restants aujourd\'hui ?')"><i class="fa fa-ban"></i> Désactiver les créneaux d'aujourd'hui</button>
+                title="Seulement le nourrisseur automatique : les créneaux restants d'aujourd'hui ne seront pas distribués, reprise demain"
+                onclick="return confirm('Désactiver le nourrisseur automatique pour le reste de la journée ?\n\nLes créneaux restants d\'aujourd\'hui ne seront pas distribués (nourriture coraux et bactéries non concernées : elles se donnent à la main). Reprise automatique demain.')"><i class="fa fa-ban"></i> Désactiver le nourrisseur automatique aujourd'hui</button>
     {% endif %}
 </form>
