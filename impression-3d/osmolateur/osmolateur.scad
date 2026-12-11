@@ -11,7 +11,7 @@
 //
 // Capteurs : flotteurs verticaux type ZP4510 (image du dossier : Ø 25, 70 mm de long, filetage M10 supposé).
 // Décante : vitre de 8 mm, 340 mm de haut ; niveau d'eau 150 mm ; capteur bas à 140, capteur haut à 180.
-// Tout tient sur un plateau de 180 × 180 × 180.
+// Tout tient sur un plateau de 180 × 180 × 180 (le support, 218 mm de long, en diagonale).
 //
 // Rendu des STL : make impression-3d → osmolateur/stl/
 // piece = "support" | "curseur" | "goupille" | "capuchon" | "tout" (ensemble monté sur la vitre, capteurs et eau schématiques).
@@ -37,7 +37,7 @@ declenchement = 30;     // niveau d'eau de bascule, sous le dessous du curseur (
 /* [Support] */
 L = 72;                 // largeur (hauteur d'impression : posé sur le côté)
 ep = 9;                 // plaque : 5 sous la rainure (trous des goupilles 4 mm, 1 mm contre la vitre) + 4 de rainure
-z_bas = -155;           // bas de la plaque (0 = haut de la vitre)
+z_bas = -195;           // bas de la plaque (0 = haut de la vitre) ; 218 mm de long : imprimé sur le côté en diagonale du plateau
 pont = 3;               // au-dessus de la vitre
 jambe = 25;             // descente côté extérieur
 ep_jambe = 4;
@@ -49,7 +49,7 @@ rainure_haut = -22;     // ouverte en bas (le curseur entre par le bas de la pla
 jeu = 0.3;
 goupille_d = 4;         // trous Ø 4,2 dans la plaque et le curseur, goupille Ø 3,9
 goupille_tete = [8, 2];
-ponts_z = [-14, -47, -80, -113, -146];   // petits ponts pour les fils
+ponts_z = [-14, -47, -80, -113, -146, -179];   // petits ponts pour les fils
 pont_fils_l = 6;
 cavite = [21, -5, 30, 18];   // cavité des soudures : x, y, largeur, profondeur (ouverte en haut, fermée par le capuchon)
 grav = 0.6;             // gravures (règle, texte)
@@ -64,7 +64,7 @@ capteur_y = 17;         // axe du capteur devant le dos (flotteur Ø 25 à 4,5 m
 
 // niveau d'eau de déclenchement ↔ hauteur de la goupille (repère : haut de la vitre)
 function z_vis(niveau) = niveau - h_vitre + D + declenchement;
-graduations = [13 : 0.5 : 23];   // cm, un trou de goupille par graduation
+graduations = [9 : 0.5 : 23];   // cm, un trou de goupille par graduation
 
 // ---------------------------------------------------------------- outils
 // (u, v, w) → (x = w, y = u, z = v) : profil dans le plan (y, z) extrudé suivant x
@@ -252,7 +252,8 @@ else if (piece == "goupille") for (i = [0 : 3]) translate([i * 11, 0, 0]) goupil
 else ensemble();
 
 // ---------------------------------------------------------------- vérifications
-assert(pont + h_bloc - z_bas <= 180, "support plus haut que le plateau");
+// posé sur le côté, en diagonale du plateau de 180 (3 mm de marge par côté) : longueur + largeur ≤ 174 × √2
+assert((pont + h_bloc - z_bas + avant_bloc - y_ext) / sqrt(2) <= 174, "support trop long pour la diagonale du plateau");
 assert(avant_bloc - y_ext <= 180 && L <= 180, "support trop grand");
 for (n = [niveau_bas, niveau_haut]) assert(z_vis(n) >= z_bas + 5 && z_vis(n) + 7 <= rainure_haut, "réglage hors de la rainure");
 assert(z_vis(graduations[0] * 10) >= z_bas + 5, "trou de goupille trop bas");

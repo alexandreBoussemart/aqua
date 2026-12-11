@@ -8,11 +8,12 @@ Deux supports imprimés pour les sondes **DS18B20 étanches** (tube inox Ø 6 ×
 ## Sonde de l'eau (décante)
 
 - Se pose sur la vitre de la décante, **à côté du support de l'osmolateur**.
-- La plaque descend côté eau jusqu'à 168 mm sous le haut de la vitre. Le tube de la sonde se clipse dans la pince du
-  bas : réglée d'origine (haut du tube au ras de la pince), la pointe est à **13,4 cm du fond**, soit 1,6 cm sous le
-  niveau normal de 15 cm et sous le déclenchement bas de l'osmolateur (14 cm). Pour la descendre, faire glisser le tube
+- La plaque descend côté eau jusqu'à 209 mm sous le haut de la vitre (rallongée : imprimée en diagonale du plateau).
+  Le tube de la sonde se clipse dans la pince du bas : réglée d'origine (haut du tube au ras de la pince), la pointe
+  est à **9,3 cm du fond**, soit 5,7 cm sous le niveau normal de 15 cm et sous le déclenchement bas de l'osmolateur
+  (14 cm). Pour la descendre, faire glisser le tube
   dans la pince.
-- Le câble remonte sous **4 petits ponts**, passe dans un tunnel au-dessus de la vitre et ressort côté extérieur.
+- Le câble remonte sous **5 petits ponts**, passe dans un tunnel au-dessus de la vitre et ressort côté extérieur.
   Poisson-clown gravé sur la face extérieure.
 
 ## Sonde de l'air (vitre du fond de l'aquarium)
@@ -25,7 +26,7 @@ Deux supports imprimés pour les sondes **DS18B20 étanches** (tube inox Ø 6 ×
 
 | Fichier (`stl/`) | Encombrement | Impression |
 |---|---|---|
-| `1. Support sonde eau noir.stl` | 180 × 25 × 24 | **sur le côté**, tel qu'exporté, **sans support** (ponts et dessous des pinces à 45°, trou de la pince en goutte tronquée) |
+| `1. Support sonde eau noir.stl` | 221 × 25 × 24 | **sur le côté**, **en diagonale du plateau** (174 × 174 une fois tourné de 45°), **sans support** (ponts et dessous des pinces à 45°, trou de la pince en goutte tronquée) |
 | `2. Support sonde air noir.stl` | 12 × 22 × 69 | **debout**, pince sur le plateau, **sans support** (pente à 45° sous chaque pince en C) |
 
 `assemblage.stl` / `.3mf` : les deux supports montés (sondes et vitres schématiques), **pas à imprimer**.

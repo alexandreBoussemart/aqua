@@ -2,7 +2,7 @@
 // vitre de 8 mm, sans vis ni colle : la sonde se clipse dans des pinces en C.
 //
 // - Sonde de l'EAU (noir) : sur la vitre de la décante, à côté du support de l'osmolateur. Plaque côté eau jusqu'à
-//   168 mm sous le haut de la vitre, pince en C en bas : le tube de la sonde y glisse (réglage de la profondeur),
+//   209 mm sous le haut de la vitre, pince en C en bas : le tube de la sonde y glisse (réglage de la profondeur),
 //   le câble remonte sous de petits ponts, passe dans un tunnel au-dessus de la vitre et ressort à l'extérieur.
 //   Pas de boîte de soudure (câble d'origine).
 // - Sonde de l'AIR (noir, discret) : sur la vitre du fond de l'aquarium, petite pince de 12 mm de large ; la sonde
@@ -41,9 +41,9 @@ ep = 5;                 // plaque côté eau
 pont = 4;               // au-dessus de la vitre
 jambe = 25;
 ep_jambe = 4;
-z_bas = -168;           // bas de la plaque (hauteur ≤ 180 : posée sur le côté)
+z_bas = -209;           // bas de la plaque ; 221 mm de long : imprimé sur le côté en diagonale du plateau
 clip_eau = 12;          // longueur de la pince du tube, en bas de la plaque
-ponts_z = [-30, -70, -110, -150];
+ponts_z = [-30, -70, -110, -150, -190];
 pont_l = 6;
 grav = 0.6;
 
@@ -183,7 +183,8 @@ else ensemble();
 
 // ---------------------------------------------------------------- vérifications
 assert(We / 2 - (r_clip + pince_ep) * sqrt(2) - (r_clip + 1.2) >= 0, "gousset de la pince hors de la plaque");
-assert(pont + 7.5 - z_bas <= 180, "support de l'eau plus haut que le plateau");
+// posé sur le côté, en diagonale du plateau de 180 (3 mm de marge par côté) : longueur + largeur (≈ 25,2) ≤ 174 × √2
+assert((pont + 7.5 - z_bas + 25.2) / sqrt(2) <= 174, "support de l'eau trop long pour la diagonale du plateau");
 assert(h_vitre + z_bas + clip_eau - tube[1] <= niveau_eau - 15, "pointe de la sonde trop près de la surface");
 assert(ponts_z[len(ponts_z) - 1] >= z_bas + clip_eau + 2, "pont sur la pince");
 // pentes des pinces de l'air : sous la pince suivante et sous le haut de la patte
