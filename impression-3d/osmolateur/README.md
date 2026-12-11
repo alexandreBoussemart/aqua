@@ -13,7 +13,7 @@ coulisse en queue d'aronde et une goupille imprimée. Source paramétrable : `os
 - Chaque capteur est vissé (son propre écrou plastique) dans un **curseur rouge**. Le curseur glisse dans une
   **rainure en queue d'aronde**, ouverte en bas, et se bloque par une **goupille** dans l'un des trous de la rainure.
 - Il y a **un trou tous les 5 mm**, en face d'une **règle graduée en cm de niveau d'eau** (hauteur depuis le fond de la
-  décante, de 13 à 23 cm). Les graduations 14 et 18 sont plus marquées. La **flèche du curseur** indique sur la règle
+  décante, de 9 à 23 cm). Les graduations 14 et 18 sont plus marquées. La **flèche du curseur** indique sur la règle
   le niveau d'eau auquel le capteur bascule.
 - Réglage d'origine : **capteur bas à 14 cm** (rainure de gauche vue depuis l'eau), **capteur haut à 18 cm** (rainure
   de droite), pour un niveau d'eau normal de 15 cm et une vitre de 34 cm.
@@ -22,11 +22,11 @@ coulisse en queue d'aronde et une goupille imprimée. Source paramétrable : `os
   Les soudures (2 capteurs → 1 câble) se font dans la cavité, que l'on remplit ensuite de **silicone**. Le gros câble
   sort par le trou de Ø 7 côté extérieur de la décante.
 
-## À imprimer (tout tient sur un plateau de 180 × 180 × 180)
+## À imprimer (tout tient sur un plateau de 180 × 180 × 180, le support en diagonale)
 
 | Fichier (`stl/`) | Pièce | Encombrement | Impression |
 |---|---|---|---|
-| `1. Support noir.stl` | pince, plaque, rainures, règle, petits ponts des fils, bloc des soudures | 178 × 72 × 27 | **sur le côté**, tel qu'exporté, sans support (flancs des ponts à 45°, flancs des rainures à 69°) |
+| `1. Support noir.stl` | pince, plaque, rainures, règle, petits ponts des fils, bloc des soudures | 218 × 72 × 27 | **sur le côté**, **en diagonale du plateau** (174 × 174 une fois tourné de 45°), sans support (flancs des ponts à 45°, flancs des rainures à 69°) |
 | `2. Curseur capteur rouge - x2.stl` | curseur avec tablette du capteur (filetage M10) | 24 × 33 × 57 | **2 fois**, tablette sur le plateau, sans support |
 | `3. Goupilles rouge.stl` | 4 goupilles Ø 3,9 (2 + 2 de rechange) | 41 × 8 × 13,5 | tête sur le plateau |
 | `4. Capuchon des soudures rouge.stl` | ferme la cavité des soudures, poisson-clown gravé, rebord creux qui entre dans la cavité | 34 × 22 × 5 | dessus sur le plateau |
