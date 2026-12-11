@@ -186,6 +186,12 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 
 ## Journal des échanges
 
+- **2026-12-11** — Connecteur 2 « Éclairage refuge » : broches 3 = **+12 V commuté par le relais 9** et 4 = **−12 V**
+  ajoutées pour le ventilateur du couvercle (demande de l'utilisateur ; il tourne avec l'éclairage).
+  `Connectors.php`, README et commentaire du couvercle du refuge à jour ; `ConnectorsTest` : un relais sort par un
+  seul connecteur (plusieurs broches permises) ; fiche de soudure régénérée (relais 9 → « broches 2 et 3 »), copiée
+  dans Téléchargements (dossier « Boîtier Reef Pi - à imprimer » recréé, il n'existait plus).
+
 - **2026-12-11** — Demande : « on sait pas quelle sonde va être lue en premier, faire une config pour affecter les
   sondes à eau ou air ». Réponse : l'appli désignait déjà chaque sonde par son numéro, mais à la main dans config.json ;
   ajout de la carte « Sondes de température » (Configuration › Entretien) qui liste les sondes du bus et enregistre

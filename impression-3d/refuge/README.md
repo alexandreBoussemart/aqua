@@ -43,9 +43,10 @@ paramétrable : `couvercle-refuge.scad`.
 - **Boîtier de soudure** sur le dessus, comme ceux du filtre à rouleau et de l'osmolateur :
   - un **trou de Ø 10** dans son fond et dans le couvercle descend dans l'espace des LED ;
   - les fils du ruban et du ventilateur y montent et se soudent sur une **embase GX-12 4 broches** vissée dans le
-    capuchon. C'est le connecteur « Éclairage refuge » du boîtier du Pi : **broche 1 = −12 V**, **broche 2 = +12 V**,
-    broches 3 et 4 non câblées ;
-  - le ventilateur est **en parallèle du ruban** : il tourne quand l'éclairage est allumé ;
+    capuchon. C'est le connecteur « Éclairage refuge » du boîtier du Pi : **broche 1 = −12 V éclairage**,
+    **broche 2 = +12 V éclairage** (commuté par le relais 9), **broche 3 = +12 V ventilateur** (même relais 9), **broche 4 = −12 V
+    ventilateur** ;
+  - le ventilateur est commandé par le **même relais 9** que l'éclairage : il tourne quand l'éclairage est allumé ;
   - la cavité se remplit de **silicone**, puis on la ferme avec le capuchon ;
   - le boîtier est tenu par **2 vis** passées de l'intérieur du couvercle (côté LED) dans 2 plots de sa cavité.
 
