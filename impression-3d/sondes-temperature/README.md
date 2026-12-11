@@ -1,6 +1,6 @@
 # Supports des sondes de température DS18B20
 
-Deux supports imprimés pour les sondes **DS18B20 étanches** (tube inox Ø 6 × 50 mm, câble Ø 4 mm), à pincer sur une
+Deux supports imprimés pour les sondes **DS18B20 étanches** (tube inox Ø 6 × 50 mm, câble Ø 5 à 6 mm), à pincer sur une
 **vitre de 8 mm**, **sans vis ni colle** : la sonde se clipse dans des pinces en C. Source paramétrable : `sondes.scad`.
 
 ![Les deux supports montés](apercu.png)
@@ -13,7 +13,8 @@ Deux supports imprimés pour les sondes **DS18B20 étanches** (tube inox Ø 6 ×
   est à **9,3 cm du fond**, soit 5,7 cm sous le niveau normal de 15 cm et sous le déclenchement bas de l'osmolateur
   (14 cm). Pour la descendre, faire glisser le tube
   dans la pince.
-- Le câble remonte sous **5 petits ponts**, passe dans un tunnel au-dessus de la vitre et ressort côté extérieur.
+- Le câble se **clipse de face** dans **5 clips ouverts** sur la plaque et 1 au-dessus de la vitre (Ø 6,4, ouverture
+  4,4 mm) puis redescend côté extérieur : pas besoin de l'enfiler, on le met ou l'enlève même fiche soudée.
   Poisson-clown gravé sur la face extérieure.
 
 ## Sonde de l'air (vitre du fond de l'aquarium)
@@ -34,7 +35,7 @@ Deux supports imprimés pour les sondes **DS18B20 étanches** (tube inox Ø 6 ×
 ## Montage
 
 1. Clipser le tube de la sonde dans la (les) pince(s) en C, par l'avant.
-2. Sonde de l'eau : enfiler le câble sous les petits ponts puis dans le tunnel du haut, par le bout libre du câble.
+2. Sonde de l'eau : clipser le câble dans les clips de la plaque puis dans celui du haut, en appuyant de face.
 3. Poser la pince sur la vitre.
 
 Impression sans support vérifiée sur les STL (faces à plus de 45° : ≈ 25 mm² pour l'eau, petits ponts de 1 mm ;
