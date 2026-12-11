@@ -51,11 +51,11 @@ final class Connectors
             [self::NC, null, null, '—'],
             [self::NC, null, null, '—'],
         ]],
-        'refuge_eclairage' => ['label' => 'Éclairage refuge', 'icon' => 'fa-leaf', 'detail' => 'éclairage 12 V, relais 9 dans le boîtier', 'pins' => [
+        'refuge_eclairage' => ['label' => 'Éclairage refuge', 'icon' => 'fa-leaf', 'detail' => 'éclairage 12 V + ventilateur 12 V du couvercle, tous deux commandés par le relais 9 dans le boîtier', 'pins' => [
             [self::V12N, null, null, '− éclairage'],
             [self::SW12, 'refuge_eclairage', null, '+ éclairage'],
-            [self::NC, null, null, '—'],
-            [self::NC, null, null, '—'],
+            [self::SW12, 'refuge_eclairage', null, '+ ventilateur'],
+            [self::V12N, null, null, '− ventilateur'],
         ]],
         'filtre_rouleau' => ['label' => 'Filtre à rouleau', 'icon' => 'fa-film', 'detail' => 'moteur 12 V (relais 10) + flotteur de niveau', 'pins' => [
             [self::V12N, null, null, '− moteur'],

@@ -20,11 +20,14 @@ final class ConnectorsTest extends TestCase
         $config = self::gpioConfig();
         $names = [];
         foreach (Connectors::CONNECTORS as $connector) {
+            // un relais peut alimenter plusieurs broches d'un même connecteur (refuge : éclairage + ventilateur)
+            $own = [];
             foreach ($connector['pins'] as $pin) {
                 if (in_array($pin[0], [Connectors::INPUT, Connectors::RELAY, Connectors::SW12], true)) {
-                    $names[] = $pin[1];
+                    $own[] = $pin[1];
                 }
             }
+            $names = [...$names, ...array_unique($own)];
         }
         $expected = [...array_keys($config['inputs']), ...array_keys($config['relays'])];
         sort($expected);

@@ -17,8 +17,9 @@
 // l'endroit une fois le couvercle retourné).
 // Boîtier de soudure (comme ceux du filtre à rouleau et de l'osmolateur) : posé sur le dessus, au-dessus du trou des
 // fils (Ø 10, vers l'espace des LED), tenu par 2 vis passées de l'intérieur (côté LED) dans 2 plots de sa cavité. Les fils du ruban et du
-// ventilateur (en parallèle : il tourne avec l'éclairage) se soudent sur une embase GX-12 4 broches vissée dans le
-// capuchon (connecteur « Éclairage refuge » : broche 1 = −12 V, 2 = +12 V) ; cavité remplie de silicone.
+// ventilateur se soudent sur une embase GX-12 4 broches vissée dans le capuchon (connecteur « Éclairage refuge » :
+// broche 1 = −12 V éclairage, 2 = +12 V éclairage (relais 9), 3 = +12 V ventilateur (relais 9), 4 = −12 V
+// ventilateur) ; cavité remplie de silicone.
 //
 // Repère d'impression du corps : fond sur le plateau, z = 0 = face du dessus.
 // Vue de dessus une fois monté (u vers la droite, v vers le haut) : x = L − u, y = v.
