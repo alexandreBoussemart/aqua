@@ -287,7 +287,7 @@ module cadre_place() {
 }
 
 // ---------------------------------------------------------------- capot du ventilateur (posé sur le dessus, z = 0)
-// carré de 66,8 au-dessus du ventilateur (1 mm de jeu de chaque côté, 2 mm au-dessus), grille de soufflage, poisson-clown gravé sur le moyeu ; 4 bossages aux coins
+// carré de 66,8 au-dessus du ventilateur (1 mm de jeu de chaque côté, 2 mm au-dessus), grille de soufflage, moyeu lisse (sans poisson, demande de l'utilisateur) ; 4 bossages aux coins
 // (hors du ventilateur) avec avant-trous : 4 vis fraisées passées de l'intérieur du couvercle (côté LED) ; le
 // ventilateur est pris entre le couvercle et le capot. Imprimé dessus sur le plateau.
 module capot() {
@@ -299,7 +299,6 @@ module capot() {
         }
         translate([-capot_int / 2, -capot_int / 2, -1]) cube([capot_int, capot_int, h + 1]);
         translate([0, 0, h - 1]) linear_extrude(capot_dessus + 2) grille_2d(grille_r[0], grille_r[1]);
-        translate([0, 0, h + capot_dessus - grav]) linear_extrude(grav + 0.01) mirror([1, 0]) poisson(18);
         aux_coins_capot() translate([0, 0, -1]) cylinder(d = avant_trou, h = 10, $fn = 16);   // M2 × 10 : 7 mm dans le bossage
     }
 }
