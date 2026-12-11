@@ -172,6 +172,53 @@
             </div>
         </div>
     </div>
+    <div class="row">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <div class="x_panel">
+                <div class="x_title"><h2><i class="fa fa-thermometer-half"></i> Sondes de température <small>quelle sonde mesure l'eau, laquelle l'air</small></h2><div class="clearfix"></div></div>
+                <div class="x_content">
+                    <p class="text-muted">
+                        Chaque sonde DS18B20 a un numéro unique (<code>28-…</code>). Pour savoir laquelle est laquelle : tenir une
+                        sonde dans la main une minute puis « Relire » : c'est celle dont la température monte.
+                        {% if probes is empty %}Sans affectation, les chemins de <code>config.json</code> sont utilisés.{% endif %}
+                    </p>
+                    {% if probes is empty %}
+                        <p><strong>Aucune sonde détectée sur le bus 1-Wire.</strong> Vérifier le câblage et <code>dtoverlay=w1-gpio</code> (page Câblage).</p>
+                    {% else %}
+                        <form method="post" action="{{ path('configuration_probes') }}">
+                            {{ include('_partials/csrf.html.twig') }}
+                            <div class="reef-actions">
+                                {% for p in probes %}
+                                    <div class="reef-action{{ not p.present ? ' is-due' }}">
+                                        <div class="reef-action-head">
+                                            <span class="reef-action-icon is-lagoon"><i class="fa {{ p.role == 'eau' ? 'fa-tint' : (p.role == 'air' ? 'fa-cloud' : 'fa-thermometer-empty') }}"></i></span>
+                                            <div>
+                                                <h3><code>{{ p.serial }}</code></h3>
+                                                <p>{{ p.present ? 'Présente sur le bus' : 'Affectée mais absente du bus' }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="reef-action-value" data-sensor-value="{{ p.serial }}">{{ p.value }}</div>
+                                        <select name="role[{{ p.serial }}]" class="form-control" aria-label="Affectation de la sonde {{ p.serial }}">
+                                            <option value=""{{ p.role is null ? ' selected' }}>Non utilisée</option>
+                                            {% for role, label in probe_roles %}
+                                                <option value="{{ role }}"{{ p.role == role ? ' selected' }}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        {% if p.present %}
+                                            <button type="button" class="btn btn-default btn-block" data-sensor-refresh="{{ path('configuration_probe_read', {serial: p.serial}) }}" data-sensor="{{ p.serial }}">
+                                                <i class="fa fa-refresh"></i> Relire
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer l'affectation</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
         </div>
 
         <div role="tabpanel" class="tab-pane" id="notifications">
