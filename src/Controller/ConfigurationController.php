@@ -13,6 +13,7 @@ use App\Repository\LogRepository;
 use App\Repository\MailConfigRepository;
 use App\Repository\MeasureRepository;
 use App\Repository\StatusRepository;
+use App\Repository\TemperatureProbeRepository;
 use App\Service\Dates;
 use App\Service\Reminders;
 use App\Gpio\GpioException;
@@ -90,6 +91,8 @@ final class ConfigurationController extends AbstractController
             'cleanings' => $this->cleanings($measures, $config),
             'water_temperature' => $sensors->display($sensors->waterFile()),
             'air_temperature' => $sensors->display($sensors->airFile()),
+            'probes' => self::probes($sensors),
+            'probe_roles' => TemperatureProbeRepository::ROLES,
             'mail' => $this->currentMailSettings(),
             'mail_from_interface' => $this->notifier->isConfiguredInInterface(),
             'mail_enabled' => $status->isEnabled('mail'),
@@ -510,6 +513,66 @@ final class ConfigurationController extends AbstractController
     public function temperature(string $sensor, SensorReader $sensors): Response
     {
         return new Response($sensors->display($sensor === 'eau' ? $sensors->waterFile() : $sensors->airFile()));
+    }
+
+    /** AJAX : lecture instantanée d'une sonde désignée par son numéro (carte « Sondes de température »). */
+    #[Route('/sonde/{serial}', name: 'configuration_probe_read', requirements: ['serial' => '28-[0-9a-f]{12}'], methods: ['POST'])]
+    public function probeRead(string $serial, SensorReader $sensors): Response
+    {
+        return new Response($sensors->display($sensors->serialFile($serial)));
+    }
+
+    /** Affectation des sondes DS18B20 à l'eau et à l'air (champ role[numéro] = eau | air | vide). */
+    #[Route('/sondes', name: 'configuration_probes', methods: ['POST'])]
+    public function saveProbes(Request $request, SensorReader $sensors, TemperatureProbeRepository $probes): Response
+    {
+        $roles = $request->request->all('role');
+        $assignments = [];
+        foreach ($roles as $serial => $role) {
+            $serial = (string)$serial;
+            $role = (string)$role;
+            if ($role === '' || !SensorReader::isSerial($serial)) {
+                continue;
+            }
+            if (!isset(TemperatureProbeRepository::ROLES[$role])) {
+                $this->addFlash('error', 'Affectation de sonde inconnue.');
+
+                return $this->redirectToRoute('configuration', ['_fragment' => 'entretien']);
+            }
+            if (isset($assignments[$role])) {
+                $this->addFlash('error', sprintf('Deux sondes sont affectées à « %s » : une seule par mesure.', TemperatureProbeRepository::ROLES[$role]));
+
+                return $this->redirectToRoute('configuration', ['_fragment' => 'entretien']);
+            }
+            $assignments[$role] = $serial;
+        }
+        $probes->replace($assignments);
+        $this->notify(sprintf(
+            'Sondes de température : eau = %s, air = %s.',
+            $assignments['eau'] ?? 'aucune',
+            $assignments['air'] ?? 'aucune'
+        ));
+
+        return $this->redirectToRoute('configuration', ['_fragment' => 'entretien']);
+    }
+
+    /**
+     * Sondes de la carte « Sondes de température » : détectées sur le bus et affectées (même absentes du bus),
+     * avec leur affectation et leur lecture. @return list<array{serial: string, role: ?string, present: bool, value: string}>
+     */
+    private static function probes(SensorReader $sensors): array
+    {
+        $assigned = array_flip($sensors->assignments());
+        $detected = $sensors->detected();
+        $serials = array_unique(array_merge($detected, array_keys($assigned)));
+        sort($serials);
+
+        return array_map(static fn(string $serial) => [
+            'serial' => $serial,
+            'role' => $assigned[$serial] ?? null,
+            'present' => in_array($serial, $detected, true),
+            'value' => in_array($serial, $detected, true) ? $sensors->display($sensors->serialFile($serial)) : 'Absente du bus',
+        ], array_values($serials));
     }
 
     /** Confirmation à l'écran et dans le journal (pas de mail : réservé aux alertes, rappels et rapport). */

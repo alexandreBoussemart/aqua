@@ -82,6 +82,12 @@ final class AppConfig
         return (string)($this->all()['file_temperature_air'] ?? '');
     }
 
+    /** Dossier des périphériques 1-Wire (un sous-dossier 28-… par sonde DS18B20). */
+    public function w1DevicesDir(): string
+    {
+        return rtrim((string)($this->all()['w1_devices_dir'] ?? '/sys/bus/w1/devices'), '/');
+    }
+
     public function cpuTemperatureFile(): string
     {
         return (string)($this->all()['file_temperature_rpi'] ?? '/sys/class/thermal/thermal_zone0/temp');

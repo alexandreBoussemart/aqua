@@ -152,6 +152,7 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 - `/boot/firmware/config.txt` (bloc « # --- AQUA », originaux `*.avant-aqua`) : `dtparam=watchdog=on`, ligne `gpio=…=op,dl`, `enable_uart=0`, `dtparam=spi=off`, `dtoverlay=w1-gpio` ; `console=serial0` retiré de `cmdline.txt` ; watchdog systemd `/etc/systemd/system.conf.d/aqua-watchdog.conf` (14 s / 2 min, vérifié par `wdctl`).
 - Docker sur ce Pi : le conteneur `gpio` a `security_opt: systempaths=unconfined` (rpi-lgpio lit `/proc/device-tree`, masqué par défaut) ; son healthcheck est un ping TCP sans importer le service (importer `RPi.GPIO` en root laissait un tube `/tmp/.lgd-nfy*` à root ⇒ service www-data en boucle de redémarrage) ; healthcheck web en PHP (pas de curl dans l'image prod). Au démarrage du Pi, le planificateur redémarre quelques fois tant que MariaDB n'est pas prête (normal, il repart seul). **`TZ: Europe/Paris` obligatoire sur `db`** (comme en local et en CI) : en UTC, les dates écrites par `NOW()` paraissaient vieilles d'une heure ⇒ contrôles des crons en erreur et relances en boucle (12 114 en 45 min le 2026-11-29, corrigé).
 - Santé du Pi : `get_throttled` absent de /sys sur ce noyau ⇒ alarme `rpi_volt` (hwmon).
+- **Affectation des sondes DS18B20** (2026-12-11) : table `core_config_probe` (`role` eau|air PK, `serial` unique, migration 045), `TemperatureProbeRepository`, carte « Sondes de température » de Configuration › Entretien (sondes détectées `28-*` dans `w1_devices_dir` de config.json, défaut `/sys/bus/w1/devices`, + affectées absentes ; choix Eau / Air / Non utilisée, refus de 2 sondes sur le même rôle, bouton Relire `configuration_probe_read`). `SensorReader::waterFile()/airFile()` prennent la sonde affectée, sinon `file_temperature_eau/_air` de config.json (repli aussi si la base est indisponible). Docker : 2 sondes factices `docker/sensors/devices/28-0000000000e1|a2`.
 - Aucune sonde 1-Wire branchée au déploiement (`w1_bus_master1` seul) ; identifiants des sondes repris de l'ancien Pi (`28-011921136350` eau, `28-3c01b5569f5b` air).
 
 ## Ancien Raspberry (ancienne appli, remplacé le 2026-11-29)
@@ -184,6 +185,17 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 - **README.md à jour à chaque évolution** (demande de l'utilisateur) : la partie « Fonctionnalités » explique toutes les fonctionnalités, page par page, pour l'utilisateur ; toute fonctionnalité ajoutée, modifiée ou supprimée y est reportée dans le même changement (avec les commandes `make` nouvelles).
 
 ## Journal des échanges
+
+- **2026-12-11** — Demande : « on sait pas quelle sonde va être lue en premier, faire une config pour affecter les
+  sondes à eau ou air ». Réponse : l'appli désignait déjà chaque sonde par son numéro, mais à la main dans config.json ;
+  ajout de la carte « Sondes de température » (Configuration › Entretien) qui liste les sondes du bus et enregistre
+  l'affectation en base (migration 045), utilisée par les crons, l'accueil et les alertes ; config.json en repli.
+  Tests ajoutés (183 OK), essayé dans Docker (affectation, refus du doublon, relecture). Page Câblage à jour.
+
+- **2026-12-11** — Support de la sonde de l'eau : le câble fait **5 à 6 mm** (et non 4) → petits ponts et tunnel
+  (passage Ø 4,5 à enfiler) remplacés par des **clips ouverts** (`pince_c_2d` paramétrée : Ø 6,4, ouverture 4,4,
+  gousset à 45° et goutte, sans support), 5 sur la plaque + 1 au-dessus de la vitre ouvert vers le haut. Option
+  choisie par l'utilisateur. Téléchargements à jour.
 
 - **2026-12-11** — Supports rallongés, imprimés sur le côté **en diagonale du plateau** (demande de l'utilisateur ;
   assert : (longueur + largeur) / √2 ≤ 174) : support de l'osmolateur `z_bas` −155 → **−195** (218 mm, règle de

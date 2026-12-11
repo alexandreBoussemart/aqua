@@ -81,6 +81,7 @@
                     <li><strong>Trois fils par sonde</strong>, les deux sondes en parallèle : rouge (VDD) sur 3,3 V broche 1, jaune (DATA) sur GPIO 4 broche 7, noir (GND) sur la masse broche 6.</li>
                     <li><strong>Une seule résistance de 4,7 kΩ</strong> entre DATA et 3,3 V pour tout le bus (pas une par sonde).</li>
                     <li><strong>Activer le bus</strong> sur le Pi : <code>dtoverlay=w1-gpio</code> dans <code>/boot/firmware/config.txt</code>, puis redémarrer ; chaque sonde apparaît dans <code>/sys/bus/w1/devices/28-…</code>.</li>
+                    <li><strong>Dire quelle sonde est l'eau et laquelle est l'air</strong> : page <a href="{{ path('configuration') }}#entretien">Configuration › Entretien</a>, carte « Sondes de température » (tenir une sonde dans la main puis « Relire » pour la reconnaître). L'ordre de branchement n'a pas d'importance.</li>
                     <li>Couleurs les plus courantes : vérifier sur la notice des sondes (certaines ont un fil blanc ou bleu pour DATA).</li>
                 </ol>
             </div>
