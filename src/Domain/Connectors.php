@@ -79,7 +79,7 @@ final class Connectors
             [self::V12N, null, null, 'fil noir'],
             [self::V12P, null, null, 'fil rouge'],
             [self::INPUT, 'fuite', null, 'fil bleu (NO)'],
-            [self::GND, null, 25, 'fil marron (COM)'],
+            [self::GND, null, 25, 'fil vert (COM)'],
         ]],
         'rallonge_1' => ['label' => 'Rallonge 1', 'icon' => 'fa-plug', 'detail' => 'commande des modules relais 1 à 5 logés dans la rallonge (prises 1 à 5)', 'pins' => [
             [self::GND, null, 39, 'GND des 5 modules'],
