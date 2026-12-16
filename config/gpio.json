@@ -1,5 +1,5 @@
 {
-  "_doc": "Brochage GPIO (numérotation BCM) partagé par scripts/gpio_service.py et PHP (App\\Gpio). Toute modification doit aussi être reportée dans src/Domain/GpioWiring.php et src/Domain/Equipment.php (vérifié par tests/Unit/GpioWiringTest.php). Relais : n = numéro du module relais = numéro de la prise pour les prises 1 à 7 (les prises 8 à 10 n'ont pas de relais, cf. Equipment::DIRECT_SOCKETS) ; circuit 12v = relais 8 à 14 sur l'alimentation 12 V commune (pompe de l'osmolateur, éclairage du refuge, moteur du filtre à rouleau, 3 pompes doseuses, nourrisseur), hors rallonges, active_low = le module colle le relais quand l'entrée est à LOW (false : modules 1 relais 5 V JQC3F-05VDC-C, broches VCC / GND / IN, actifs à l'état haut, commandés directement par les 3,3 V du GPIO), contact = borne utilisée (NO : prise alimentée quand le relais est collé ; NC : prise alimentée au repos, donc aussi quand le Pi ou le service GPIO est arrêté). Au démarrage et à l'arrêt du service, tous les relais sont mis au repos (bobine non alimentée).",
+  "_doc": "Brochage GPIO (numérotation BCM) partagé par scripts/gpio_service.py et PHP (App\\Gpio). Toute modification doit aussi être reportée dans src/Domain/GpioWiring.php et src/Domain/Equipment.php (vérifié par tests/Unit/GpioWiringTest.php). Relais : n = numéro du module relais = numéro de la prise pour les prises 1 à 7 (les prises 8 à 10 n'ont pas de relais, cf. Equipment::DIRECT_SOCKETS) ; circuit 12v = relais 8 à 15 sur l'alimentation 12 V commune (pompe de l'osmolateur, éclairage du refuge, moteur du filtre à rouleau, 3 pompes doseuses, nourrisseur des poissons, nourrisseur des coraux), hors rallonges, active_low = le module colle le relais quand l'entrée est à LOW (false : modules 1 relais 5 V JQC3F-05VDC-C, broches VCC / GND / IN, actifs à l'état haut, commandés directement par les 3,3 V du GPIO), contact = borne utilisée (NO : prise alimentée quand le relais est collé ; NC : prise alimentée au repos, donc aussi quand le Pi ou le service GPIO est arrêté). Au démarrage et à l'arrêt du service, tous les relais sont mis au repos (bobine non alimentée).",
   "inputs": {
     "ecumeur_godet": 18,
     "osmolateur_trop_haut": 23,
@@ -7,7 +7,7 @@
     "bailling_1": 8,
     "bailling_2": 6,
     "bailling_3": 22,
-    "cuve_osmose": 14,
+    "cuve_osmose": 1,
     "filtre_rouleau": 5,
     "fuite": 7,
     "refuge_trop_plein": 0
@@ -26,6 +26,7 @@
     "dose_1": {"n": 11, "pin": 20, "active_low": false, "contact": "NO", "watchdog": 3, "circuit": "12v"},
     "dose_2": {"n": 12, "pin": 15, "active_low": false, "contact": "NO", "watchdog": 3, "circuit": "12v"},
     "dose_3": {"n": 13, "pin": 13, "active_low": false, "contact": "NO", "watchdog": 3, "circuit": "12v"},
-    "nourrisseur": {"n": 14, "pin": 12, "active_low": false, "contact": "NO", "watchdog": 3, "circuit": "12v"}
+    "nourrisseur": {"n": 14, "pin": 12, "active_low": false, "contact": "NO", "watchdog": 3, "circuit": "12v"},
+    "nourrisseur_coraux": {"n": 15, "pin": 14, "active_low": false, "contact": "NO", "watchdog": 3, "circuit": "12v"}
   }
 }

@@ -13,8 +13,7 @@
 // Ventilation : un ventilateur de 60 × 60 × 10 au centre du dessus extrait l'air chaud de l'espace des LED (entre le
 // fond et le plexi) à travers une grille du fond ; l'air frais entre par des fentes dans les parois, dans ce même
 // espace. Le ventilateur est pris sous un capot-grille rouge vissé par 4 vis passées de l'intérieur (côté LED).
-// Dessus (face contre le plateau d'impression) : coraux, poissons (au trait) et « REFUGE » gravés en miroir (lus à
-// l'endroit une fois le couvercle retourné).
+// Dessus lisse, sans gravure (demande de l'utilisateur).
 // Boîtier de soudure (comme ceux du filtre à rouleau et de l'osmolateur) : posé sur le dessus, au-dessus du trou des
 // fils (Ø 10, vers l'espace des LED), tenu par 2 vis passées de l'intérieur (côté LED) dans 2 plots de sa cavité. Les fils du ruban et du
 // ventilateur se soudent sur une embase GX-12 4 broches vissée dans le capuchon (connecteur « Éclairage refuge » :
@@ -31,7 +30,6 @@
 // piece = "corps" | "pieds" | "pied" | "cadre" | "capot" | "boitier" | "capuchon" | "tout"
 
 use <../osmolateur/osmolateur.scad>        // poisson(l), arrondi(r)
-use <../boitier-reef-pi/decor.scad>        // coraux, poissons, gravure_decor(p)
 
 piece = "tout";
 $fn = 48;
@@ -90,7 +88,6 @@ fraisure = 4.4;         // Ø de la fraisure (tête M2 ≈ 3,8)
 
 /* [Gravure] */
 grav = 0.6;
-trait_grav = 1.2;      // largeur des traits gravés du décor
 
 /* [Boîtier de soudure] */
 boite = [36, 60, 28];   // x, y, hauteur (posé sur le dessus)
@@ -142,38 +139,6 @@ module grille_2d(r0, r1) {
     }
 }
 
-// ---------------------------------------------------------------- décor du dessus (vue de dessus, u × v = 191 × 167)
-// hors du boîtier (u 7-43, v 51-111) et du capot du ventilateur (u 52-150, v 32-130 avec les bossages)
-module decor(couche) {
-    k = 0.22;
-    // récif bas le long du bord (5 mm), sous le boîtier et le capot
-    translate([0, 5]) {
-        if (couche == 0) {
-            translate([6, 0]) gorgone(k);
-            translate([32, 0]) algue(k);
-            translate([48, 0]) acropora(k);
-            translate([66, 0]) tubes(k);
-            translate([83, 0]) gorgone(k);
-            translate([106, 0]) anemone(k * 1.2);
-            translate([144, 0]) algue(k);
-            translate([158, 0]) acropora(k * 0.9);
-        }
-        translate([124, 0]) cerveau(k * 0.75, couche);
-    }
-    // poissons : à droite du capot et au-dessus du boîtier
-    translate([152, 86]) poisson_clown(22, couche);
-    translate([152, 50]) chelmon(22, couche);
-    translate([8, 120]) chirurgien_bleu(34, couche);
-    bulles([[166, 106, 2.6], [169, 112, 3.2], [166, 118, 2.2], [169, 123, 2], [46, 138, 2.4], [50, 145, 3]], couche);
-}
-module refuge_texte() translate([101, 143]) scale([0.9, 1]) text("REFUGE", size = 15, font = "DejaVu Sans:style=Bold", halign = "center", valign = "center");
-// gravure au trait (1,2 mm) : sur la face contre le plateau, le plafond de chaque trait est un pont de 1,2 mm au plus
-// (une silhouette gravée en plein ferait des ponts de 30 mm) ; « REFUGE » en plein (traits de 2,5 mm)
-module decor_trait() {
-    difference() { decor(0); offset(r = -trait_grav) decor(0); }
-    refuge_texte();
-}
-
 // ---------------------------------------------------------------- corps (repère d'impression)
 module corps() {
     bxy = lid_xy(boite_uv);
@@ -199,8 +164,6 @@ module corps() {
             translate([vis_pied[0][0], -1, vis_pied[0][1]]) rotate([-90, 0, 0]) cylinder(d = avant_trou, h = ep + 2, $fn = 16);
             translate([-1, vis_pied[1][0], vis_pied[1][1]]) rotate([0, 90, 0]) cylinder(d = avant_trou, h = ep + 2, $fn = 16);
         }
-        // décor gravé sur le dessus (face contre le plateau), en miroir
-        translate([L, 0, -0.01]) mirror([1, 0, 0]) linear_extrude(grav + 0.01) decor_trait();
     }
     // congé à 45° entre le fond et les parois (2 mm)
     difference() {

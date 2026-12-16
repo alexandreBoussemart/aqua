@@ -69,7 +69,7 @@ final class Connectors
             [self::SW12, 'dose_2', null, '+ moteur 2 (Balling 2)'],
             [self::SW12, 'dose_3', null, '+ moteur 3 (Balling 3)'],
         ]],
-        'nourrisseur' => ['label' => 'Nourrisseur', 'icon' => 'fa-cutlery', 'detail' => 'moteur 12 V, relais 14 dans le boîtier', 'pins' => [
+        'nourrisseur' => ['label' => 'Nourrisseur poissons', 'icon' => 'fa-cutlery', 'detail' => 'moteur 12 V, relais 14 dans le boîtier', 'pins' => [
             [self::V12N, null, null, '− moteur'],
             [self::SW12, 'nourrisseur', null, '+ moteur'],
             [self::NC, null, null, '—'],
@@ -111,11 +111,11 @@ final class Connectors
             [self::ONEWIRE, null, 7, 'fil jaune (DATA)'],
             [self::GND, null, 6, 'fil noir (GND)'],
         ]],
-        'sondes' => ['label' => 'Sondes pH / ORP / salinité', 'icon' => 'fa-flask', 'detail' => 'réservé : bus I²C vers les cartes isolées (ex. Atlas EZO), en parallèle', 'pins' => [
-            [self::GND, null, 9, 'GND des cartes'],
-            [self::V3, null, 17, 'VCC des cartes'],
-            [self::I2C, null, 3, 'SDA'],
-            [self::I2C, null, 5, 'SCL'],
+        'nourrisseur_coraux' => ['label' => 'Nourrisseur coraux', 'icon' => 'fa-pagelines', 'detail' => 'moteur 12 V, relais 15 dans le boîtier (ex-connecteur des sondes pH / ORP / salinité)', 'pins' => [
+            [self::V12N, null, null, '− moteur'],
+            [self::SW12, 'nourrisseur_coraux', null, '+ moteur'],
+            [self::NC, null, null, '—'],
+            [self::NC, null, null, '—'],
         ]],
         'osmolateur_capteurs' => ['label' => 'Capteurs osmolateur', 'icon' => 'fa-tint', 'detail' => '2 flotteurs, masse commune', 'pins' => [
             [self::INPUT, 'osmolateur_niveau_ok', null, 'flotteur niveau OK'],
@@ -127,7 +127,7 @@ final class Connectors
             [self::NC, null, null, '—'],
             [self::NC, null, null, '—'],
             [self::INPUT, 'cuve_osmose', null, 'flotteur, fil 1'],
-            [self::GND, null, 6, 'flotteur, fil 2'],
+            [self::GND, null, 30, 'flotteur, fil 2'],
         ]],
         'bailling' => ['label' => 'Niveaux bailling', 'icon' => 'fa-flask', 'detail' => '3 flotteurs (un par bidon), masse commune', 'pins' => [
             [self::INPUT, 'bailling_1', null, 'flotteur bidon 1'],

@@ -72,7 +72,7 @@ final class GpioWiringTest extends TestCase
     public function testRelaysAreNumberedSocketsWithKnownContact(): void
     {
         $relays = self::gpioConfig()['relays'];
-        self::assertSame(range(1, 14), array_column($relays, 'n'), 'relais numérotés 1 à 14, dans l\'ordre (prises 1 à 7, puis 12 V)');
+        self::assertSame(range(1, 15), array_column($relays, 'n'), 'relais numérotés 1 à 15, dans l\'ordre (prises 1 à 7, puis 12 V)');
         self::assertSame(array_keys(Equipment::RELAYS), array_keys($relays), 'même ordre que Equipment::RELAYS (accueil)');
         foreach ($relays as $name => $relay) {
             self::assertContains($relay['contact'], ['NO', 'NC'], $name);
@@ -86,8 +86,8 @@ final class GpioWiringTest extends TestCase
             self::assertSame('12v', $relays[$name]['circuit'] ?? null, "$name : alimentation 12 V commune, hors rallonges");
             self::assertSame('NO', $relays[$name]['contact'], "$name : coupé si le Pi est éteint");
         }
-        self::assertSame(['pompe_osmolateur', 'refuge_eclairage', 'moteur_filtre_rouleau', 'dose_1', 'dose_2', 'dose_3', 'nourrisseur'], array_column(GpioWiring::sockets($relays, true), 'name'));
-        foreach (['dose_1', 'dose_2', 'dose_3', 'nourrisseur'] as $name) {
+        self::assertSame(['pompe_osmolateur', 'refuge_eclairage', 'moteur_filtre_rouleau', 'dose_1', 'dose_2', 'dose_3', 'nourrisseur', 'nourrisseur_coraux'], array_column(GpioWiring::sockets($relays, true), 'name'));
+        foreach (['dose_1', 'dose_2', 'dose_3', 'nourrisseur', 'nourrisseur_coraux'] as $name) {
             self::assertSame('NO', $relays[$name]['contact'], "$name : pompe doseuse arrêtée si le Pi est éteint");
             self::assertSame(3, $relays[$name]['watchdog'] ?? 0, "$name : coupée si l'appli ne la confirme plus");
             self::assertGreaterThanOrEqual(9, $relays[$name]['pin'], "$name : broche tirée à l'état bas au démarrage (pas de dose au boot)");
@@ -157,6 +157,7 @@ final class GpioWiringTest extends TestCase
         self::assertSame(['Niveau OK', 'Niveau bas'], [$sensors['bailling_1']['closed_means'], $sensors['bailling_1']['open_means']], 'sens inversé');
         self::assertSame(25, GpioWiring::nearestGround(26), 'détecteur de fuite : masse broche 25');
         self::assertSame(25, GpioWiring::nearestGround(27), 'trop-plein du refuge (GPIO 0) : masse broche 25');
+        self::assertSame(30, GpioWiring::nearestGround(28), 'cuve d\'eau osmosée (GPIO 1) : masse broche 30');
     }
 
     public function testProbeConnectorIsReservedAndFree(): void
@@ -166,7 +167,7 @@ final class GpioWiringTest extends TestCase
         self::assertNotContains(2, $used, 'GPIO 2 (SDA) réservé aux sondes');
         self::assertNotContains(3, $used, 'GPIO 3 (SCL) réservé aux sondes');
         foreach (array_keys(GpioWiring::PROBE_CONNECTOR) as $pin) {
-            self::assertStringStartsWith('Connecteur sondes', GpioWiring::CONNECTIONS[$pin]['label'], "broche $pin sur le schéma");
+            self::assertStringStartsWith('Sondes I²C (réservé)', GpioWiring::CONNECTIONS[$pin]['label'], "broche $pin sur le schéma");
         }
     }
 

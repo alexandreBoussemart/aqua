@@ -42,6 +42,29 @@ final class WeekCalendarTest extends TestCase
         self::assertFalse($cal['days'][0]['feedings'][1]['fish']);
     }
 
+    public function testCoralFeederReplacesTheReminder(): void
+    {
+        $now = new \DateTimeImmutable('2026-12-14 20:00'); // lundi soir
+        $weekly = ['Mon' => ['poisson' => 'Nourriture poisson', 'coraux' => 'Nourriture coraux', 'bacterie' => 'Bactérie']];
+        $schedules = [
+            ['feeder' => 1, 'time' => '11:00', 'portions' => 1, 'days' => '1234567', 'enabled' => true],
+            ['feeder' => 1, 'time' => '19:30', 'portions' => 1, 'days' => '1234567', 'enabled' => true],
+            ['feeder' => 2, 'time' => '19:30', 'portions' => 2, 'days' => '14', 'enabled' => true],
+            ['feeder' => 2, 'time' => '21:00', 'portions' => 1, 'days' => '1', 'enabled' => true],
+        ];
+        $statuses = [['feeder' => 1, 'time' => '19:30', 'status' => 'fait'], ['feeder' => 2, 'time' => '21:00', 'status' => 'a_venir']];
+        $monday = WeekCalendar::build($weekly, $schedules, $statuses, '10:00', '22:00', $now)['days'][0];
+        self::assertSame(['11:00', '19:30', '21:00'], array_column($monday['feedings'], 'time'), 'poissons et coraux de 19 h 30 réunis');
+        $meal = $monday['feedings'][1];
+        self::assertSame([true, true, 1, 2], [$meal['fish'], $meal['coral'], $meal['portions'], $meal['coral_portions']]);
+        self::assertSame(['bacterie' => 'Bactérie'], $meal['extras'], 'le rappel « coraux » est remplacé par le nourrisseur');
+        self::assertSame('fait', $meal['status'], 'état du repas des poissons');
+        self::assertSame([false, true, 'a_venir'], [$monday['feedings'][2]['fish'], $monday['feedings'][2]['coral'], $monday['feedings'][2]['status']], 'repas des coraux seul');
+        self::assertSame([], $monday['tasks']);
+        $tuesday = WeekCalendar::build($weekly, $schedules, [], '10:00', '22:00', $now)['days'][1];
+        self::assertSame([false, false], array_column($tuesday['feedings'], 'coral'), 'mardi : pas de coraux');
+    }
+
     public function testMaintenanceDueLateAndDone(): void
     {
         $now = new \DateTimeImmutable('2026-12-16 09:00'); // mercredi

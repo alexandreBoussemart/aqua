@@ -82,8 +82,8 @@ final class Equipment
 
     /**
      * Relais (noms de config/gpio.json, dans l'ordre des relais) : prises 1 à 7 des rallonges (relais 1 à 7) puis
-     * appareils 12 V sur l'alimentation commune (relais 8 à 14, circuit « 12v » dans gpio.json).
-     * dashboard = false : pas de bouton sur l'accueil ni la page Relais (pompes doseuses, nourrisseur : pages dédiées).
+     * appareils 12 V sur l'alimentation commune (relais 8 à 15, circuit « 12v » dans gpio.json).
+     * dashboard = false : pas de bouton sur l'accueil ni la page Relais (pompes doseuses, nourrisseurs : pages dédiées).
      * label, icon (Font Awesome 4), auto = ce qui pilote la prise automatiquement (un changement manuel peut être annulé),
      * switch = interrupteur que le bouton de la prise bascule à la place du relais (le cron allume / coupe selon lui).
      */
@@ -101,7 +101,8 @@ final class Equipment
         'dose_1' => ['label' => 'Pompe doseuse 1', 'icon' => 'fa-eyedropper', 'auto' => 'programmation des pompes doseuses', 'dc12v' => true, 'dashboard' => false],
         'dose_2' => ['label' => 'Pompe doseuse 2', 'icon' => 'fa-eyedropper', 'auto' => 'programmation des pompes doseuses', 'dc12v' => true, 'dashboard' => false],
         'dose_3' => ['label' => 'Pompe doseuse 3', 'icon' => 'fa-eyedropper', 'auto' => 'programmation des pompes doseuses', 'dc12v' => true, 'dashboard' => false],
-        'nourrisseur' => ['label' => 'Nourrisseur', 'icon' => 'fa-cutlery', 'auto' => 'programmation du nourrissage', 'dc12v' => true, 'dashboard' => false],
+        'nourrisseur' => ['label' => 'Nourrisseur poissons', 'icon' => 'fa-cutlery', 'auto' => 'programmation du nourrissage', 'dc12v' => true, 'dashboard' => false],
+        'nourrisseur_coraux' => ['label' => 'Nourrisseur coraux', 'icon' => 'fa-pagelines', 'auto' => 'programmation du nourrissage', 'dc12v' => true, 'dashboard' => false],
     ];
 
     /**
@@ -119,12 +120,15 @@ final class Equipment
         return self::RELAYS[$relay]['label'] ?? $relay;
     }
 
-    /** Rappels hebdomadaires (mail quotidien + calendrier du dashboard ; « poisson » placé aux créneaux du nourrisseur) */
+    /**
+     * Rappels hebdomadaires (mail quotidien + calendrier du dashboard ; « poisson » placé aux créneaux du nourrisseur des
+     * poissons). Nourriture des coraux : nourrisseur des coraux (créneaux lundi et jeudi à 19 h 30 par défaut, migration 047).
+     */
     public const WEEKLY_FEEDING = [
-        'Mon' => ['poisson' => 'Nourriture poisson', 'coraux' => 'Nourriture coraux', 'bacterie' => 'Bactérie'],
+        'Mon' => ['poisson' => 'Nourriture poisson', 'bacterie' => 'Bactérie'],
         'Tue' => ['poisson' => 'Nourriture poisson'],
         'Wed' => ['poisson' => 'Nourriture poisson'],
-        'Thu' => ['poisson' => 'Nourriture poisson', 'coraux' => 'Nourriture coraux'],
+        'Thu' => ['poisson' => 'Nourriture poisson'],
         'Fri' => ['poisson' => 'Nourriture poisson'],
         'Sat' => ['poisson' => 'Nourriture poisson'],
         'Sun' => ['poisson' => 'Nourriture poisson'],

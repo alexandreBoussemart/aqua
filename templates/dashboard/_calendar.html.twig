@@ -5,7 +5,7 @@
     <div class="col-md-12 col-xs-12 col-sm-12 content-calendrier">
         <div class="x_panel">
             <div class="x_title">
-                <h2><i class="fa fa-calendar"></i> Calendrier &amp; nourrissage <small><a href="{{ path('nourrissage') }}">programmation du nourrisseur</a></small></h2>
+                <h2><i class="fa fa-calendar"></i> Calendrier &amp; nourrissage <small><a href="{{ path('nourrissage') }}">programmation des nourrisseurs</a></small></h2>
                 <div class="clearfix"></div>
             </div>
             <div class="x_content2">
@@ -31,7 +31,7 @@
                             </header>
                             {# barre 0 h → 24 h : nuit / jour, repas en points, maintenant #}
                             <div class="day-bar" aria-hidden="true">
-                                {% for f in day.feedings %}<span class="day-dot{{ f.extras ? ' has-extras' }}" style="left: {{ f.pct }}%"></span>{% endfor %}
+                                {% for f in day.feedings %}<span class="day-dot{{ f.extras or f.coral ? ' has-extras' }}" style="left: {{ f.pct }}%"></span>{% endfor %}
                                 {% if day.now_pct is not null %}<span class="day-now" style="left: {{ day.now_pct }}%"></span>{% endif %}
                             </div>
                             <div class="day-scale" aria-hidden="true"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>
@@ -40,10 +40,11 @@
                                     <li class="ev ev-{{ e.kind }} {{ e.day ? 'is-day' : 'is-night' }}{{ e.past ? ' is-past' }}{{ e.next ? ' is-next' }}{{ e.status ? ' st-' ~ e.status }}">
                                         <time>{{ e.time }}</time>
                                             <span class="ev-what">
-                                                {% if e.fish %}<i class="fa fa-cutlery"></i> Repas poissons{% else %}<i class="fa fa-cutlery"></i> Repas{% endif %}
-                                                {% if e.portions > 1 or e.extras %}
+                                                {% if e.fish %}<i class="fa fa-cutlery"></i> Repas poissons{% elseif e.coral %}<i class="fa fa-pagelines"></i> Repas coraux{% else %}<i class="fa fa-cutlery"></i> Repas{% endif %}
+                                                {% if e.portions > 1 or e.coral_portions > 1 or e.extras or (e.fish and e.coral) %}
                                                     <span class="ev-tags">
                                                         {% if e.fish and e.portions > 1 %}<em class="poisson">{{ e.portions }} portions</em>{% endif %}
+                                                        {% if e.coral and e.fish %}<em class="coraux">+ Coraux{{ e.coral_portions > 1 ? ' × ' ~ e.coral_portions }}</em>{% elseif e.coral and e.coral_portions > 1 %}<em class="coraux">{{ e.coral_portions }} portions</em>{% endif %}
                                                         {% for class, label in e.extras %}<em class="{{ class }}">+ {{ label|replace({'Nourriture ': ''})|capitalize }}</em>{% endfor %}
                                                     </span>
                                                 {% endif %}

@@ -5,9 +5,9 @@ namespace App\Repository;
 use Doctrine\DBAL\Connection;
 
 /**
- * Nourrissage : feeding_settings (une ligne : durée d'une portion, jour désactivé depuis l'accueil),
- * feeding_schedule (créneaux) et feeding_log (historique).
- * @phpstan-type FeedingSchedule array{id: int, time: string, portions: int, days: string, enabled: bool}
+ * Nourrissage : feeding_settings (une ligne : durée d'une portion de chaque nourrisseur, jour désactivé depuis l'accueil,
+ * mode nourrissage), feeding_schedule (créneaux) et feeding_log (historique) ; colonne feeder : 1 = poissons, 2 = coraux.
+ * @phpstan-type FeedingSchedule array{id: int, feeder: int, time: string, portions: int, days: string, enabled: bool}
  */
 class FeedingRepository
 {
@@ -15,14 +15,22 @@ class FeedingRepository
     {
     }
 
-    public function portionSeconds(): float
+    /** Durée d'une portion (s) du nourrisseur $feeder (1 = poissons, 2 = coraux). */
+    public function portionSeconds(int $feeder = 1): float
     {
-        return (float)($this->db->fetchOne('SELECT `portion_seconds` FROM `feeding_settings` WHERE `id` = 1') ?: 3.0);
+        $column = self::portionColumn($feeder);
+
+        return (float)($this->db->fetchOne("SELECT `$column` FROM `feeding_settings` WHERE `id` = 1") ?: ($feeder === 2 ? 1.0 : 3.0));
     }
 
-    public function setPortionSeconds(float $seconds): void
+    public function setPortionSeconds(float $seconds, int $feeder = 1): void
     {
-        $this->db->update('feeding_settings', ['portion_seconds' => $seconds], ['id' => 1]);
+        $this->db->update('feeding_settings', [self::portionColumn($feeder) => $seconds], ['id' => 1]);
+    }
+
+    private static function portionColumn(int $feeder): string
+    {
+        return $feeder === 2 ? 'portion_seconds_coraux' : 'portion_seconds';
     }
 
     /** Mode nourrissage : durée de coupure du brassage (minutes, 0 = désactivé). */
@@ -77,33 +85,42 @@ class FeedingRepository
         $this->db->update('feeding_settings', ['skip_date' => $date], ['id' => 1]);
     }
 
-    /** @return list<FeedingSchedule> créneaux par heure */
-    public function schedules(): array
+    /** @return list<FeedingSchedule> créneaux par heure (poissons avant coraux à la même heure), d'un seul nourrisseur si $feeder */
+    public function schedules(?int $feeder = null): array
     {
+        $rows = $feeder === null
+            ? $this->db->fetchAllAssociative('SELECT * FROM `feeding_schedule` ORDER BY `time`, `feeder`')
+            : $this->db->fetchAllAssociative('SELECT * FROM `feeding_schedule` WHERE `feeder` = ? ORDER BY `time`', [$feeder]);
+
         return array_map(static fn(array $r) => [
             'id' => (int)$r['id'],
+            'feeder' => (int)$r['feeder'],
             'time' => (string)$r['time'],
             'portions' => (int)$r['portions'],
             'days' => (string)$r['days'],
             'enabled' => (bool)$r['enabled'],
-        ], $this->db->fetchAllAssociative('SELECT * FROM `feeding_schedule` ORDER BY `time`'));
+        ], $rows);
     }
 
-    /** @param list<array{time: string, portions: int, days: string, enabled: bool}> $schedules */
-    public function replaceSchedules(array $schedules): void
+    /**
+     * Remplace les créneaux d'un nourrisseur (ceux de l'autre ne changent pas).
+     * @param list<array{time: string, portions: int, days: string, enabled: bool}> $schedules
+     */
+    public function replaceSchedules(array $schedules, int $feeder = 1): void
     {
-        $this->db->transactional(function (Connection $db) use ($schedules) {
-            $db->executeStatement('DELETE FROM `feeding_schedule`');
+        $this->db->transactional(function (Connection $db) use ($schedules, $feeder) {
+            $db->executeStatement('DELETE FROM `feeding_schedule` WHERE `feeder` = ?', [$feeder]);
             foreach ($schedules as $s) {
-                $db->insert('feeding_schedule', ['time' => $s['time'], 'portions' => $s['portions'], 'days' => $s['days'], 'enabled' => (int)$s['enabled']]);
+                $db->insert('feeding_schedule', ['feeder' => $feeder, 'time' => $s['time'], 'portions' => $s['portions'], 'days' => $s['days'], 'enabled' => (int)$s['enabled']]);
             }
         });
     }
 
-    public function log(string $kind, int $portions, float $seconds, bool $ok, string $message = '', ?int $scheduleId = null): void
+    public function log(string $kind, int $portions, float $seconds, bool $ok, string $message = '', ?int $scheduleId = null, int $feeder = 1): void
     {
         $this->db->insert('feeding_log', [
             'schedule_id' => $scheduleId,
+            'feeder' => $feeder,
             'created_at' => date('Y-m-d H:i:s'),
             'kind' => $kind,
             'portions' => $portions,

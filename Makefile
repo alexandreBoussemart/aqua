@@ -136,8 +136,14 @@ impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (i
 	  r potence "2. Potence - vitre 10 mm noir.stl" "-D vitre=10"; \
 	  r disque "3. Disque doseur - alvéoles 5 mm rouge.stl" "-D poche_d=5"; \
 	  r disque "3. Disque doseur fin - alvéoles 3,5 mm rouge.stl" "-D poche_d=3.5"; \
-	  r tremie "4. Trémie noir.stl"; r couvercle "5. Couvercle à dessiccant rouge.stl"; r capuchon "6. Capuchon poisson-clown rouge.stl"; \
+	  r tremie "4. Trémie noir - bague rouge.stl"; r couvercle "5. Couvercle à dessiccant rouge.stl"; r capuchon "6. Capuchon poisson-clown rouge.stl"; \
 	  r bouchon "7. Bouchon moteur rouge.stl"; \
+	  mkdir -p stl/coraux; c() { r "$$1" "coraux/$$2" "-D variante=\"coraux\" $$3"; }; \
+	  c socle "1. Socle coraux noir.stl"; \
+	  c potence "2. Potence - vitre 8 mm noir.stl" "-D vitre=8"; c potence "2. Potence - vitre 10 mm noir.stl" "-D vitre=10"; \
+	  c disque "3. Disque doseur fin - alvéoles 3,5 mm rouge.stl" "-D poche_d=3.5"; \
+	  c tremie "4. Trémie noir - bague rouge.stl"; c couvercle "5. Couvercle à dessiccant rouge.stl"; \
+	  c capuchon "6. Capuchon corail rouge.stl"; c bouchon "7. Bouchon moteur rouge.stl"; \
 	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl nourrisseur.scad && \
 	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf nourrisseur.scad'
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/feeder/stl/assemblage.3mf

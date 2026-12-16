@@ -36,10 +36,7 @@ paramétrable : `couvercle-refuge.scad`.
   - le ventilateur est pris sous un **capot-grille rouge**. Le capot est
     **vissé par 4 vis** passées de l'intérieur du couvercle (côté LED) dans ses 4 bossages d'angle : rien ne se
     voit sur le dessus.
-- **Dessus** : coraux, poisson-clown, chirurgien, chelmon et bulles **gravés au trait** (1,2 mm), et « **REFUGE** »
-  gravé en plein, à 0,6 mm de profondeur. Ils sont gravés en miroir sur la face contre le plateau d'impression, et se
-  lisent à l'endroit une fois le couvercle retourné. Au trait, le plafond de chaque gravure n'est qu'un pont de
-  1,2 mm (2,5 mm pour les lettres), au lieu de 30 mm pour une silhouette pleine.
+- **Dessus** lisse, sans gravure.
 - **Boîtier de soudure** sur le dessus, comme ceux du filtre à rouleau et de l'osmolateur :
   - un **trou de Ø 10** dans son fond et dans le couvercle descend dans l'espace des LED ;
   - les fils du ruban et du ventilateur y montent et se soudent sur une **embase GX-12 4 broches** vissée dans le
@@ -54,7 +51,7 @@ paramétrable : `couvercle-refuge.scad`.
 
 | Fichier (`stl/`) | Pièce | Encombrement | Impression |
 |---|---|---|---|
-| `1. Corps du couvercle noir.stl` | corps : rebords du plexi, 4 colonnes d'angle (vis du cadre et des pieds), fentes d'aération, grille du ventilateur, passages fraisés des vis du capot et du boîtier, décor gravé | 179 × 162 × 23 | dessus sur le plateau, tel qu'exporté. Sans support : dessous des rebords à 45°, fentes en pointe ; seuls les plafonds des gravures au trait, à 0,6 mm, sont de petits ponts (1,2 mm, 2,5 mm pour les lettres), et le haut des 8 avant-trous horizontaux des pieds (Ø 1,7) |
+| `1. Corps du couvercle noir.stl` | corps : rebords du plexi, 4 colonnes d'angle (vis du cadre et des pieds), fentes d'aération, grille du ventilateur, passages fraisés des vis du capot et du boîtier | 179 × 162 × 23 | dessus sur le plateau, tel qu'exporté. Sans support : dessous des rebords à 45°, fentes en pointe ; seul le haut des 8 avant-trous horizontaux des pieds (Ø 1,7) fait un petit pont |
 | `2. Pieds d angle rouge - x4.stl` | les 4 pieds : 2 droits et 2 en miroir (coins opposés), bulles gravées | 75 × 97 × 29 | couchés sur leur face extérieure, tels qu'exportés, sans support (bloc d'angle en pente à 45° vers le haut ; trou de vis de la branche x horizontal, Ø 2,4) |
 | `3. Cadre plexi rouge.stl` | cadre du plexi, 4 trous fraisés dans les angles | 172 × 155 × 3 | à plat, face vue (chanfreinée) sur le plateau |
 | `4. Capot ventilateur rouge.stl` | capot-grille du ventilateur, 4 bossages d'angle avec avant-trous | 79 × 79 × 14 | grille sur le plateau |
@@ -107,8 +104,7 @@ Vis de **2 mm autotaraudeuses à tête fraisée** (pas d'écrou : tous les trous
 - les cotes du refuge (`refuge`), du corps et des pieds (`coin`, `pied_bas`, `bloc`) ;
 - le plexi et le cadre (`plexi_dz`, `plexi_ep`, `cadre_l`) ;
 - le ventilateur (`vent`, `vent_uv`) et les fentes (`fente`, `fente_pas`) ;
-- la position du boîtier (`boite_uv`, vue de dessus) ;
-- le décor (`decor()`).
+- la position du boîtier (`boite_uv`, vue de dessus).
 
 Les vérifications (`assert`) contrôlent :
 - la taille du corps par rapport au plateau ;

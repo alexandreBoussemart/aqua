@@ -7,8 +7,8 @@ use App\Repository\FeedingRepository;
 use App\Repository\TimerRepository;
 
 /**
- * Nourrissage automatique : nourrisseur à moteur 12 V (relais « nourrisseur », watchdog 3 s).
- * Une portion = PORTION seconds de marche (réglable). Créneaux heure / jours / portions, versés une seule fois par jour,
+ * Nourrissage automatique : deux nourrisseurs à moteur 12 V (FEEDERS : poissons, relais « nourrisseur » ; coraux, relais
+ * « nourrisseur_coraux » ; watchdog 3 s). Une portion = durée de marche réglable pour chacun (calibrage). Créneaux heure / jours / portions, versés une seule fois par jour,
  * rattrapés seulement dans les CATCH_UP_MINUTES ; « désactiver aujourd'hui » (accueil) saute les créneaux restants du jour.
  * Mode nourrissage : à chaque repas (programmé ou manuel), les pompes de brassage qui tournent sont coupées pendant
  * « pause_minutes » puis rallumées (cron du nourrissage) ; l'écumeur n'est pas touché. La distribution attend « calm_seconds »
@@ -17,6 +17,13 @@ use App\Repository\TimerRepository;
 class Feeding
 {
     public const RELAY = 'nourrisseur';
+    public const FISH = 1;
+    public const CORAL = 2;
+    /** nourrisseurs : numéro (colonne feeder) => clé, relais, libellés, icône */
+    public const FEEDERS = [
+        self::FISH => ['key' => 'poissons', 'relay' => 'nourrisseur', 'label' => 'Poissons', 'name' => 'Nourrisseur poissons', 'icon' => 'fa-cutlery', 'food' => 'granulés'],
+        self::CORAL => ['key' => 'coraux', 'relay' => 'nourrisseur_coraux', 'label' => 'Coraux', 'name' => 'Nourrisseur coraux', 'icon' => 'fa-pagelines', 'food' => 'poudre'],
+    ];
     public const MAX_PORTIONS = 10;
     public const MAX_SECONDS = 120.0;
     public const CATCH_UP_MINUTES = 5;
@@ -95,13 +102,16 @@ class Feeding
     }
 
     /**
-     * Distribue $portions portions.
+     * Distribue $portions portions avec le nourrisseur $feeder.
      * @throws \InvalidArgumentException|\App\Gpio\GpioException
      * @return float durée de marche (s)
      */
-    public function feed(int $portions, string $kind = 'manuel', ?int $scheduleId = null): float
+    public function feed(int $portions, string $kind = 'manuel', ?int $scheduleId = null, int $feeder = self::FISH): float
     {
-        $seconds = $portions * $this->repository->portionSeconds();
+        if (!isset(self::FEEDERS[$feeder])) {
+            throw new \InvalidArgumentException('Nourrisseur inconnu.');
+        }
+        $seconds = $portions * $this->repository->portionSeconds($feeder);
         if ($portions < 1 || $portions > self::MAX_PORTIONS || $seconds > self::MAX_SECONDS) {
             throw new \InvalidArgumentException(sprintf('De 1 à %d portions, %d s de marche au maximum.', self::MAX_PORTIONS, self::MAX_SECONDS));
         }
@@ -113,12 +123,12 @@ class Feeding
             }
         }
         try {
-            $this->timed->run(self::RELAY, $seconds);
+            $this->timed->run(self::FEEDERS[$feeder]['relay'], $seconds);
         } catch (\Throwable $e) {
-            $this->repository->log($kind, $portions, 0, false, 'Erreur : ' . $e->getMessage(), $scheduleId);
+            $this->repository->log($kind, $portions, 0, false, 'Erreur : ' . $e->getMessage(), $scheduleId, $feeder);
             throw $e;
         }
-        $this->repository->log($kind, $portions, $seconds, true, sprintf('%d portion%s en %s s', $portions, $portions > 1 ? 's' : '', Dosing::ml($seconds)), $scheduleId);
+        $this->repository->log($kind, $portions, $seconds, true, sprintf('%d portion%s en %s s', $portions, $portions > 1 ? 's' : '', Dosing::ml($seconds)), $scheduleId, $feeder);
 
         return $seconds;
     }
@@ -129,8 +139,9 @@ class Feeding
     }
 
     /**
-     * Créneaux à traiter maintenant : jour coché, heure passée depuis moins de CATCH_UP_MINUTES, pas encore traité aujourd'hui.
-     * @return list<array{id: int, time: string, portions: int, days: string, enabled: bool}>
+     * Créneaux à traiter maintenant (des deux nourrisseurs) : jour coché, heure passée depuis moins de CATCH_UP_MINUTES,
+     * pas encore traité aujourd'hui.
+     * @return list<array{id: int, feeder: int, time: string, portions: int, days: string, enabled: bool}>
      */
     public function due(\DateTimeInterface $now): array
     {
@@ -150,8 +161,9 @@ class Feeding
     }
 
     /**
-     * Créneaux du jour pour l'accueil : heure, portions et statut (fait, sauté, erreur, à venir, manqué, désactivé aujourd'hui).
-     * @return list<array{time: string, portions: int, status: string}>
+     * Créneaux du jour pour l'accueil (des deux nourrisseurs, par heure) : nourrisseur, heure, portions et statut
+     * (fait, sauté, erreur, à venir, manqué, désactivé aujourd'hui).
+     * @return list<array{feeder: int, time: string, portions: int, status: string}>
      */
     public function today(\DateTimeInterface $now): array
     {
@@ -171,7 +183,7 @@ class Feeding
                 $past => 'manque',
                 default => 'a_venir',
             };
-            $today[] = ['time' => $s['time'], 'portions' => $s['portions'], 'status' => $status];
+            $today[] = ['feeder' => $s['feeder'], 'time' => $s['time'], 'portions' => $s['portions'], 'status' => $status];
         }
 
         return $today;

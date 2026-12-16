@@ -1,9 +1,9 @@
-{# Créneaux de nourrissage du jour (accueil et page Nourrissage). Variables : today, skipped, auto, pause (mode nourrissage). #}
+{# Créneaux de nourrissage du jour des deux nourrisseurs (accueil et page Nourrissage). Variables : today, skipped, auto, pause (mode nourrissage). #}
 {% set labels = {fait: 'Distribué', saute: 'Sauté', erreur: 'Erreur', desactive: 'Désactivé aujourd\'hui', manque: 'Manqué', a_venir: 'À venir'} %}
 {% if not auto %}
     <p class="feed-note is-off"><i class="fa fa-pause-circle"></i> Nourrissage automatique désactivé.</p>
 {% elseif skipped %}
-    <p class="feed-note is-skipped"><i class="fa fa-ban"></i> Nourrisseur automatique désactivé pour aujourd'hui : reprise automatique demain.</p>
+    <p class="feed-note is-skipped"><i class="fa fa-ban"></i> Nourrisseurs automatiques désactivés pour aujourd'hui : reprise automatique demain.</p>
 {% endif %}
 {% if pause.until %}
     <form method="post" action="{{ path('nourrissage_resume') }}" class="feed-pause">
@@ -15,7 +15,8 @@
 {% if today %}
     <ul class="feed-today">
         {% for f in today %}
-            <li class="is-{{ f.status }}"><strong>{{ f.time }}</strong> {{ f.portions }} portion{{ f.portions > 1 ? 's' }} <span>{{ labels[f.status] }}</span></li>
+            {% set coral = (f.feeder ?? 1) == 2 %}
+            <li class="is-{{ f.status }} feeder-{{ coral ? 'coraux' : 'poissons' }}"><i class="fa {{ coral ? 'fa-pagelines' : 'fa-cutlery' }}" title="{{ coral ? 'Coraux' : 'Poissons' }}"></i><strong>{{ f.time }}</strong> {{ coral ? 'Coraux' : 'Poissons' }} · {{ f.portions }} portion{{ f.portions > 1 ? 's' }} <span>{{ labels[f.status] }}</span></li>
         {% endfor %}
     </ul>
 {% else %}
@@ -25,11 +26,11 @@
     {{ include('_partials/csrf.html.twig') }}
     {% if skipped %}
         <input type="hidden" name="action" value="on">
-        <button type="submit" class="btn btn-default"><i class="fa fa-undo"></i> Réactiver le nourrisseur automatique aujourd'hui</button>
+        <button type="submit" class="btn btn-default"><i class="fa fa-undo"></i> Réactiver les nourrisseurs automatiques aujourd'hui</button>
     {% else %}
         <input type="hidden" name="action" value="off">
         <button type="submit" class="btn btn-warning" {{ today is empty ? 'disabled' }}
-                title="Seulement le nourrisseur automatique : les créneaux restants d'aujourd'hui ne seront pas distribués, reprise demain"
-                onclick="return confirm('Désactiver le nourrisseur automatique pour le reste de la journée ?\n\nLes créneaux restants d\'aujourd\'hui ne seront pas distribués (nourriture coraux et bactéries non concernées : elles se donnent à la main). Reprise automatique demain.')"><i class="fa fa-ban"></i> Désactiver le nourrisseur automatique aujourd'hui</button>
+                title="Les deux nourrisseurs (poissons et coraux) : les créneaux restants d'aujourd'hui ne seront pas distribués, reprise demain"
+                onclick="return confirm('Désactiver les nourrisseurs automatiques (poissons et coraux) pour le reste de la journée ?\n\nLes créneaux restants d\'aujourd\'hui ne seront pas distribués (bactéries non concernées : elles se donnent à la main). Reprise automatique demain.')"><i class="fa fa-ban"></i> Désactiver les nourrisseurs automatiques aujourd'hui</button>
     {% endif %}
 </form>

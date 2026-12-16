@@ -36,67 +36,95 @@
             <div class="row">
                 <div class="col-md-12 col-sm-12 col-xs-12">
                     <div class="x_panel">
-                        <div class="x_title"><h2><i class="fa fa-cutlery"></i> Nourrisseur</h2><div class="clearfix"></div></div>
-                        <div class="x_content2 dose-card-grid">
-                            <div class="dose-left">
-                                <h4 class="feed-subtitle">Aujourd'hui</h4>
-                                {{ include('nourrissage/_today.html.twig', {today: today, skipped: skipped_today, auto: auto, pause: pause}) }}
-                                <form method="post" action="{{ path('nourrissage_feed') }}" class="dose-manual">
-                                    {{ include('_partials/csrf.html.twig') }}
-                                    <label for="feed-portions">Nourrir maintenant</label>
-                                    <div class="input-group">
-                                        <input id="feed-portions" name="portions" type="number" min="1" max="{{ limits.portions }}" step="1" value="1" class="form-control" required>
-                                        <span class="input-group-btn">
-                                            <button type="submit" class="btn btn-success" onclick="return confirm('Distribuer ' + this.form.portions.value + ' portion(s) ?')"><i class="fa fa-play"></i> Run</button>
-                                        </span>
-                                    </div>
-                                </form>
-                            </div>
-
-                            <form method="post" action="{{ path('nourrissage_schedule') }}" class="dose-schedule-form feed-schedule-form">
+                        <div class="x_title"><h2><i class="fa fa-calendar-check-o"></i> Aujourd'hui <small>les deux nourrisseurs</small></h2><div class="clearfix"></div></div>
+                        <div class="x_content2">
+                            {{ include('nourrissage/_today.html.twig', {today: today, skipped: skipped_today, auto: auto, pause: pause}) }}
+                            <form method="post" action="{{ path('nourrissage_settings') }}" class="feed-mode-form">
                                 {{ include('_partials/csrf.html.twig') }}
-                                <div class="dose-settings">
-                                    <label>Durée d'une portion (s) <input name="portion_seconds" type="number" step="0.5" min="0.5" max="30" class="form-control" value="{{ portion_seconds }}" required></label>
-                                    <label>Couper le brassage (min) <input name="pause_minutes" type="number" step="1" min="0" max="30" class="form-control" value="{{ pause_minutes }}" required title="Mode nourrissage : pompes de brassage coupées pendant le repas (0 = jamais). L'écumeur n'est pas coupé."></label>
-                                    <label>Attente avant le repas (s) <input name="calm_seconds" type="number" step="1" min="0" max="60" class="form-control" value="{{ calm_seconds }}" required title="Le brassage est coupé ce nombre de secondes avant de distribuer, pour que l'eau se calme (0 = distribution immédiate)."></label>
-                                    <span class="feed-test">
-                                        <button type="submit" class="btn btn-default" form="feed-test-form"><i class="fa fa-flask"></i> Tester une portion</button>
-                                    </span>
-                                </div>
-                                <div class="dose-table-wrap">
-                                    <table class="table dose-table">
-                                        <thead><tr><th>Heure</th><th>Portions</th><th>Jours</th><th title="Actif">On</th><th></th></tr></thead>
-                                        <tbody>
-                                        {% for s in schedules %}{{ sched.row(loop.index0, s, days, 'portions', 1, limits.portions, 1) }}{% endfor %}
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <template class="dose-row-template">{{ sched.row('__i__', null, days, 'portions', 1, limits.portions, 1) }}</template>
-                                <div class="dose-buttons">
-                                    <button type="button" class="btn btn-default dose-row-add"><i class="fa fa-plus"></i> Créneau</button>
-                                    <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
-                                </div>
-                            </form>
-                            <form id="feed-test-form" method="post" action="{{ path('nourrissage_feed') }}" hidden>
-                                {{ include('_partials/csrf.html.twig') }}
-                                <input type="hidden" name="kind" value="test">
+                                <strong><i class="fa fa-pause-circle"></i> Mode nourrissage</strong>
+                                <label>Couper le brassage (min) <input name="pause_minutes" type="number" step="1" min="0" max="30" class="form-control" value="{{ pause_minutes }}" required title="Pompes de brassage coupées pendant le repas (0 = jamais), pour les deux nourrisseurs. L'écumeur n'est pas coupé."></label>
+                                <label>Attente avant le repas (s) <input name="calm_seconds" type="number" step="1" min="0" max="60" class="form-control" value="{{ calm_seconds }}" required title="Le brassage est coupé ce nombre de secondes avant de distribuer, pour que l'eau se calme (0 = distribution immédiate)."></label>
+                                <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
                             </form>
                         </div>
                     </div>
                 </div>
             </div>
+            <div class="row">
+                {% for f in feeders %}
+                    <div class="col-md-12 col-sm-12 col-xs-12">
+                        <div class="x_panel feeder-panel feeder-{{ f.key }}">
+                            <div class="x_title"><h2><i class="fa {{ f.icon }}"></i> {{ f.name }} <small>{{ f.food }} · relais {{ f.wiring.n }}</small></h2><div class="clearfix"></div></div>
+                            <div class="x_content2 dose-card-grid">
+                                <div class="dose-left">
+                                    <h4 class="feed-subtitle">Aujourd'hui</h4>
+                                    {% set mine = today|filter(t => t.feeder == f.n) %}
+                                    {% if mine %}
+                                        <ul class="feed-today">
+                                            {% for t in mine %}<li class="is-{{ t.status }}"><strong>{{ t.time }}</strong> {{ t.portions }} portion{{ t.portions > 1 ? 's' }}</li>{% endfor %}
+                                        </ul>
+                                    {% else %}
+                                        <p class="info">Aucun créneau aujourd'hui.</p>
+                                    {% endif %}
+                                    <form method="post" action="{{ path('nourrissage_feed') }}" class="dose-manual">
+                                        {{ include('_partials/csrf.html.twig') }}
+                                        <input type="hidden" name="feeder" value="{{ f.n }}">
+                                        <label for="feed-portions-{{ f.n }}">Nourrir maintenant</label>
+                                        <div class="input-group">
+                                            <input id="feed-portions-{{ f.n }}" name="portions" type="number" min="1" max="{{ limits.portions }}" step="1" value="1" class="form-control" required>
+                                            <span class="input-group-btn">
+                                                <button type="submit" class="btn btn-success" onclick="return confirm('{{ f.name }} : distribuer ' + this.form.portions.value + ' portion(s) ?')"><i class="fa fa-play"></i> Run</button>
+                                            </span>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <form method="post" action="{{ path('nourrissage_schedule') }}" class="dose-schedule-form feed-schedule-form">
+                                    {{ include('_partials/csrf.html.twig') }}
+                                    <input type="hidden" name="feeder" value="{{ f.n }}">
+                                    <div class="dose-settings">
+                                        <label>Durée d'une portion (s) <input name="portion_seconds" type="number" step="0.5" min="0.5" max="30" class="form-control" value="{{ f.portion_seconds }}" required></label>
+                                        <span class="feed-test">
+                                            <button type="submit" class="btn btn-default" form="feed-test-form-{{ f.n }}"><i class="fa fa-flask"></i> Tester une portion</button>
+                                        </span>
+                                    </div>
+                                    <div class="dose-table-wrap">
+                                        <table class="table dose-table">
+                                            <thead><tr><th>Heure</th><th>Portions</th><th>Jours</th><th title="Actif">On</th><th></th></tr></thead>
+                                            <tbody>
+                                            {% for s in f.schedules %}{{ sched.row(loop.index0, s, days, 'portions', 1, limits.portions, 1) }}{% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <template class="dose-row-template">{{ sched.row('__i__', null, days, 'portions', 1, limits.portions, 1) }}</template>
+                                    <div class="dose-buttons">
+                                        <button type="button" class="btn btn-default dose-row-add"><i class="fa fa-plus"></i> Créneau</button>
+                                        <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
+                                    </div>
+                                </form>
+                                <form id="feed-test-form-{{ f.n }}" method="post" action="{{ path('nourrissage_feed') }}" hidden>
+                                    {{ include('_partials/csrf.html.twig') }}
+                                    <input type="hidden" name="feeder" value="{{ f.n }}">
+                                    <input type="hidden" name="kind" value="test">
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
         </div>
 
         <div role="tabpanel" class="tab-pane" id="nourrissage-cablage">
             <div class="row">
+                {% for f in feeders %}{% set wiring = f.wiring %}
                 <div class="col-md-12 col-sm-12 col-xs-12">
-                    <div class="x_panel">
-                        <div class="x_title"><h2><i class="fa fa-plug"></i> Câblage du nourrisseur <small>moteur 12 V sur l'alimentation 12 V commune, relais {{ wiring.n }}</small></h2><div class="clearfix"></div></div>
+                    <div class="x_panel feeder-panel feeder-{{ f.key }}">
+                        <div class="x_title"><h2><i class="fa {{ f.icon }}"></i> Câblage du {{ f.name|lower }} <small>moteur 12 V sur l'alimentation 12 V commune, relais {{ wiring.n }}, connecteur « {{ f.n == 1 ? 'NOURRISSEUR' : 'CORAUX' }} »</small></h2><div class="clearfix"></div></div>
                         <div class="x_content2">
                             <div class="relay-diagram-scroll">
-                                <svg class="relay-diagram" viewBox="0 0 1000 300" role="img" aria-labelledby="feed-wiring-title feed-wiring-desc">
-                                    <title id="feed-wiring-title">Câblage du nourrisseur</title>
-                                    <desc id="feed-wiring-desc">GPIO {{ wiring.bcm }} (broche {{ wiring.pin }}) sur IN du relais {{ wiring.n }} ; + 12 V sur COM, NO vers le + du moteur, − 12 V direct au moteur.</desc>
+                                <svg class="relay-diagram" viewBox="0 0 1000 300" role="img" aria-labelledby="feed-wiring-title-{{ f.n }} feed-wiring-desc-{{ f.n }}">
+                                    <title id="feed-wiring-title-{{ f.n }}">Câblage du {{ f.name|lower }}</title>
+                                    <desc id="feed-wiring-desc-{{ f.n }}">GPIO {{ wiring.bcm }} (broche {{ wiring.pin }}) sur IN du relais {{ wiring.n }} ; + 12 V sur COM, NO vers le + du moteur, − 12 V direct au moteur.</desc>
                                     <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M260 110 H380" stroke="#0096C7"/>
                                         <path d="M260 190 H380" stroke="#212529"/>
@@ -118,7 +146,7 @@
                                     <rect x="720" y="40" width="220" height="100" rx="12" class="rd-box"/>
                                     <text x="732" y="85" class="rd-term">+</text>
                                     <text x="928" y="125" class="rd-term" text-anchor="end">−</text>
-                                    <text x="830" y="80" class="rd-title" text-anchor="middle">Nourrisseur</text>
+                                    <text x="830" y="80" class="rd-title" text-anchor="middle">{{ f.name }}</text>
                                     <text x="830" y="100" class="rd-sub" text-anchor="middle">moteur 12 V</text>
                                     <rect x="720" y="205" width="220" height="85" rx="12" class="rd-box rd-psu"/>
                                     <text x="732" y="240" class="rd-term">+ 12 V</text>
@@ -129,12 +157,13 @@
                             <ol class="relay-steps">
                                 <li><strong>Commande</strong> : module relais 5 V (VCC au + 5 V externe, GND à la masse commune avec le Pi, IN sur GPIO {{ wiring.bcm }} broche {{ wiring.pin }}).</li>
                                 <li><strong>Puissance</strong> : + 12 V sur <code>COM</code>, borne <code>NO</code> vers le + du moteur, − 12 V directement au moteur. Si le tambour tourne à l'envers, inverser les deux fils du moteur.</li>
-                                <li><strong>Réglage d'une portion</strong> : « Tester une portion » puis ajuster la durée jusqu'à obtenir la quantité voulue (un tour de tambour, une case…). Nourrisseur à imprimer du dépôt (<code>impression-3d/feeder</code>, moteur N20 10 tr/min) : 0,5 s = 1 alvéole.</li>
+                                <li><strong>Réglage d'une portion</strong> : « Tester une portion » puis ajuster la durée jusqu'à obtenir la quantité voulue (un tour de tambour, une case…). Nourrisseur à imprimer du dépôt (<code>impression-3d/feeder</code>{{ f.n == 2 ? ", version coraux dans stl/coraux : corail sur le capuchon et sur le socle, disque fin à alvéoles de 3,5 mm pour la poudre" : "" }}, moteur N20 10 tr/min) : 0,5 s = 1 alvéole.</li>
                                 <li><strong>Sécurité</strong> : borne NO (moteur arrêté si le Pi est éteint), watchdog de {{ wiring.watchdog }} s côté service GPIO, broche tirée à l'état bas au démarrage (pas de distribution au redémarrage du Pi).</li>
                             </ol>
                         </div>
                     </div>
                 </div>
+            {% endfor %}
             </div>
         </div>
 
@@ -146,11 +175,12 @@
                         <div class="x_content2">
                             {% if history %}
                                 <table class="table table-striped table-bordered gpio-table">
-                                    <thead><tr><th>Date</th><th>Type</th><th>Portions</th><th>Durée</th><th>Détail</th></tr></thead>
+                                    <thead><tr><th>Date</th><th>Nourrisseur</th><th>Type</th><th>Portions</th><th>Durée</th><th>Détail</th></tr></thead>
                                     <tbody>
                                     {% for h in history %}
                                         <tr class="{{ h.ok ? '' : 'dose-refused' }}">
                                             <td>{{ h.created_at|date_fr }}</td>
+                                            <td class="feeder-{{ (h.feeder ?? 1) == 2 ? 'coraux' : 'poissons' }}"><span class="feeder-tag">{{ feeder_names[h.feeder ?? 1] ?? '?' }}</span></td>
                                             <td>{{ {auto: 'Programmé', manuel: 'Manuel', test: 'Test', saute: 'Sauté'}[h.kind] ?? h.kind }}</td>
                                             <td>{{ h.portions }}</td>
                                             <td>{{ h.seconds > 0 ? (h.seconds|number_format(1, ',', ' ') ~ ' s') : '—' }}</td>

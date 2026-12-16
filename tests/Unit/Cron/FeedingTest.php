@@ -14,6 +14,8 @@ final class FeedingTest extends CronTestCase
     private NourrissageCommand $command;
     /** @var list<float> */
     private array $slept = [];
+    /** @var list<string> moteur en marche à chaque pas de la marche chronométrée */
+    private array $motors = [];
     /** @var list<array{seconds: float, circulation: bool, feeder: bool}> attentes « eau calme » avant distribution */
     private array $waits = [];
 
@@ -24,7 +26,8 @@ final class FeedingTest extends CronTestCase
         $this->repo = new FeedingRepository($this->db);
         $this->feeding = new Feeding($this->repo, $this->tools->relay, $this->tools->timers, function (float $s) {
             $this->slept[] = $s;
-            self::assertTrue($this->gpio->relays['nourrisseur'], 'moteur en marche pendant la distribution');
+            self::assertTrue($this->gpio->relays['nourrisseur'] || $this->gpio->relays['nourrisseur_coraux'], 'moteur en marche pendant la distribution');
+            $this->motors[] = $this->gpio->relays['nourrisseur_coraux'] ? 'coraux' : 'poissons';
         }, function (float $s) {
             $this->waits[] = ['seconds' => $s, 'circulation' => $this->gpio->relays['brassage_1'], 'feeder' => $this->gpio->relays['nourrisseur']];
         });
@@ -116,6 +119,32 @@ final class FeedingTest extends CronTestCase
         $this->tools->states->set('nourrissage', 'state_4', true, 'Cron nourrissage - ERREUR - colonne manquante');
         $this->command->tick($this->at('12:00')); // aucun repas dû
         self::assertSame('state_2', $this->state('nourrissage')['value'], 'erreur passagère levée sans attendre le prochain repas');
+    }
+
+    public function testCoralFeederHasItsOwnMotorPortionAndSchedules(): void
+    {
+        $this->repo->setPortionSeconds(1.5, 2);
+        $this->repo->replaceSchedules([['time' => '08:00', 'portions' => 2, 'days' => '1234567', 'enabled' => true]], 2);
+        self::assertCount(2, $this->repo->schedules(1), 'créneaux des poissons inchangés');
+        self::assertSame(3.0, $this->repo->portionSeconds(1));
+
+        self::assertSame(3.0, $this->feeding->feed(2, 'manuel', null, 2), '2 portions de 1,5 s');
+        self::assertSame(['coraux'], array_values(array_unique($this->motors)), 'seul le moteur des coraux tourne');
+        self::assertFalse($this->gpio->relays['nourrisseur_coraux']);
+        self::assertSame(2, (int)$this->db->fetchOne('SELECT feeder FROM feeding_log ORDER BY id DESC LIMIT 1'));
+
+        // 8 h : poissons (2 × 3 s) et coraux (2 × 1,5 s) au même créneau, une seule attente « eau calme »
+        $this->motors = [];
+        $this->slept = [];
+        $this->waits = [];
+        $this->feeding->resumeCirculation($this->at('08:00'), true); // brassage rallumé
+        $this->command->tick($this->at('08:01'));
+        self::assertEqualsWithDelta(9.0, array_sum($this->slept), 0.01);
+        self::assertSame(['poissons', 'coraux'], array_values(array_unique($this->motors)));
+        self::assertCount(1, $this->waitsSoFar(), 'brassage coupé une fois pour les deux');
+        self::assertSame([[1, 'fait'], [2, 'fait'], [1, 'a_venir']], array_map(fn(array $t) => [$t['feeder'], $t['status']], $this->feeding->today($this->at('08:02'))));
+        $this->expectException(\InvalidArgumentException::class);
+        $this->feeding->feed(1, 'manuel', null, 3);
     }
 
     public function testWaterCalmsDownBeforeFeeding(): void

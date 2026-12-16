@@ -162,7 +162,7 @@
 <div class="row">
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
-            <div class="x_title"><h2><i class="fa fa-plug"></i> Connecteur sondes pH / ORP / salinité <small>réservé : bus I²C, cartes isolées (ex. Atlas EZO)</small></h2><div class="clearfix"></div></div>
+            <div class="x_title"><h2><i class="fa fa-plug"></i> Futures sondes pH / ORP / salinité <small>réservé : bus I²C, cartes isolées (ex. Atlas EZO) · pas de connecteur en façade</small></h2><div class="clearfix"></div></div>
             <div class="x_content2">
                 <div class="probe-connector">
                     {% for pin, wire in probe_connector %}
@@ -170,6 +170,7 @@
                     {% endfor %}
                 </div>
                 <ol class="relay-steps">
+                    <li><strong>Connecteur</strong> : celui de la façade est maintenant utilisé par le nourrisseur des coraux ; le jour où les sondes arrivent, faire sortir ces 4 fils du boîtier (presse-étoupe, ou embase GX-12 ajoutée).</li>
                     <li><strong>4 fils</strong> du boîtier aux cartes de sondes : SDA, SCL, + 3,3 V et GND. Les 3 cartes se branchent en parallèle sur ces 4 fils (chacune a son adresse I²C).</li>
                     <li><strong>Alimentation en 3,3 V</strong> : le bus I²C du Pi est en 3,3 V, aucune tension plus haute ne peut ainsi arriver sur SDA / SCL. Le 5 V (broche 2 ou 4) ne sert que pour une carte qui l'exige.</li>
                     <li><strong>Cartes isolées</strong> (ex. carte porteuse isolée pour les Atlas EZO) : sans isolation, trois sondes dans la même eau se perturbent.</li>
