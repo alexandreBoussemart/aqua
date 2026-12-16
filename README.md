@@ -112,7 +112,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 
 ### Accès
 - Connexion obligatoire, mémorisée 30 jours ; 5 essais ratés ⇒ blocage de 15 min ; jeton CSRF sur toutes les actions.
-- **Web app iPhone** : Safari › Partager › Sur l'écran d'accueil (icône poisson-clown, plein écran). Accès de partout, en HTTPS, par **Tailscale** : **https://reef-pi.tailb43714.ts.net/** (appli Tailscale connectée sur l'iPhone ; installer la web app depuis cette adresse). Chez soi : http://192.168.1.16/aqua/ ou http://reef-pi.local/aqua/.
+- **Web app iPhone** : Safari › Partager › Sur l'écran d'accueil (icône poisson-clown, plein écran). Accès de partout, en HTTPS, par **Tailscale** : **https://reef-pi.tailb43714.ts.net/** (appli Tailscale connectée sur l'iPhone ; installer la web app depuis cette adresse). Chez soi : http://192.168.1.16/ ou http://reef-pi.local/ (les anciennes adresses en `/aqua/` marchent toujours).
 - **API Home Assistant** en lecture seule (`/api/etat`, jeton) : phrase lue par Google Home.
 - **Pont MQTT** (conteneur `mqtt`, `bin/console app:mqtt:bridge`) : prises, actions et capteurs dans Home Assistant, commandes vocales Google ; `make logs-mqtt` / `make pi-logs-mqtt`. En local, un broker Mosquitto de test tourne dans le conteneur `mosquitto` (adresse du broker : `mosquitto`).
 
@@ -135,7 +135,7 @@ sudo sh -c 'printf "127.0.0.1 reef-pi.app.local\n::1 reef-pi.app.local\n" >> /et
 
 | Service | URL |
 |---|---|
-| Application | **https://reef-pi.app.local/** (ou http://localhost:8080/aqua/) — identifiants **admin / admin** |
+| Application | **https://reef-pi.app.local/** (ou http://localhost:8080/) — identifiants **admin / admin** |
 | phpMyAdmin | http://localhost:8081 |
 | Mailpit (mails interceptés) | http://localhost:8025 |
 | MariaDB | `localhost:3307` (root / root, base `aqua`) |
@@ -208,7 +208,7 @@ Un seul processus, le service `scheduler` (`app:scheduler:work`), exécute toute
 
 ## Production sur le Raspberry Pi
 
-En service sur **http://192.168.1.16/aqua/** (Raspberry Pi 4, Raspberry Pi OS 64 bits « trixie » + Docker, appli dans `~/aqua`). L'accès au GPIO passe par `rpi-lgpio` et `/dev/gpiochip0`. Paquets : `docker.io docker-compose docker-buildx make git` ; `/boot/firmware/config.txt` : watchdog, lignes `gpio=…=op,dl` (relais 1-7) et `gpio=…=op,dh` (relais 8-15, module 8 relais actif à l'état bas) (page Câblage), `enable_uart=0`, `dtparam=spi=off`, `dtoverlay=w1-gpio`, et `console=serial0` retiré de `cmdline.txt`.
+En service sur **http://192.168.1.16/** (Raspberry Pi 4, Raspberry Pi OS 64 bits « trixie » + Docker, appli dans `~/aqua`). L'accès au GPIO passe par `rpi-lgpio` et `/dev/gpiochip0`. Paquets : `docker.io docker-compose docker-buildx make git` ; `/boot/firmware/config.txt` : watchdog, lignes `gpio=…=op,dl` (relais 1-7) et `gpio=…=op,dh` (relais 8-15, module 8 relais actif à l'état bas) (page Câblage), `enable_uart=0`, `dtparam=spi=off`, `dtoverlay=w1-gpio`, et `console=serial0` retiré de `cmdline.txt`.
 
 ```bash
 cp config.json.sample config.json                  # BDD (host "db"), SMTP, utilisateur

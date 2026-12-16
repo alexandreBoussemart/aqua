@@ -7,7 +7,7 @@ import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080/aqua"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
 USER, PWD = (sys.argv[2], sys.argv[3]) if len(sys.argv) > 3 else ("admin", "admin")
 PAGES = ["/", "/configuration", "/analyse", "/cablage", "/logs", "/monitoring", "/relais", "/capteurs", "/filtre-rouleau", "/pompes-doseuses", "/nourrissage", "/crons"]
 ERR = re.compile(r"(Fatal error|Warning:|Deprecated:|Notice:|Uncaught|Exception|Twig\\Error|An exception has been thrown)[^\n<]{0,200}")

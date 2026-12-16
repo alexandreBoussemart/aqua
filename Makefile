@@ -7,7 +7,7 @@ TTY     := $(shell [ -t 0 ] && echo -t)   # -t seulement dans un terminal intera
 EXEC    := docker exec -i $(TTY) aqua-web
 EXEC_T  := docker exec aqua-web
 CONSOLE := $(EXEC) php bin/console
-URL     ?= http://localhost:8080/aqua
+URL     ?= http://localhost:8080
 
 .DEFAULT_GOAL := help
 
