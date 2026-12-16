@@ -46,6 +46,19 @@ services:
       retries: 3
       start_period: 30s
 
+  # Pont MQTT vers Home Assistant (app:mqtt:bridge, réglages dans Configuration › Notifications)
+  mqtt:
+    <<: *app
+    container_name: aqua-mqtt
+    command: ["php", "bin/console", "app:mqtt:bridge"]
+    init: true
+    healthcheck:
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y var/mqtt.heartbeat) )) -lt 90"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
   # Service GPIO permanent (rpi-lgpio) : seul conteneur ayant accès aux broches ; garde les relais dans leur état
   gpio:
     <<: *app

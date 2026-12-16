@@ -13,8 +13,8 @@ URL     ?= http://localhost:8080/aqua
 
 .PHONY: certs
 .PHONY: help up start down stop restart reset build ps logs logs-web shell console migrate status-sync \
-        cron crons gpio logs-gpio composer cc test test-php test-python stan lint e2e e2e-ci css css-watch impression-3d db pma mail \
-        deploy pi-deploy pi-up pi-down pi-logs pi-migrate pi-shell pi-gpio
+        cron crons gpio logs-gpio logs-mqtt composer cc test test-php test-python stan lint e2e e2e-ci css css-watch impression-3d db pma mail \
+        deploy pi-deploy pi-up pi-down pi-logs pi-logs-mqtt pi-migrate pi-shell pi-gpio
 
 help: ## Affiche cette aide
 	@awk 'BEGIN {FS = ":.*## "} /^##@/ {printf "\n\033[1m%s\033[0m\n", substr($$0, 5)} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -28,8 +28,8 @@ start: up
 down: ## Arrête les conteneurs
 	$(DC) down
 stop: down
-restart: ## Redémarre web + scheduler
-	$(DC) restart web scheduler
+restart: ## Redémarre web + scheduler + pont MQTT
+	$(DC) restart web scheduler mqtt
 reset: ## ⚠ Supprime la BDD locale et repart du dump (+ migrations)
 	$(DC) down -v
 	$(DC) up -d --build
@@ -47,6 +47,8 @@ logs-web: ## Suit les logs Apache/PHP
 	docker logs -f aqua-web
 logs-gpio: ## Suit les logs du service GPIO (relais, coupures de sécurité)
 	docker logs -f aqua-gpio
+logs-mqtt: ## Suit les logs du pont MQTT vers Home Assistant (connexion, commandes reçues)
+	docker logs -f aqua-mqtt
 shell: ## Shell dans le conteneur web
 	$(EXEC) bash
 
@@ -199,6 +201,8 @@ pi-down: ## Arrête la prod
 	$(DC_PI) down
 pi-logs: ## Suit les logs du planificateur
 	$(DC_PI) logs -f scheduler
+pi-logs-mqtt: ## Suit les logs du pont MQTT (Home Assistant)
+	$(DC_PI) logs -f mqtt
 pi-migrate: ## Applique les migrations
 	$(DC_PI) exec web php bin/console app:db:migrate
 pi-shell: ## Shell dans le conteneur web

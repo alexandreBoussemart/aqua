@@ -46,6 +46,12 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
   - **iPhone** (ntfy) : sujet, seuil, notification de test, **heures calmes** (22 h → 8 h : seules les alertes critiques sonnent, les autres arrivent sans son) ;
   - **criticité** de chaque source d'alerte ;
   - **Home Assistant / Google Home** : jeton, YAML prêt à copier pour « Ok Google, état aquarium » et pour la surveillance extérieure du Pi.
+  - **MQTT · Home Assistant** : AQUA se connecte au broker Mosquitto de Home Assistant (adresse, port, identifiant, mot de passe jamais réaffiché) et y crée tout seul l'appareil **« Aquarium »** (découverte MQTT) :
+    - **interrupteurs** : prises 1 à 7 (brassage 1-3, pompe du refuge, chauffage, écumeur, pompe de remontée) et éclairage du refuge ; l'écumeur bascule « Écumeur en marche » comme le bouton de l'accueil ; les relais 12 V à coupure automatique (osmolateur, pompes doseuses, nourrisseurs, moteur du filtre) ne sont jamais exposés en interrupteurs ;
+    - **boutons** : Nourrir les poissons / Nourrir les coraux (nombre de portions réglable, mode nourrissage compris), Changer le filtre (avance du papier), Amorcer les pompes (les 3 pompes doseuses) ;
+    - **capteurs** : températures de l'eau et de l'air, état (OK / Tâches à faire / Erreur, avec la liste et la phrase en attributs), nombre d'erreurs et de tâches, « Problème » ;
+    - état du pont (connecté, dernière commande) ; chaque commande reçue est notée dans le journal (« Home Assistant : … ») ;
+  - **Commandes vocales** : la liste des phrases « Ok Google, … » (allume / éteins la pompe de remontée, active nourrir les poissons…), avec la façon d'en faire des phrases naturelles par une routine Google Home.
 
 ### Analyse d'eau
 - Saisie des analyses (Ca, KH, Mg, densité, nitrates, phosphates, potassium) dans des cartes : cible, dernière valeur, état, jauge, tendance.
@@ -108,6 +114,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - Connexion obligatoire, mémorisée 30 jours ; 5 essais ratés ⇒ blocage de 15 min ; jeton CSRF sur toutes les actions.
 - **Web app iPhone** : Safari › Partager › Sur l'écran d'accueil (icône poisson-clown, plein écran). Accès de partout, en HTTPS, par **Tailscale** : **https://reef-pi.tailb43714.ts.net/** (appli Tailscale connectée sur l'iPhone ; installer la web app depuis cette adresse). Chez soi : http://192.168.1.16/aqua/ ou http://reef-pi.local/aqua/.
 - **API Home Assistant** en lecture seule (`/api/etat`, jeton) : phrase lue par Google Home.
+- **Pont MQTT** (conteneur `mqtt`, `bin/console app:mqtt:bridge`) : prises, actions et capteurs dans Home Assistant, commandes vocales Google ; `make logs-mqtt` / `make pi-logs-mqtt`. En local, un broker Mosquitto de test tourne dans le conteneur `mosquitto` (adresse du broker : `mosquitto`).
 
 ## Démarrage rapide (local)
 

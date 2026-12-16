@@ -1492,6 +1492,17 @@ tr.dose-refused td { color: $coral-dark; }
 .ha-yaml-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; .btn { margin: 0; } }
 .ha-yaml { font-size: 12px; max-height: 460px; overflow: auto; background: #0F2233; color: #CDE7F5; border: 0; border-radius: 12px; padding: 12px 14px; white-space: pre; }
 
+// --- Configuration : MQTT et commandes vocales -----------------------------------------------------
+.mqtt-state {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 12px; font-weight: 700;
+  &.mqtt-state-ok { background: rgba($seaweed, 0.14); color: $seaweed; }
+  &.mqtt-state-error { background: rgba($coral, 0.14); color: darken($coral, 12%); }
+  &.mqtt-state-off { background: rgba($ocean, 0.08); color: $ocean; }
+}
+.voice-group { margin: 14px 0 6px; font-family: 'Fredoka', sans-serif; color: $ocean; &:first-child { margin-top: 0; } }
+.voice-list { list-style: none; padding: 0; margin: 0; li { padding: 6px 0; border-bottom: 1px dashed rgba($ocean, 0.15); } .help-block { margin: 2px 0 0; } }
+.voice-routine { font-size: 12px; color: $lagoon; }
+
 // --- Page Capteurs ---------------------------------------------------------------------------------
 .sensors-table td { vertical-align: middle !important; }
 .sensors-table select { min-width: 260px; }

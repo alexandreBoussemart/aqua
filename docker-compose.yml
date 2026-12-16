@@ -69,6 +69,44 @@ services:
       gpio:
         condition: service_started
 
+  # Pont MQTT vers Home Assistant (app:mqtt:bridge) ; en local, broker Mosquitto de test (service mosquitto)
+  mqtt:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: dev
+    container_name: aqua-mqtt
+    command: ["php", "bin/console", "app:mqtt:bridge"]
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y var/mqtt.heartbeat) )) -lt 90"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    volumes:
+      - ./:/var/www/html/aqua
+      - ./docker/config.docker.json:/var/www/html/aqua/config.json:ro
+      - ./docker/sensors:/opt/sensors
+      - ./docker/gpio:/opt/gpio
+    environment:
+      TZ: Europe/Paris
+    depends_on:
+      db:
+        condition: service_healthy
+      gpio:
+        condition: service_started
+
+  # Broker MQTT de test (Mosquitto 2, sans mot de passe, port 1883 du Mac) : régler « mosquitto » comme adresse
+  # du broker dans Configuration › Notifications pour essayer le pont en local
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: aqua-mosquitto
+    command: ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
+    ports:
+      - "1883:1883"
+
   # Service GPIO permanent (scripts/gpio_service.py) : seul à toucher aux broches ; en local, faux RPi.GPIO
   #   capteur simulé : echo 0 > docker/gpio/<broche BCM>   ·   sorties : var/log/gpio-fake.log
   gpio:

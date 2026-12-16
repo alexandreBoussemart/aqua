@@ -75,7 +75,7 @@ final class ConfigurationController extends AbstractController
     }
 
     #[Route('', name: 'configuration', methods: ['GET'])]
-    public function index(ConfigRepository $config, StatusRepository $status, Reminders $reminders, MeasureRepository $measures, SensorReader $sensors, PushConfigRepository $pushConfig, ApiTokenRepository $apiTokens): Response
+    public function index(ConfigRepository $config, StatusRepository $status, Reminders $reminders, MeasureRepository $measures, SensorReader $sensors, PushConfigRepository $pushConfig, ApiTokenRepository $apiTokens, \App\Repository\MqttConfigRepository $mqttConfig, #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%kernel.project_dir%')] string $projectDir): Response
     {
         $values = $config->all();
         foreach ($values as &$value) {
@@ -108,7 +108,67 @@ final class ConfigurationController extends AbstractController
             'ha_url' => $haUrl = $this->generateUrl('api_state', [], \Symfony\Component\Routing\Generator\UrlGeneratorInterface::ABSOLUTE_URL),
             'ha_token' => $haToken = $apiTokens->token(),
             'ha_yaml' => self::homeAssistantYaml($haUrl, $haToken),
+            'mqtt' => ['password' => ''] + $mqttConfig->settings(),
+            'mqtt_has_password' => $mqttConfig->settings()['password'] !== '',
+            'mqtt_state' => self::mqttState($projectDir),
+            'mqtt_portions_max' => \App\Service\Feeding::MAX_PORTIONS,
+            'voice_phrases' => \App\Domain\HomeAssistantMqtt::phrases(),
         ]);
+    }
+
+    /**
+     * État du pont MQTT (fichier écrit par app:mqtt:bridge) ; « arrêté » si le processus ne bat plus depuis 2 min.
+     * @return array{running: bool, connected: bool, error: ?string, last_command: ?string, last_command_at: ?string}
+     */
+    public static function mqttState(string $projectDir): array
+    {
+        $heartbeat = @filemtime($projectDir . '/' . \App\Command\MqttBridgeCommand::HEARTBEAT_FILE);
+        $state = json_decode((string)@file_get_contents($projectDir . '/' . \App\Command\MqttBridgeCommand::STATE_FILE), true);
+        $state = is_array($state) ? $state : [];
+        $running = $heartbeat !== false && time() - $heartbeat < 120;
+
+        return [
+            'running' => $running,
+            'connected' => $running && !empty($state['connected']),
+            'error' => isset($state['error']) ? (string)$state['error'] : null,
+            'last_command' => isset($state['last_command']) ? (string)$state['last_command'] : null,
+            'last_command_at' => isset($state['last_command_at']) ? (string)$state['last_command_at'] : null,
+        ];
+    }
+
+    /** Pont MQTT vers Home Assistant : broker (Mosquitto), identifiants, portions des boutons « Nourrir ». */
+    #[Route('/mqtt', name: 'configuration_mqtt', methods: ['POST'])]
+    public function saveMqtt(Request $request, \App\Repository\MqttConfigRepository $mqttConfig): Response
+    {
+        $current = $mqttConfig->settings();
+        $password = (string)$request->request->get('mqtt_password', '');
+        $settings = [
+            'enabled' => $request->request->has('mqtt_enabled'),
+            'host' => trim((string)$request->request->get('mqtt_host', '')),
+            'port' => $request->request->getInt('mqtt_port', 1883),
+            'username' => trim((string)$request->request->get('mqtt_username', '')),
+            'password' => $request->request->has('mqtt_password_clear') ? '' : ($password !== '' ? $password : $current['password']),
+            'feed_portions' => \App\Repository\MqttConfigRepository::portions($request->request->getInt('mqtt_feed_portions', 1)),
+            'feed_portions_coraux' => \App\Repository\MqttConfigRepository::portions($request->request->getInt('mqtt_feed_portions_coraux', 1)),
+        ];
+        $errors = [];
+        if ($settings['host'] !== '' && !preg_match('/^[A-Za-z0-9.\-]{1,253}$/', $settings['host'])) {
+            $errors[] = 'adresse du broker invalide (nom ou adresse IP, sans http://).';
+        }
+        if ($settings['port'] < 1 || $settings['port'] > 65535) {
+            $errors[] = 'port de 1 à 65535.';
+        }
+        if ($settings['enabled'] && $settings['host'] === '') {
+            $errors[] = 'renseigner l\'adresse du broker pour activer le pont.';
+        }
+        if ($errors) {
+            array_map(fn(string $e) => $this->addFlash('error', 'MQTT : ' . $e), $errors);
+        } else {
+            $mqttConfig->save($settings);
+            $this->notify('Réglages MQTT (Home Assistant) enregistrés.');
+        }
+
+        return $this->redirectToRoute('configuration', ['_fragment' => 'notifications']);
     }
 
     #[Route('/mail', name: 'configuration_mail', methods: ['POST'])]

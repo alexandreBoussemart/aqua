@@ -471,6 +471,85 @@
             </div>
         </div>
     </div>
+
+    <div class="row" id="mqtt">
+        <div class="col-md-6 col-sm-12 col-xs-12">
+            <div class="x_panel">
+                <div class="x_title"><h2><i class="fa fa-exchange"></i> MQTT · Home Assistant <small>prises, actions et capteurs dans Home Assistant, commandes vocales Google</small></h2><div class="clearfix"></div></div>
+                <div class="x_content2">
+                    <p class="mqtt-state mqtt-state-{{ mqtt_state.connected ? 'ok' : (mqtt.enabled ? 'error' : 'off') }}" role="status">
+                        <i class="fa fa-circle"></i>
+                        {% if not mqtt_state.running %}Pont arrêté (conteneur <code>mqtt</code> non démarré)
+                        {% elseif mqtt_state.connected %}Connecté au broker {{ mqtt.host }}:{{ mqtt.port }}
+                        {% else %}Non connecté{{ mqtt_state.error ? ' : ' ~ mqtt_state.error }}{% endif %}
+                    </p>
+                    {% if mqtt_state.last_command %}<p class="help-block">Dernière commande : {{ mqtt_state.last_command }}{% if mqtt_state.last_command_at %} ({{ mqtt_state.last_command_at|date('d/m H:i') }}){% endif %}</p>{% endif %}
+                    <ol class="push-steps">
+                        <li>Dans Home Assistant : module complémentaire <strong>Mosquitto broker</strong> et intégration <strong>MQTT</strong> (découverte activée), et un identifiant pour AQUA (options du module Mosquitto › <code>logins</code>, ou un utilisateur Home Assistant dédié).</li>
+                        <li>Renseigner ci-dessous l'adresse de Home Assistant (ex. <code>192.168.1.133</code>), le port 1883 et l'identifiant, activer, enregistrer.</li>
+                        <li>L'appareil <strong>« {{ constant('App\\Domain\\HomeAssistantMqtt::DEVICE_NAME') }} »</strong> apparaît dans Paramètres › Appareils et services › MQTT, avec ses prises, ses boutons et ses capteurs.</li>
+                        <li>Les exposer à Google (Paramètres › Assistants vocaux › Exposer) et leur donner un alias court (« Pompe de remontée »…), puis dire les phrases de l'encart « Commandes vocales ».</li>
+                    </ol>
+                    <form id="form-mqtt" method="post" action="{{ path('configuration_mqtt') }}" class="form-horizontal form-label-left" autocomplete="off">
+                        {{ include('_partials/csrf.html.twig') }}
+                        <div class="form-group">
+                            <label class="control-label col-md-5 col-sm-5 col-xs-6" for="mqtt_enabled">Pont MQTT</label>
+                            <div class="col-md-7 col-sm-7 col-xs-6"><input id="mqtt_enabled" name="mqtt_enabled" type="checkbox" class="js-switch" {{ mqtt.enabled ? 'checked' }}/></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-5 col-sm-5 col-xs-12" for="mqtt_host">Broker (Home Assistant)</label>
+                            <div class="col-md-7 col-sm-7 col-xs-12"><input id="mqtt_host" name="mqtt_host" class="form-control" value="{{ mqtt.host }}" placeholder="192.168.1.133" spellcheck="false"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-5 col-sm-5 col-xs-12" for="mqtt_port">Port</label>
+                            <div class="col-md-7 col-sm-7 col-xs-12"><input id="mqtt_port" name="mqtt_port" type="number" min="1" max="65535" class="form-control" value="{{ mqtt.port }}"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-5 col-sm-5 col-xs-12" for="mqtt_username">Identifiant</label>
+                            <div class="col-md-7 col-sm-7 col-xs-12"><input id="mqtt_username" name="mqtt_username" class="form-control" value="{{ mqtt.username }}" spellcheck="false" autocomplete="off"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-5 col-sm-5 col-xs-12" for="mqtt_password">Mot de passe</label>
+                            <div class="col-md-7 col-sm-7 col-xs-12">
+                                <input id="mqtt_password" name="mqtt_password" type="password" class="form-control" autocomplete="new-password" placeholder="{{ mqtt_has_password ? '•••••••• (vide = inchangé)' : '' }}">
+                                {% if mqtt_has_password %}<label class="checkbox-inline"><input type="checkbox" name="mqtt_password_clear"> effacer</label>{% endif %}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-5 col-sm-5 col-xs-12" for="mqtt_feed_portions">Portions « Nourrir les poissons »</label>
+                            <div class="col-md-7 col-sm-7 col-xs-12"><input id="mqtt_feed_portions" name="mqtt_feed_portions" type="number" min="1" max="{{ mqtt_portions_max }}" class="form-control" value="{{ mqtt.feed_portions }}"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-5 col-sm-5 col-xs-12" for="mqtt_feed_portions_coraux">Portions « Nourrir les coraux »</label>
+                            <div class="col-md-7 col-sm-7 col-xs-12"><input id="mqtt_feed_portions_coraux" name="mqtt_feed_portions_coraux" type="number" min="1" max="{{ mqtt_portions_max }}" class="form-control" value="{{ mqtt.feed_portions_coraux }}"></div>
+                        </div>
+                        <div class="ln_solid"></div>
+                        <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-sm-12 col-xs-12" id="commandes-vocales">
+            <div class="x_panel">
+                <div class="x_title"><h2><i class="fa fa-microphone"></i> Commandes vocales <small>« Ok Google, … » (Home Assistant Cloud)</small></h2><div class="clearfix"></div></div>
+                <div class="x_content2">
+                    {% for group, phrases in voice_phrases %}
+                        <h4 class="voice-group">{{ group }}</h4>
+                        <ul class="voice-list">
+                            {% for p in phrases %}
+                                <li>
+                                    <strong>« Ok Google, {{ p.say|lower }} »</strong>
+                                    {% if p.routine %}<br><span class="voice-routine">ou, avec une routine Google Home : « Ok Google, {{ p.routine|lower }} »</span>{% endif %}
+                                    <br><span class="help-block">{{ p.effect }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endfor %}
+                    <p class="help-block"><i class="fa fa-info-circle"></i> Les actions (nourrir, filtre, amorcer) sont vues par Google comme des <strong>scènes</strong> : « active … ». Pour une phrase plus naturelle (« nourris les poissons »), Google Home › Automatisations › + › Personnel › Démarreur « Lorsque je dis à Google Assistant » › Action « Régler les appareils de la maison » › Scènes › le bouton voulu. Chaque commande est notée dans le journal (« Home Assistant : … »).</p>
+                </div>
+            </div>
+        </div>
+    </div>
         </div>
     </div>
 {% endblock %}
