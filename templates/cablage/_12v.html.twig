@@ -1,4 +1,4 @@
-{# Onglet « Circuit 12 V » : appareils 12 V sur l'alimentation commune, commandés par un relais chacun (dc12v = GpioWiring::sockets(…, true)). #}
+{# Onglet « Circuit 12 V » : appareils 12 V sur l'alimentation commune, commandés par le module 8 relais HW-281 du boîtier (dc12v = GpioWiring::sockets(…, true)). #}
 <div class="row">
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
@@ -63,7 +63,7 @@
                             <text x="558" y="{{ y0 + 28 }}" class="rd-pcb" text-anchor="end">Relais {{ s.n }}</text>
                             <text x="558" y="{{ y0 + 60 }}" class="rd-relay" text-anchor="end">IN ← GPIO {{ s.bcm }}</text>
                             <text x="558" y="{{ y0 + 78 }}" class="rd-relay" text-anchor="end">(broche {{ s.pin }})</text>
-                            <text x="558" y="{{ y0 + 98 }}" class="rd-relay" text-anchor="end">module 5 V</text>
+                            <text x="558" y="{{ y0 + 98 }}" class="rd-relay" text-anchor="end">module 8 relais · K{{ s.n - dc12v|first.n + 1 }}</text>
                             {# appareil #}
                             <rect x="640" y="{{ y0 + 5 }}" width="240" height="70" rx="12" class="rd-box"/>
                             <text x="652" y="{{ y0 + 29 }}" class="rd-term">+</text>
@@ -83,8 +83,10 @@
                 <ol class="relay-steps">
                     <li><strong>Puissance (borne de gauche du module)</strong> : + 12 V de l'alimentation sur <code>COM</code>, borne <code>NO</code> vers le + de l'appareil.
                         Le − de l'alimentation va directement au − de chaque appareil.</li>
-                    <li><strong>Commande (borne de droite)</strong> : comme les autres modules (onglet « Câblage relais ») :
-                        <code>IN</code> sur le GPIO indiqué, <code>VCC</code> au + 5 V, <code>GND</code> à la masse commune.</li>
+                    <li><strong>Module 8 relais</strong> (HW-281, relais 12 V FL-3FF-S-Z, optocoupleurs, <strong>actif à l'état bas</strong> : <code>active_low: true</code>) : relais {{ dc12v|first.n }} à {{ dc12v|last.n }} = <code>IN1</code> à <code>IN8</code> et borniers <code>K1</code> à <code>K8</code>.
+                        Barrette de commande : <code>IN1</code>…<code>IN8</code> sur les GPIO indiqués, <code>VCC</code> au <strong>3,3 V du Pi</strong> (broche 1 ou 17), <code>GND</code> au GND du Pi (broche 39).
+                        Barrette <code>GND VCC JD-VCC</code> : <strong>cavalier retiré</strong>, <code>JD-VCC</code> au + 12 V, <code>GND</code> au − 12 V (bobines des relais).
+                        Contrôle avant de relier au Pi : <code>IN</code> débranché ⇒ relais au repos ; <code>IN</code> relié au GND ⇒ relais collé.</li>
                     <li><strong>Sécurité</strong> : borne NO, donc tous ces appareils sont <strong>coupés</strong> si le Pi est éteint ou planté. Watchdog côté service GPIO : la pompe de l'osmolateur est coupée si le cron ne la confirme plus pendant 15 s, le moteur du filtre à rouleau au bout de 3 s.</li>
                     <li><strong>Alimentation</strong> : dimensionner l'alim 12 V pour l'ensemble des appareils (somme des intensités, avec une marge) et protéger la sortie par un fusible.</li>
                 </ol>

@@ -158,7 +158,7 @@ En local, le GPIO est simulé : un faux `RPi.GPIO` lit les entrées dans `docker
 | `make css` / `make css-watch` | compile le SCSS (Dart Sass + Autoprefixer) |
 | `make impression-3d` | régénère les STL des 5 dossiers d'`impression-3d/` (boîtier Reef Pi, filtre à rouleau, nourrisseur, osmolateur, sondes de température), chacun dans son sous-dossier `stl/` avec l'ensemble monté `assemblage.stl` / `.3mf` (OpenSCAD dans Docker) |
 | `make db` / `make pma` / `make mail` | client MariaDB / phpMyAdmin / Mailpit |
-| `make deploy` | depuis le Mac : met à jour le Pi par SSH (`make pi-deploy`) |
+| `make deploy` | depuis le Mac : vérifie le `config.txt` du Pi (ligne `gpio=` des relais, `force_eeprom_read=0`) et demande confirmation si le brochage change, puis met à jour le Pi par SSH (`make pi-deploy`) ; `SKIP_DEPLOY_CHECKS=1` pour passer outre |
 
 ## Organisation
 
@@ -201,7 +201,7 @@ Un seul processus, le service `scheduler` (`app:scheduler:work`), exécute toute
 
 ## Production sur le Raspberry Pi
 
-En service sur **http://192.168.1.16/aqua/** (Raspberry Pi 4, Raspberry Pi OS 64 bits « trixie » + Docker, appli dans `~/aqua`). L'accès au GPIO passe par `rpi-lgpio` et `/dev/gpiochip0`. Paquets : `docker.io docker-compose docker-buildx make git` ; `/boot/firmware/config.txt` : watchdog, ligne `gpio=…=op,dl` (page Câblage), `enable_uart=0`, `dtparam=spi=off`, `dtoverlay=w1-gpio`, et `console=serial0` retiré de `cmdline.txt`.
+En service sur **http://192.168.1.16/aqua/** (Raspberry Pi 4, Raspberry Pi OS 64 bits « trixie » + Docker, appli dans `~/aqua`). L'accès au GPIO passe par `rpi-lgpio` et `/dev/gpiochip0`. Paquets : `docker.io docker-compose docker-buildx make git` ; `/boot/firmware/config.txt` : watchdog, lignes `gpio=…=op,dl` (relais 1-7) et `gpio=…=op,dh` (relais 8-15, module 8 relais actif à l'état bas) (page Câblage), `enable_uart=0`, `dtparam=spi=off`, `dtoverlay=w1-gpio`, et `console=serial0` retiré de `cmdline.txt`.
 
 ```bash
 cp config.json.sample config.json                  # BDD (host "db"), SMTP, utilisateur

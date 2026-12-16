@@ -1,5 +1,5 @@
 {
-  "_doc": "Brochage GPIO (numérotation BCM) partagé par scripts/gpio_service.py et PHP (App\\Gpio). Toute modification doit aussi être reportée dans src/Domain/GpioWiring.php et src/Domain/Equipment.php (vérifié par tests/Unit/GpioWiringTest.php). Relais : n = numéro du module relais = numéro de la prise pour les prises 1 à 7 (les prises 8 à 10 n'ont pas de relais, cf. Equipment::DIRECT_SOCKETS) ; circuit 12v = relais 8 à 15 sur l'alimentation 12 V commune (pompe de l'osmolateur, éclairage du refuge, moteur du filtre à rouleau, 3 pompes doseuses, nourrisseur des poissons, nourrisseur des coraux), hors rallonges, active_low = le module colle le relais quand l'entrée est à LOW (false : modules 1 relais 5 V JQC3F-05VDC-C, broches VCC / GND / IN, actifs à l'état haut, commandés directement par les 3,3 V du GPIO), contact = borne utilisée (NO : prise alimentée quand le relais est collé ; NC : prise alimentée au repos, donc aussi quand le Pi ou le service GPIO est arrêté). Au démarrage et à l'arrêt du service, tous les relais sont mis au repos (bobine non alimentée).",
+  "_doc": "Brochage GPIO (numérotation BCM) partagé par scripts/gpio_service.py et PHP (App\\Gpio). Toute modification doit aussi être reportée dans src/Domain/GpioWiring.php et src/Domain/Equipment.php (vérifié par tests/Unit/GpioWiringTest.php). Relais : n = numéro du module relais = numéro de la prise pour les prises 1 à 7 (les prises 8 à 10 n'ont pas de relais, cf. Equipment::DIRECT_SOCKETS) ; circuit 12v = relais 8 à 15 sur l'alimentation 12 V commune (pompe de l'osmolateur, éclairage du refuge, moteur du filtre à rouleau, 3 pompes doseuses, nourrisseur des poissons, nourrisseur des coraux), hors rallonges, active_low = le module colle le relais quand l'entrée est à LOW (false : relais 1 à 7, modules 1 relais 5 V JQC3F-05VDC-C des rallonges, broches VCC / GND / IN, actifs à l'état haut, commandés directement par les 3,3 V du GPIO ; true : relais 8 à 15, module 8 relais HW-281 du boîtier à optocoupleurs, relais 12 V, VCC au 3,3 V du Pi, JD-VCC au + 12 V sans cavalier, actif à l'état bas), contact = borne utilisée (NO : prise alimentée quand le relais est collé ; NC : prise alimentée au repos, donc aussi quand le Pi ou le service GPIO est arrêté). Au démarrage et à l'arrêt du service, tous les relais sont mis au repos (bobine non alimentée).",
   "inputs": {
     "ecumeur_godet": 18,
     "osmolateur_trop_haut": 23,
@@ -20,13 +20,13 @@
     "chauffage": {"n": 5, "pin": 25, "active_low": false, "contact": "NC"},
     "ecumeur": {"n": 6, "pin": 11, "active_low": false, "contact": "NC"},
     "pompe_remontee": {"n": 7, "pin": 9, "active_low": false, "contact": "NC"},
-    "pompe_osmolateur": {"n": 8, "pin": 26, "active_low": false, "contact": "NO", "watchdog": 15, "circuit": "12v"},
-    "refuge_eclairage": {"n": 9, "pin": 21, "active_low": false, "contact": "NO", "circuit": "12v"},
-    "moteur_filtre_rouleau": {"n": 10, "pin": 19, "active_low": false, "contact": "NO", "watchdog": 3, "circuit": "12v"},
-    "dose_1": {"n": 11, "pin": 20, "active_low": false, "contact": "NO", "watchdog": 3, "circuit": "12v"},
-    "dose_2": {"n": 12, "pin": 15, "active_low": false, "contact": "NO", "watchdog": 3, "circuit": "12v"},
-    "dose_3": {"n": 13, "pin": 13, "active_low": false, "contact": "NO", "watchdog": 3, "circuit": "12v"},
-    "nourrisseur": {"n": 14, "pin": 12, "active_low": false, "contact": "NO", "watchdog": 3, "circuit": "12v"},
-    "nourrisseur_coraux": {"n": 15, "pin": 14, "active_low": false, "contact": "NO", "watchdog": 3, "circuit": "12v"}
+    "pompe_osmolateur": {"n": 8, "pin": 26, "active_low": true, "contact": "NO", "watchdog": 15, "circuit": "12v"},
+    "refuge_eclairage": {"n": 9, "pin": 21, "active_low": true, "contact": "NO", "circuit": "12v"},
+    "moteur_filtre_rouleau": {"n": 10, "pin": 19, "active_low": true, "contact": "NO", "watchdog": 3, "circuit": "12v"},
+    "dose_1": {"n": 11, "pin": 20, "active_low": true, "contact": "NO", "watchdog": 3, "circuit": "12v"},
+    "dose_2": {"n": 12, "pin": 15, "active_low": true, "contact": "NO", "watchdog": 3, "circuit": "12v"},
+    "dose_3": {"n": 13, "pin": 13, "active_low": true, "contact": "NO", "watchdog": 3, "circuit": "12v"},
+    "nourrisseur": {"n": 14, "pin": 12, "active_low": true, "contact": "NO", "watchdog": 3, "circuit": "12v"},
+    "nourrisseur_coraux": {"n": 15, "pin": 14, "active_low": true, "contact": "NO", "watchdog": 3, "circuit": "12v"}
   }
 }

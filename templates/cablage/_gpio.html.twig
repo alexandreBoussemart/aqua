@@ -72,8 +72,8 @@
 force_eeprom_read=0</pre>
                     <p class="info">
                         <i class="fa fa-exclamation-triangle"></i>
-                        Laisser le SPI et l'UART désactivés (broches 8, 19, 21 et 23 utilisées par des relais). <code>force_eeprom_read=0</code> : le firmware ne cherche plus l'EEPROM d'une carte HAT sur GPIO 0 / 1 (broches 27 et 28) au démarrage, GPIO 0 et 1 servent au trop-plein du refuge et au niveau de la cuve d'eau osmosée. Modules relais 5 V actifs à l'état haut
-                        (VCC / GND / IN) : tous les relais sont sur des broches tirées à l'état bas dès la mise sous tension (GPIO 9 à 27).
+                        Laisser le SPI et l'UART désactivés (broches 8, 19, 21 et 23 utilisées par des relais). <code>force_eeprom_read=0</code> : le firmware ne cherche plus l'EEPROM d'une carte HAT sur GPIO 0 / 1 (broches 27 et 28) au démarrage, GPIO 0 et 1 servent au trop-plein du refuge et au niveau de la cuve d'eau osmosée. Relais 1 à 7 (rallonges) : modules 5 V actifs à l'état haut, broches mises à l'état bas (<code>op,dl</code>) ;
+                        relais 8 à 15 (circuit 12 V) : module 8 relais à optocoupleurs actif à l'état bas, broches mises à l'état haut (<code>op,dh</code>). Tous sur GPIO 9 à 27 (tirés à l'état bas à la mise sous tension : trop faible pour allumer un optocoupleur).
                     </p>
                 </div>
             </div>

@@ -1,7 +1,7 @@
 # Boîtier Reef Pi : boîtier des connecteurs, Raspberry Pi compris
 
 Le boîtier électronique de l'installation (**164 × 165 × 107 mm** couvercle compris, plateau de 180 × 180) : **tout est dedans** (carte GPIO, Raspberry
-Pi 4, convertisseur 5 V, ventilateur, 2 modules 4 relais), une seule prise au dos, fixé au meuble par 4 vis dans le fond.
+Pi 4, convertisseur 5 V, ventilateur, module 8 relais), une seule prise au dos, fixé au meuble par 4 vis dans le fond.
 
 ![Ensemble monté](apercu.png)
 
@@ -11,7 +11,7 @@ Pi 4, convertisseur 5 V, ventilateur, 2 modules 4 relais), une seule prise au do
 - **Support GPIO** : la **carte d'extension GPIO en T** sur ses entretoises, dans le fond.
 - **Convertisseur 12 V → 5 V 5 A** (Greluma) vissé sur le flanc gauche, sous des fentes d'entrée d'air.
 - **Ventilateur 40 mm 12 V** en extraction sur le flanc droit.
-- **Étagère amovible** au-dessus : les **2 modules 4 relais 5 V** (75 × 55 mm, l'un derrière l'autre) et, à côté, le
+- **Étagère amovible** au-dessus : le **module 8 relais** (HW-281, 138 × 56 mm, dans la longueur contre le fond) et, à côté, le
   **Raspberry Pi 4 nu**, **posé en dernier** et vissé sur 4 plots : rien au-dessus de lui, couvercle ouvert on a la
   microSD, la nappe et l'USB-C sous la main. Le couvercle reste une simple plaque.
 - Au dos : la prise **IN 12 V** seulement.
@@ -24,9 +24,8 @@ Pi 4, convertisseur 5 V, ventilateur, 2 modules 4 relais), une seule prise au do
   souder 4 × 6 cm (4 trous Ø 2,5 à 56 × 36 mm, règle de 100 mm pour vérifier l'impression à 100 %), sur papier.
 - [`notices/fiche-de-soudure-gx12.pdf`](notices/fiche-de-soudure-gx12.pdf) : 2 pages, générées depuis
   `App\Domain\Connectors` et `config/gpio.json` : les 16 connecteurs GX-12 disposés comme sur la façade (face,
-  brochage), puis **les 14 relais** : module et canal (relais 8 à 14 sur les 2 modules 4 relais du boîtier : module
-  avant IN1 à IN4 = relais 8 à 11, module arrière IN1 à IN3 = relais 12 à 14, IN4 libre ; relais 1 à 7 dans les
-  rallonges), GPIO et broche physique du Pi, bornes, connecteur et broche de sortie.
+  brochage), puis **les 15 relais** : module et canal (relais 8 à 15 sur le module 8 relais du boîtier : IN1 à IN8 =
+  relais 8 à 15, borniers K1 à K8 ; relais 1 à 7 dans les rallonges), GPIO et broche physique du Pi, bornes, connecteur et broche de sortie.
 
 À refaire si le boîtier ou les connecteurs changent.
 
@@ -37,7 +36,7 @@ Pi 4, convertisseur 5 V, ventilateur, 2 modules 4 relais), une seule prise au do
 | `1. Boitier connecteurs noir.stl` | boîtier : façade, côtés décorés (fentes d'air, grille du ventilateur), arrière, fond, plots du convertisseur | 164 × 165 × 103 mm |
 | `2. Couvercle connecteurs rouge.stl` | couvercle gravé (plaque simple, vissée aux 4 coins) | 164 × 164 × 3,5 mm |
 | `3. Support GPIO rouge.stl` | support de la carte en T, vissé dans le fond | 66 × 75 × 29 mm |
-| `4. Etagere relais et Pi rouge.stl` | étagère amovible des 2 modules 4 relais et du Pi (plaque ajourée à la forme de l'intérieur, 12 plots à vis, fentes des fils, de la nappe et de l'USB-C, 4 butées sous le couvercle) | 156 × 129 × 25,5 mm |
+| `4. Etagere relais et Pi rouge.stl` | étagère amovible du module 8 relais et du Pi (plaque ajourée à la forme de l'intérieur, languette avant sous la carte, 8 plots à vis, fentes des fils, de la nappe et de l'USB-C, 4 butées sous le couvercle) | 156 × 139 × 25,5 mm |
 | `5. Gabarit percage plaque rouge.stl` | gabarit de perçage de la plaque à souder 4 × 6 cm : cadre posé sur la plaque (logement de 1,2 mm), 4 trous guides Ø 2,6 pour un foret de 2,5 au droit des colonnes, fenêtre, encoche, « FACADE » gravé ; imprimé logement vers le haut, sans support, puis retourné sur la plaque | 68,6 × 48,6 × 6,2 mm |
 | `assemblage.stl` / `.3mf` | **ensemble monté sans le couvercle** pour voir l'intérieur (pas à imprimer) ; le 3MF est en **noir et rouge** (couleurs `noir` / `rouge` en tête de `ensemble.scad`) ; Pi, convertisseur, ventilateur et relais schématiques | 164 × 165 × 103 mm |
 
@@ -114,20 +113,24 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
   (flèche du ventilateur vers l'extérieur), par 4 vis fournies avec le ventilateur passées de l'extérieur (trous
   Ø 3,4 à 32 mm). L'air entre à gauche (convertisseur) et à droite au niveau du Pi, et ressort par le ventilateur. Grille de
   fentes verticales dans un cercle de Ø 37. Alimenté en 12 V à l'intérieur.
-- **2 modules 4 relais 5 V** (cartes bleues 75 × 55 mm, relais SRD-05VDC, trous Ø 3,1 aux coins, **entraxe 68 × 48 mm
-  mesuré**) sur la même **étagère amovible**, **l'une derrière l'autre, en travers**, **relais vers le haut** (rien sur le
-  couvercle, pour l'ouvrir facilement) :
+- **Module 8 relais** de l'utilisateur (« 8 Relay Module » HW-281, carte bleue ≈ 138 × 56 mm, relais FL-3FF-S-Z
+  **12 V**, optocoupleurs, cavalier JD-VCC, trous Ø 3,1 aux coins, **entraxe 51 × 132 mm mesuré**) sur
+  l'**étagère amovible**, **dans la longueur** (suivant la profondeur), **relais vers le haut**, **poussé contre le
+  fond entre les 2 arcs** des tubes des coins arrière (0,5 mm de jeu) ; remplace les 2 modules 4 relais 75 × 55
+  (2026-12-16). Plus long que l'étagère (138 mm pour 129) : il **dépasse de 9 mm vers la façade** (languette sous
+  ses 2 plots avant) et arrive à 19 mm derrière la façade, au-dessus de l'arrière des 2 GX-12 du haut à gauche
+  (POMPE OSMO, ÉCL. REFUGE) : **leur embase, soudures et fils compris, doit tenir en 18 mm** (`gx_arriere_max`) :
   - l'**étagère** (`etagere_relais()`) a la forme de l'intérieur du boîtier derrière les GX-12 (elle se centre entre
     les parois et les tubes des coins) et **se pose sur 2 appuis** moulés sur les flancs (dessus à 77 mm du bas du
     boîtier, dessous à 45° : sans support) ;
   - **4 butées** Ø 6 montent de l'étagère jusqu'à 0,5 mm du couvercle : couvercle fermé, l'étagère ne peut plus
     bouger ; couvercle ouvert, elle **se sort par le haut** avec les relais et le Pi (accès à la carte en T) : pas de
     loquet ni de vis ;
-  - chaque carte se **visse** sur **4 plots** de 4 mm (avant-trous Ø 1,7, pied évasé) par **4 vis M2 × 6
-    autotaraudeuses** dans ses trous Ø 3,1 ;
-  - **borniers** de la carte avant vers la façade, de la carte arrière vers l'arrière (7 mm de fils de chaque côté,
-    fentes ouvertes sur le bord de l'étagère), entrées IN et VCC / GND au milieu (fente entre les cartes) ; **laisser
-    du mou** pour poser l'étagère à côté du boîtier ;
+  - la carte se **visse** sur **4 plots** de 4 mm (avant-trous Ø 1,7) par **4 vis M2 × 6 autotaraudeuses** dans ses
+    trous Ø 3,1 ;
+  - **borniers** K1-K8 vers le flanc gauche (K1 côté façade), fils par une **fente le long du flanc** ; broches
+    GND IN1-IN8 VCC et JD-VCC côté Pi, fils par une fente à droite de la carte ; **laisser du mou** pour poser
+    l'étagère à côté du boîtier ;
   - haut des relais à ≈ 100,5 mm (couvercle à 103), étagère au-dessus du convertisseur, du ventilateur et de la carte
     en T, derrière les GX-12 (vérifié par `assert`).
 - **Plaque à souder** (pastilles, **4 × 6 cm** standard, en travers) **devant la carte en T, au même niveau**
@@ -167,7 +170,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
    Ø 2 des entretoises) ; brancher et câbler ses fils Dupont ; visser le support dans le fond (4 vis M2 × 6),
    connecteur de nappe vers l'arrière.
 5. Brancher la nappe sur la carte en T ; câbler le câble USB-C à fils sur la sortie 5 V du convertisseur.
-6. Visser les 2 modules relais sur l'étagère (4 vis M2 × 6 chacun) (relais vers le haut, borniers vers l'avant et vers l'arrière), les
+6. Visser le module 8 relais sur l'étagère (4 vis M2 × 6) (relais vers le haut, borniers vers le flanc gauche, contre le fond), le
    câbler en passant les fils par les fentes ; passer la nappe et le câble USB-C par leurs fentes ; poser l'étagère sur
    ses appuis.
 7. **En dernier, le Pi** : le visser sur ses 4 plots (4 vis M2 × 6 ; GPIO côté relais, USB-C vers le flanc droit), brancher la nappe
@@ -179,7 +182,7 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
 | Pièce | Vis |
 |---|---|
 | Support GPIO : carte en T, support dans le fond | 2 × M2 × 6, 4 × M2 × 6 |
-| Étagère : 2 modules relais, Pi | 8 × M2 × 6, 4 × M2 × 6 |
+| Étagère : module 8 relais, Pi | 4 × M2 × 6, 4 × M2 × 6 |
 | Couvercle | 4 × M2 × 8 tête fraisée |
 | Convertisseur | 2 × M2 × 6 + 2 rondelles |
 | Ventilateur | 4 vis fournies avec le ventilateur |

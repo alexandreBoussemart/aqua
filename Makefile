@@ -181,7 +181,8 @@ mail: ## Ouvre Mailpit
 ##@ Raspberry (docker-compose.pi.yml, à lancer sur le Pi)
 PI     ?= pi@192.168.1.16
 PI_DIR ?= aqua
-deploy: ## Depuis le Mac : met à jour le Pi (make pi-deploy par SSH) : make deploy [PI=pi@… PI_DIR=…]
+deploy: ## Depuis le Mac : vérifie config.txt et le brochage du Pi, puis make pi-deploy par SSH : make deploy [PI=pi@… PI_DIR=…]
+	@python3 scripts/tools/check_deploy.py '$(PI)' '$(PI_DIR)'
 	ssh -t $(PI) 'cd $(PI_DIR) && make pi-deploy'
 pi-deploy: ## Sur le Pi : récupère le code, reconstruit, attend les healthchecks, migre, resynchronise, état final
 	@test -z "$$(git status --porcelain --untracked-files=no)" || { echo "Modifications locales sur le Pi : déploiement annulé (git status)."; exit 1; }

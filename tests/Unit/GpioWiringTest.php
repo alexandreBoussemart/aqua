@@ -107,10 +107,13 @@ final class GpioWiringTest extends TestCase
             self::assertArrayNotHasKey($name, $relays, "$name : rallonge 2, sans relais (toujours alimentée)");
             self::assertContains($name, array_column(Equipment::DIRECT_SOCKETS, 'name'));
         }
-        // modules relais 5 V actifs à l'état haut (VCC / GND / IN) : les GPIO 9 à 27, tirés à l'état bas à la mise sous tension,
-        // gardent les relais au repos pendant le démarrage ; les GPIO 0 à 8 (tirés à l'état haut) sont réservés aux prises libres
+        // rallonges : modules relais 5 V actifs à l'état haut (VCC / GND / IN) ; circuit 12 V : module 8 relais à
+        // optocoupleurs actif à l'état bas (mis au repos par la ligne gpio=…=op,dh de config.txt). Les GPIO 9 à 27, tirés à
+        // l'état bas à la mise sous tension, gardent les relais des rallonges au repos ; le tirage (≈ 50 kΩ) ne suffit pas à
+        // allumer un optocoupleur : relais 12 V au repos aussi. GPIO 0 à 8 (tirés à l'état haut) réservés aux prises libres
         foreach ($relays as $name => $relay) {
-            self::assertFalse($relay['active_low'] ?? true, "$name : module relais 5 V actif à l'état haut");
+            $is12v = ($relay['circuit'] ?? '') === '12v';
+            self::assertSame($is12v, $relay['active_low'] ?? true, $is12v ? "$name : module 8 relais actif à l'état bas" : "$name : module relais 5 V actif à l'état haut");
             if (!str_starts_with($name, 'prise_')) {
                 self::assertGreaterThanOrEqual(9, $relay['pin'], "$name : broche tirée à l'état bas au démarrage");
             }
@@ -121,10 +124,14 @@ final class GpioWiringTest extends TestCase
     {
         $relays = self::gpioConfig()['relays'];
         $lines = GpioWiring::bootConfig($relays);
-        self::assertCount(1, $lines);
+        self::assertCount(2, $lines);
         self::assertMatchesRegularExpression('/^gpio=[\d,]+=op,dl$/', $lines[0]);
-        $pins = array_map('intval', explode(',', explode('=', $lines[0])[1]));
+        self::assertMatchesRegularExpression('/^gpio=[\d,]+=op,dh$/', $lines[1]);
+        $pins = array_map('intval', [...explode(',', explode('=', $lines[0])[1]), ...explode(',', explode('=', $lines[1])[1])]);
         self::assertEqualsCanonicalizing(array_column($relays, 'pin'), $pins);
+        $dh = array_map('intval', explode(',', explode('=', $lines[1])[1]));
+        $relais12v = array_column(array_filter($relays, fn(array $r) => ($r['circuit'] ?? '') === '12v'), 'pin');
+        self::assertEqualsCanonicalizing($relais12v, $dh, 'relais 12 V (module actif à l\'état bas) mis à l\'état haut au démarrage');
     }
 
     public function testSocketsFillTwoStripsOfFive(): void

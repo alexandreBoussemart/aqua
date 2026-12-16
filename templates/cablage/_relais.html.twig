@@ -1,9 +1,9 @@
-{# Onglet « Câblage relais » : un module 1 relais 5 V JQC3F-05VDC-C (VCC / GND / IN) par relais (sockets = GpioWiring::sockets()). #}
+{# Onglet « Câblage relais » : un module 1 relais 5 V JQC3F-05VDC-C (VCC / GND / IN) par prise sur relais (sockets = GpioWiring::sockets()) ; relais 12 V : module 8 relais (onglet Circuit 12 V). #}
 <div class="row">
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
             <div class="x_title">
-                <h2>Câblage d'un module relais <small>{{ sockets|length + dc12v|length }} modules relais 5 V 1 canal (JQC3F-05VDC-C, 10 A 250 V~), broches VCC · GND · IN, actifs à l'état haut</small></h2>
+                <h2>Câblage d'un module relais <small>{{ sockets|length }} modules relais 5 V 1 canal dans les rallonges (JQC3F-05VDC-C, 10 A 250 V~), broches VCC · GND · IN, actifs à l'état haut</small></h2>
                 <div class="clearfix"></div>
             </div>
             <div class="x_content2">
@@ -102,13 +102,12 @@
                     <li><strong>Contrôle avant de relier au Pi</strong> : module alimenté en 5 V, <code>IN</code> débranché, mesurer <code>IN</code> par rapport à <code>GND</code> au multimètre.
                         Environ <strong>0 V</strong> : OK (module actif à l'état haut). Environ <strong>5 V</strong> : ne pas le brancher directement, le 5 V abîmerait le GPIO du Pi.
                         Ensuite, depuis la page Relais : la LED du module doit s'allumer quand la prise est allumée (sinon module actif à l'état bas : adapter <code>active_low</code>).</li>
-                    <li><strong>Côté commande (broches)</strong> : <code>VCC</code> au + d'une alimentation 5 V séparée (≥ 2 A pour {{ sockets|length + dc12v|length }} modules, ~75 mA chacun ; pas la broche 5 V du Pi) ;
+                    <li><strong>Côté commande (broches)</strong> : <code>VCC</code> au + d'une alimentation 5 V séparée (≥ 1 A pour {{ sockets|length }} modules, ~75 mA chacun ; pas la broche 5 V du Pi) ;
                         <code>GND</code> au − de cette alimentation <strong>et</strong> à une masse du Pi (broche 39), masse commune indispensable ; <code>IN</code> au GPIO de la prise (tableau ci-dessous).
-                        Les {{ sockets|length + dc12v|length }} modules se câblent en parallèle sur un bornier + 5 V et un bornier masse.</li>
+                        Les {{ sockets|length }} modules se câblent en parallèle sur un bornier + 5 V et un bornier masse.</li>
                     <li><strong>Côté 230 V (borne de gauche)</strong> : la phase L de l'arrivée sur <code>COM</code> ; la borne <code>NC</code> (ou <code>NO</code> selon le tableau) vers la phase de la prise.
                         Le neutre et la terre vont directement à la prise, sans passer par le relais.</li>
-                    <li><strong>Relais 12 V ({{ dc12v|map(s => s.n)|join(' et ') }})</strong> : même module, côté gauche le <strong>+ 12 V</strong> de l'alimentation commune sur <code>COM</code>
-                        et la borne <code>NO</code> vers le + de l'appareil ({{ dc12v|map(s => s.label|lower)|join(', ') }}) ; le − va directement à l'appareil. Coupés si le Pi est éteint.</li>
+                    <li><strong>Relais 12 V ({{ dc12v|first.n }} à {{ dc12v|last.n }})</strong> : sur le <strong>module 8 relais</strong> du boîtier (actif à l'état bas), voir l'onglet « Circuit 12 V ».</li>
                     <li><strong>Rallonges</strong> : dans une multiprise, les 5 prises sont reliées entre elles. Il faut que la phase de chaque prise sur relais (1 à 7) soit séparée
                         (une phase par relais), sinon un relais commande toute la rallonge. Neutre et terre peuvent rester communs.</li>
                     <li><strong>Mise en service</strong> : avant de brancher le 230 V, vérifier chaque module à vide avec <code>make pi-gpio</code> / la page Relais (LED et « clic » du relais),

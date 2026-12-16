@@ -41,6 +41,15 @@ class BoardTest(unittest.TestCase):
     def pin(self, relay):
         return CONFIG['relays'][relay]['pin']
 
+    @staticmethod
+    def rest_level(spec):
+        """Niveau de la broche bobine au repos : HIGH pour un module actif à l'état bas (module 8 relais), sinon LOW."""
+        return GPIO.HIGH if spec.get('active_low', True) else GPIO.LOW
+
+    def coil_level(self, relay, energized):
+        rest = self.rest_level(CONFIG['relays'][relay])
+        return (GPIO.LOW if rest == GPIO.HIGH else GPIO.HIGH) if energized else rest
+
     def write_input(self, name, value):
         with open(os.path.join(self.pins.name, str(CONFIG['inputs'][name])), 'w') as f:
             f.write(str(value))
@@ -50,18 +59,18 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(set(CONFIG['relays']), set(status))
         for name, spec in CONFIG['relays'].items():
             self.assertEqual(spec['contact'] == 'NC', status[name], '%s : au repos, seule une prise NC est alimentée' % name)
-            self.assertEqual(GPIO.LOW, GPIO.outputs[spec['pin']], '%s : module déclenché à l\'état haut, bobine au repos = LOW' % name)
+            self.assertEqual(self.rest_level(spec), GPIO.outputs[spec['pin']], '%s : bobine au repos' % name)
         self.assertFalse(status['pompe_osmolateur'])
         self.assertTrue(status['chauffage'])
 
     def test_relay_levels_follow_contact(self):
-        self.board.set('pompe_osmolateur', True)  # NO : on = bobine alimentée = HIGH
-        self.board.set('ecumeur', False)  # NC : off = bobine alimentée = HIGH
-        self.assertEqual(GPIO.HIGH, GPIO.outputs[self.pin('pompe_osmolateur')])
+        self.board.set('pompe_osmolateur', True)  # NO : on = bobine alimentée (module 8 relais actif à l'état bas : LOW)
+        self.board.set('ecumeur', False)  # NC : off = bobine alimentée (module 1 relais actif à l'état haut : HIGH)
+        self.assertEqual(GPIO.LOW, GPIO.outputs[self.pin('pompe_osmolateur')])
         self.assertEqual(GPIO.HIGH, GPIO.outputs[self.pin('ecumeur')])
         self.board.set('pompe_osmolateur', False)
         self.board.set('ecumeur', True)
-        self.assertEqual(GPIO.LOW, GPIO.outputs[self.pin('pompe_osmolateur')])
+        self.assertEqual(GPIO.HIGH, GPIO.outputs[self.pin('pompe_osmolateur')])
         self.assertEqual(GPIO.LOW, GPIO.outputs[self.pin('ecumeur')])
 
     def test_active_low_board(self):
@@ -104,7 +113,7 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(['pompe_osmolateur'], self.board.check_watchdogs())
         self.assertFalse(self.board.status()['pompe_osmolateur'])
         self.assertTrue(self.board.status()['refuge_eclairage'])
-        self.assertEqual(GPIO.LOW, GPIO.outputs[self.pin('pompe_osmolateur')])
+        self.assertEqual(self.coil_level('pompe_osmolateur', False), GPIO.outputs[self.pin('pompe_osmolateur')])
 
     def test_rest(self):
         self.board.set('refuge_eclairage', True)
@@ -112,7 +121,7 @@ class BoardTest(unittest.TestCase):
         self.board.rest()
         expected = {n: s['contact'] == 'NC' for n, s in CONFIG['relays'].items()}
         self.assertEqual(expected, self.board.status())
-        self.assertTrue(all(GPIO.outputs[s['pin']] == GPIO.LOW for s in CONFIG['relays'].values()))
+        self.assertTrue(all(GPIO.outputs[s['pin']] == self.rest_level(s) for s in CONFIG['relays'].values()))
 
     def test_handle_requests(self):
         self.assertEqual({'ok': True, 'started': self.board.started}, gpio_service.handle(self.board, {'op': 'ping'}))
