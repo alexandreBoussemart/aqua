@@ -44,7 +44,7 @@ bossage = [6, 1];       // bague de l'axe sur la face du réducteur (logement Ø
 
 /* [Disque doseur] */
 disque_d = 49.4;        // 0,7 mm de jeu de chaque côté dans le logement Ø 50,8
-disque_ep = 6.2;        // 31 couches de 0,2 mm
+disque_ep = 5.6;        // 28 couches de 0,2 mm (6,2 avant le 2026-12-16 : disques réimprimés plus fins)
 poches_r = 17;          // rayon des alvéoles
 poches_n = 12;
 moyeu_prof = 5.5;       // trou en D borgne (l'axe dépasse de 5 mm au-dessus de la sole)
@@ -52,7 +52,7 @@ moyeu_prof = 5.5;       // trou en D borgne (l'axe dépasse de 5 mm au-dessus de
 /* [Socle] */
 sole = 5;               // sous le disque (l'axe de 10 mm : 5 dans la sole, 5 dans le disque)
 logement_d = 50.8;      // logement du disque (le même que sur les socles déjà imprimés)
-jeu_dessus = 0.6;       // entre le disque et le dessous de la trémie (arase les alvéoles)
+jeu_dessus = 1.2;       // entre le disque et le dessous de la trémie (0,6 avec le disque de 6,2 : socle inchangé)
 socle_d = 62;
 socle_h = sole + disque_ep + jeu_dessus;       // 11,8 : la trémie repose sur le bord (cotes sur des couches de 0,2 mm)
 bas = -(n20_long + cosses + 1.5);              // dessous du socle (cosses et soudures dans le bouchon)

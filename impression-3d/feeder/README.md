@@ -42,8 +42,8 @@ Contre l'humidité :
 
 | Disque | Alvéole | Par alvéole |
 |---|---|---|
-| `3. Disque doseur - alvéoles 5 mm` | Ø 5 × 6,2 mm | ≈ 0,12 ml |
-| `3. Disque doseur fin - alvéoles 3,5 mm` | Ø 3,5 × 6,2 mm | ≈ 0,06 ml (granulés ≤ 1,5 mm) |
+| `3. Disque doseur - alvéoles 5 mm` | Ø 5 × 5,6 mm | ≈ 0,11 ml |
+| `3. Disque doseur fin - alvéoles 3,5 mm` | Ø 3,5 × 5,6 mm | ≈ 0,05 ml (granulés ≤ 1,5 mm) |
 
 Le diamètre est gravé sous le disque. Granulés et micro-granulés ; les paillettes passent mal (elles s'accrochent).
 
@@ -72,8 +72,8 @@ Tout s'imprime **sans support**, dans le sens des fichiers.
 | `1. Socle noir.stl` | socle (bas de l'œuf) : logement du moteur, sortie du câble (côté pièce), trou de chute, prise de la potence, 3 ergots du verrou, cadenas 🔓 → 🔒 gravés sous le joint | Ø 75 × 41,8 | debout, dessous sur le plateau (cône à 45° puis congé) |
 | `2. Potence - vitre 8 mm noir.stl` | **pince pour vitre de 8 mm** + tube de descente + embout | 35 × 22 × 62 | debout, jambes sur le plateau (tube à 50°, bout coupé à 45°) |
 | `2. Potence - vitre 10 mm noir.stl` | la même pour une **vitre de 10 mm** | 36 × 22 × 62 | idem |
-| `3. Disque doseur - alvéoles 5 mm rouge.stl` | disque standard | Ø 49,4 × 6,2 | à plat (bord du dessous chanfreiné) |
-| `3. Disque doseur fin - alvéoles 3,5 mm rouge.stl` | disque pour très petites quantités | Ø 49,4 × 6,2 | à plat |
+| `3. Disque doseur - alvéoles 5 mm rouge.stl` | disque standard | Ø 49,4 × 5,6 | à plat (bord du dessous chanfreiné) |
+| `3. Disque doseur fin - alvéoles 3,5 mm rouge.stl` | disque pour très petites quantités | Ø 49,4 × 5,6 | à plat |
 | `4. Trémie noir - bague rouge.stl` | milieu de l'œuf : réserve ≈ 53 ml en entonnoir, manchon de 10 mm à 3 rainures en L (verrou quart de tour), bague de 45 cannelures, index ▼, décor récifal en relief, alésage du couvercle | Ø 75 × 50 | **haut sur le plateau** (paroi à moins de 30°, dedans à ≥ 45°) ; **changement de filament à 41 mm** (noir → rouge : les 9 derniers mm = la bague) |
 | `5. Couvercle à dessiccant rouge.stl` | dôme : portée conique à 45° et bout cylindrique dans la trémie, ergot de détrompage, chambre à dessiccant (≈ 6 ml, fond à fentes de 1,5 mm) | Ø 54 × 19,5 | **fond à fentes sur le plateau** (plafond de la chambre à 45° ; 1 mm de porte-à-faux sous le bord) |
 | `6. Capuchon poisson-clown rouge.stl` | ferme la chambre, **poisson-clown en relief** (1,2 mm, bandes + 0,6 mm) | Ø 32,7 × 11,6 | goulot sur le plateau, poisson vers le haut |
@@ -126,7 +126,7 @@ temps en temps (tout se démonte sans outil, sauf la potence collée au socle).
 | Où | Jeu | Réglage |
 |---|---|---|
 | disque dans son logement (Ø 50,8) | 0,7 mm de chaque côté | `disque_d`, `logement_d` |
-| disque sous la trémie | 0,6 mm (arase les alvéoles) | `disque_ep`, `jeu_dessus` |
+| disque sous la trémie | 1,2 mm (disque de 5,6 mm depuis le 2026-12-16, 6,2 avant : le socle n'a pas changé) | `disque_ep`, `jeu_dessus` |
 | manchon de la trémie autour du socle | 0,4 mm de chaque côté | `jeu_jupe` |
 | ergots dans les rainures | 0,4 mm au bout et au-dessus, entrées 0,4 mm plus larges de chaque côté | `jeu_ergot` |
 | sous les ergots (rampe du verrou) | 0,5 mm à l'entrée → serrage de 0,05 verrouillé ; bosse de 0,2 sous chaque ergot qui tombe dans un creux en fin de course (clic) | `verrou_entree`, `verrou_serrage`, `verrou_cran` |
@@ -134,7 +134,7 @@ temps en temps (tout se démonte sans outil, sauf la potence collée au socle).
 | couvercle dans la trémie | posé sur une portée plate de 0,8 mm ; 0,25 mm autour du bout cylindrique et sur la portée conique ; ergot de détrompage 0,25 à 0,5 mm dans son encoche | `portee`, `jeu_couvercle`, `detrompeur` |
 | capuchon dans le couvercle | posé sur son cône à 45° (centré), 0,15 mm autour du goulot et du bord ; il dépasse de 0,4 | `jeu_capuchon`, `capuchon_haut` |
 
-Les hauteurs tombent sur des couches de 0,2 mm (socle 11,8, disque 6,2). La forme d'œuf demande de réimprimer
+Les hauteurs tombent sur des couches de 0,2 mm (socle 11,8, disque 5,6). La forme d'œuf demande de réimprimer
 **socle, trémie, couvercle et capuchon** (la trémie cylindrique et l'ancien couvercle ne vont plus) ; disque, potence et
 bouchon ne changent pas. Emboîtements vérifiés en simulation : trémie verrouillée (serrage seul), disque libre,
 couvercle et capuchon en contact sans interférence, couvercle bloqué s'il est tourné (détrompeur), potence, moteur et

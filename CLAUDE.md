@@ -187,6 +187,10 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : SSH + make pi-deploy (gi
 
 ## Journal des échanges
 
+- **2026-12-16** — Nourrisseur : **disques doseurs de 5,6 mm** au lieu de 6,2 (demande de l'utilisateur, après en avoir
+  imprimé) : `disque_ep` 5,6 et `jeu_dessus` 0,6 → 1,2 pour garder le socle (11,8) ; socle et trémie identiques à
+  l'octet, disques (dont `stl/coraux/`) et assemblage régénérés ; alvéoles ≈ 0,11 / 0,05 ml (portion à recalibrer).
+
 - **2026-12-14** — Couvercle du refuge : **gravure du dessus du corps retirée** (coraux, poissons, bulles, « REFUGE » ;
   demande de l'utilisateur) : `decor()` / `decor_trait()` supprimés, corps et assemblage régénérés, Téléchargements à jour.
 
