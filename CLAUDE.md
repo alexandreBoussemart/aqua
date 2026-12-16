@@ -205,8 +205,11 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
   allumé / éteint depuis HA. **Déploiement** : `var/` est un volume (`aqua_var`) qui masquait le cache Symfony de
   la nouvelle image (cache du 29 novembre : « no commands in app:mqtt ») ⇒ `make pi-deploy` fait maintenant
   `build`, `run --rm web cache:clear`, puis `up -d --wait`. `check_deploy.py` essayé sur le vrai Pi (refus attendu :
-  lignes de config.txt et changements de brochage listés) ; Pi nu ⇒ déployé avec `SKIP_DEPLOY_CHECKS`. config.txt
-  du Pi **pas encore modifié** (sudo demande le mot de passe) : script `~/aqua-config-txt.sh` déposé sur le Pi.
+  lignes de config.txt et changements de brochage listés) ; Pi nu ⇒ déployé avec `SKIP_DEPLOY_CHECKS`. Puis
+  config.txt du Pi mis à jour (script `~/aqua-config-txt.sh` : 2 lignes `gpio=` + `force_eeprom_read=0`, copie de
+  l'ancien fichier) et Pi redémarré : broches des relais 8-15 hautes au repos, `check_deploy.py` ✓, pont reconnecté.
+  Le mot de passe sudo du compte `pi` ne marchait plus (changé le 2026-10-06) : remis à la demande de l'utilisateur
+  via le groupe docker (ancien `/etc/shadow` copié sur le Pi). Reste : fil de la cuve broche 8 → 28, câbler le module.
 
 - **2026-12-16** — Boîtier Reef Pi : **étagère refaite pour le module 8 relais** de l'utilisateur (photo, HW-281
   ≈ 138 × 56, relais FL-3FF-S-Z 12 V) à la place des 2 modules 4 relais : dans la longueur à côté du Pi, **contre le
