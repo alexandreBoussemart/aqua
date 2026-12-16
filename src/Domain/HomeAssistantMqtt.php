@@ -120,7 +120,8 @@ final class HomeAssistantMqtt
     {
         $switches = [];
         foreach (self::SWITCHES as $key) {
-            $name = mb_strtolower(Equipment::relayLabel($key));
+            // chauffage : alias « Chauffage aquarium » dans Home Assistant (« éteins le chauffage » viserait celui de la maison)
+            $name = $key === 'chauffage' ? 'chauffage aquarium' : mb_strtolower(Equipment::relayLabel($key));
             $article = preg_match('/^[aeiouéèh]/u', $name) ? "l'" : (str_starts_with($name, 'pompe') ? 'la ' : 'le ');
             $switches[] = [
                 'say' => sprintf('Allume %s%s / Éteins %s%s', $article, $name, $article, $name),

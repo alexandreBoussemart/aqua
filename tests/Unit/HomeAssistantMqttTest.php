@@ -62,6 +62,7 @@ final class HomeAssistantMqttTest extends TestCase
         self::assertCount(count(Ha::BUTTONS), $phrases['Actions']);
         self::assertContains('Allume la pompe de remontée / Éteins la pompe de remontée', array_column($phrases['Prises'], 'say'));
         self::assertContains("Allume l'écumeur / Éteins l'écumeur", array_column($phrases['Prises'], 'say'));
+        self::assertContains('Allume le chauffage aquarium / Éteins le chauffage aquarium', array_column($phrases['Prises'], 'say'));
         self::assertContains('Nourris les poissons', array_column($phrases['Actions'], 'routine'));
     }
 }

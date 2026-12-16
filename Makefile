@@ -189,7 +189,10 @@ deploy: ## Depuis le Mac : vérifie config.txt et le brochage du Pi, puis make p
 pi-deploy: ## Sur le Pi : récupère le code, reconstruit, attend les healthchecks, migre, resynchronise, état final
 	@test -z "$$(git status --porcelain --untracked-files=no)" || { echo "Modifications locales sur le Pi : déploiement annulé (git status)."; exit 1; }
 	git pull --ff-only
-	$(DC_PI) up -d --build --wait
+	$(DC_PI) build
+	@# var/ est un volume (aqua_var) : il masque le cache Symfony de la nouvelle image, on le reconstruit avant de démarrer
+	$(DC_PI) run --rm --no-deps -T web php bin/console cache:clear
+	$(DC_PI) up -d --wait
 	$(DC_PI) exec -T web php bin/console app:db:migrate
 	$(DC_PI) exec -T web php bin/console app:status:sync
 	$(DC_PI) restart scheduler

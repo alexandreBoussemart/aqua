@@ -94,7 +94,9 @@ class MqttBridge
             return sprintf('%s : commande impossible (%s).', $label, $e->getMessage());
         }
 
-        return sprintf('%s %s.', $label, $on ? 'allumée' : 'éteinte');
+        $masculine = in_array($name, ['chauffage', 'refuge_eclairage'], true); // les autres : « prise / pompe … »
+
+        return sprintf('%s %s.', $label, $on ? ($masculine ? 'allumé' : 'allumée') : ($masculine ? 'éteint' : 'éteinte'));
     }
 
     private function press(string $key): string

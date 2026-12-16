@@ -196,8 +196,17 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
   doseuses, liste des phrases dans l'appli). Vérifié sur son Home Assistant (API) : module Mosquitto démarré, intégration
   MQTT chargée, HA en 192.168.1.133. Côté AQUA : conteneur `mqtt`, appareil « Aquarium » par découverte, encarts MQTT et
   Commandes vocales (cf. Fonctionnement). Essayé en local avec le broker de test (prise de remontée éteinte / rallumée,
-  repas, commandes invalides et relais non exposés ignorés). Reste côté Home Assistant : identifiant MQTT pour AQUA,
-  alias courts et exposition à Google, une fois le code déployé sur le Pi.
+  repas, commandes invalides et relais non exposés ignorés). Puis (« commit et push, déploie et fais les configs, ajoute
+  une card aqua sur le dashboard ») : identifiant Mosquitto `aqua` (mot de passe dans le `.env` du dossier
+  HOMEASSISTANT, jamais affiché), déployé sur le Pi et pont réglé (connecté), 18 entités dans HA, alias courts
+  (**« Chauffage aquarium »** : « chauffage » seul viserait celui de la maison), exposition à Google (sans les
+  capteurs erreurs / tâches / état / problème) + synchro, carte **« AQUARIUM 🐠 »** du dashboard (état, températures,
+  erreurs et tâches, 8 interrupteurs, 4 actions avec confirmation, lien vers AQUA). Essai réel : éclairage du refuge
+  allumé / éteint depuis HA. **Déploiement** : `var/` est un volume (`aqua_var`) qui masquait le cache Symfony de
+  la nouvelle image (cache du 29 novembre : « no commands in app:mqtt ») ⇒ `make pi-deploy` fait maintenant
+  `build`, `run --rm web cache:clear`, puis `up -d --wait`. `check_deploy.py` essayé sur le vrai Pi (refus attendu :
+  lignes de config.txt et changements de brochage listés) ; Pi nu ⇒ déployé avec `SKIP_DEPLOY_CHECKS`. config.txt
+  du Pi **pas encore modifié** (sudo demande le mot de passe) : script `~/aqua-config-txt.sh` déposé sur le Pi.
 
 - **2026-12-16** — Boîtier Reef Pi : **étagère refaite pour le module 8 relais** de l'utilisateur (photo, HW-281
   ≈ 138 × 56, relais FL-3FF-S-Z 12 V) à la place des 2 modules 4 relais : dans la longueur à côté du Pi, **contre le
