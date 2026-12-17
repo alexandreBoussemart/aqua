@@ -36,7 +36,7 @@ tests/                       Unit/ (PHPUnit ; Unit/Cron : crons sur SQLite en m�
 assets/src/scss/             sources CSS (base.scss = sous-ensemble Bootstrap 3 / Gentelella utilisé, reef.scss = thème)
 public/build/js/             app.js (script commun sans dépendance), reef-ui.js, reef-charts.js, filtre-rouleau-3d.js, vendor/
 var/                         state/ (cache d'état), status/ (interrupteurs), backup/, cache/, log/
-impression-3d/               pièces à imprimer, 6 dossiers au même format (README.md, *.scad, apercu*.png, stl/ = STL numérotés avec la couleur + assemblage.stl/.3mf, svg/ si besoin ; index dans impression-3d/README.md) : boitier-reef-pi/ (boitier-connecteurs.scad, boitier-pi.scad, decor.scad = scènes récifales d'après public/build/img, ensemble.scad = ensemble monté en couleurs ; plus de plaque ni de boîtier du Pi : Pi nu, convertisseur et ventilateur dans le boîtier des connecteurs), roller-filter-triangle/ (Rollermat 113 mm de l'utilisateur replié en V pour la décante 23 × 32 cm, filter-triangle.scad, noms en anglais, sources/ = les 2 supports 113 mm d'origine ; l'ancien roller-filter/ en U supprimé, copie dans ~/Downloads), feeder/ (nourrisseur.scad, version extérieure en **forme d'œuf** Ø 75 (`oeuf_r`, `oeuf_h`, `r_oeuf()` / `r_dessous()`, décor récifal de `../boitier-reef-pi/decor.scad`) : socle hors de l'aquarium + potence collée (pince vitre 8 ou 10 mm, tube de descente à 50°), couvercle en dôme à chambre de dessiccant + capuchon au poisson-clown, disque 12 alvéoles Ø 5 ou 3,5, trémie, moteur N20 12 V 10 tr/min (`n20_long`) ⇒ 0,5 s = 1 alvéole), osmolateur/ (support des flotteurs), sondes-temperature/ (DS18B20 eau et air, sondes.scad reprend les modules d'osmolateur.scad par use<>), refuge/ (couvercle-refuge.scad d'après le .skp de l'utilisateur dans sources/ ; corps 179 × 162 + 4 pieds d'angle séparés pour tenir sur le plateau)
+impression-3d/               pièces à imprimer, 6 dossiers au même format (README.md, *.scad, apercu*.png, stl/ = STL numérotés avec la couleur + assemblage.stl/.3mf, svg/ si besoin ; index dans impression-3d/README.md) : boitier-reef-pi-v2/ (boitier-v2.scad : version compacte 150 × 80 × 102, façade = fond imprimé, couches GX-12 / relais / platine du Pi, ventilateur sur le couvercle arrière ; ensemble.scad), boitier-reef-pi/ (boitier-connecteurs.scad, boitier-pi.scad, decor.scad = scènes récifales d'après public/build/img, ensemble.scad = ensemble monté en couleurs ; plus de plaque ni de boîtier du Pi : Pi nu, convertisseur et ventilateur dans le boîtier des connecteurs), roller-filter-triangle/ (Rollermat 113 mm de l'utilisateur replié en V pour la décante 23 × 32 cm, filter-triangle.scad, noms en anglais, sources/ = les 2 supports 113 mm d'origine ; l'ancien roller-filter/ en U supprimé, copie dans ~/Downloads), feeder/ (nourrisseur.scad, version extérieure en **forme d'œuf** Ø 75 (`oeuf_r`, `oeuf_h`, `r_oeuf()` / `r_dessous()`, décor récifal de `../boitier-reef-pi/decor.scad`) : socle hors de l'aquarium + potence collée (pince vitre 8 ou 10 mm, tube de descente à 50°), couvercle en dôme à chambre de dessiccant + capuchon au poisson-clown, disque 12 alvéoles Ø 5 ou 3,5, trémie, moteur N20 12 V 10 tr/min (`n20_long`) ⇒ 0,5 s = 1 alvéole), osmolateur/ (support des flotteurs), sondes-temperature/ (DS18B20 eau et air, sondes.scad reprend les modules d'osmolateur.scad par use<>), refuge/ (couvercle-refuge.scad d'après le .skp de l'utilisateur dans sources/ ; corps 179 × 162 + 4 pieds d'angle séparés pour tenir sur le plateau)
 docker/                      Dockerfile (cibles dev/prod), conf Apache, entrypoint, faux GPIO, sondes factices, build CSS
 ```
 
@@ -189,6 +189,19 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
 - **README.md à jour à chaque évolution** (demande de l'utilisateur) : la partie « Fonctionnalités » explique toutes les fonctionnalités, page par page, pour l'utilisateur ; toute fonctionnalité ajoutée, modifiée ou supprimée y est reportée dans le même changement (avec les commandes `make` nouvelles).
 
 ## Journal des échanges
+
+- **2026-12-17** — **Boîtier Reef Pi v2 compact** (`impression-3d/boitier-reef-pi-v2/`, demande de l'utilisateur :
+  « beaucoup plus compact », carte en T supprimée, connecteurs rapprochés, trous dans le fond, couvercle = arrière,
+  17ᵉ trou pour les sondes ; choix : posé sur une étagère, numéros seuls, ventilateur gardé, plaque à souder réduite
+  de moitié, décor réduit, nouveau dossier, entrée 12 V sur un côté). **150 × 80 × 102 mm, ≈ 1,2 L** (v1 : 2,9 L) :
+  façade imprimée sur le plateau, 17 GX-12 en 3 × 6 à 22 × 22 (numéros 1-16 inchangés, 17 = SONDES I²C, emplacement
+  libre à droite de la rangée du milieu), GX-16 « IN 12 V » sur le flanc droit à cette hauteur ; module 8 relais
+  parallèle à la façade sur 4 colonnes nervurées (`p_relais` 38) ; platine amovible sur 4 appuis à 45°
+  (`p_platine` 63) avec le Pi (USB à gauche, USB-C coudée en bas, GPIO en haut), le convertisseur debout et une
+  demi-plaque 2 × 6 cm (2 trous à percer, gabarit) ; ventilateur 40 mm sur le couvercle (extraction arrière, fentes
+  du dessus et des flancs) ; poisson et « Reef-pi » gravés sur le dessus. Asserts d'implantation, collisions
+  vérifiées (contacts de volume nul), sans support. Pas encore dans l'appli : le 17ᵉ connecteur n'est pas dans
+  `Connectors` (page Câblage, fiche de soudure) ; `ConnectorsTest` lit toujours la v1. Pas de notice v2.
 
 - **2026-12-16** — **Appli à la racine en HTTP** (demande de l'utilisateur : « possible d'enlever le /aqua/ » de
   https://reef-pi.tailb43714.ts.net/aqua/) : `aqua.conf` = `Alias /aqua` puis `Alias /` vers `public/`

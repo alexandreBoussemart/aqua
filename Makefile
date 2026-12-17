@@ -106,7 +106,7 @@ css-watch: ## Recompile le SCSS à chaque modification
 	$(DC) run --rm assets --watch
 
 ##@ Impression 3D
-impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (impression-3d/boitier-reef-pi, roller-filter-triangle, feeder, osmolateur, sondes-temperature, refuge) + ensemble monté (stl/assemblage.stl / .3mf)
+impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (impression-3d/boitier-reef-pi, boitier-reef-pi-v2, roller-filter-triangle, feeder, osmolateur, sondes-temperature, refuge) + ensemble monté (stl/assemblage.stl / .3mf)
 	@mkdir -p impression-3d/boitier-reef-pi/stl
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/boitier-reef-pi openscad/openscad:dev sh -c '\
 	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$2\"" -o "stl/$$3" $$1.scad || exit 1; }; \
@@ -115,6 +115,14 @@ impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (i
 	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl ensemble.scad && \
 	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf ensemble.scad'
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/boitier-reef-pi/stl/assemblage.3mf
+	@mkdir -p impression-3d/boitier-reef-pi-v2/stl
+	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/boitier-reef-pi-v2 openscad/openscad:dev sh -c '\
+	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" -o "stl/$$2" boitier-v2.scad || exit 1; }; \
+	  r boitier "1. Boitier v2 noir.stl"; r platine "2. Platine Pi rouge.stl"; r couvercle "3. Couvercle ventilateur rouge.stl"; \
+	  r gabarit_percage "4. Gabarit percage demi-plaque rouge.stl"; \
+	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl ensemble.scad && \
+	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf ensemble.scad'
+	python3 -I scripts/tools/3mf_opaque.py impression-3d/boitier-reef-pi-v2/stl/assemblage.3mf
 	@mkdir -p impression-3d/roller-filter-triangle/stl
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/roller-filter-triangle openscad/openscad:dev sh -c '\
 	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" $$3 -o "stl/$$2" filter-triangle.scad || exit 1; }; \
