@@ -160,8 +160,10 @@ check("LED d'urgence : état JSON", st == 200 and '"level"' in body and '"tasks"
 # Home Assistant : état en lecture seule protégé par le jeton
 st, body, _ = fetch("/configuration")
 ha = re.search(r'id="ha-token" class="form-control ha-token" readonly value="([0-9a-f]+)"', body)
-st, body, _ = fetch("/api/etat?token=mauvais")
+st, body, _ = fetch("/api/etat", headers={"Authorization": "Bearer mauvais"})
 check("API Home Assistant : jeton invalide refusé", st == 401, f"{st}")
+st, body, _ = fetch("/api/etat?token=" + (ha.group(1) if ha else ""))
+check("API Home Assistant : jeton dans l'URL refusé (il finirait dans les logs)", st == 401, f"{st}")
 st, body, _ = fetch("/api/etat", headers={"Authorization": "Bearer " + (ha.group(1) if ha else "")})
 check("API Home Assistant : état et phrase", st == 200 and '"speech"' in body, body[:160])
 

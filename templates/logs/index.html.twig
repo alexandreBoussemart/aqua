@@ -34,8 +34,8 @@
                                 <td>{{ mail.id }}</td>
                                 <td>{{ mail.created_at|date_fr }}</td>
                                 <td>{{ mail.sujet }}</td>
-                                {# corps HTML généré par l'application : seules quelques balises de mise en forme sont conservées #}
-                                <td>{{ mail.message|striptags('<p><br><ul><li><b><strong><span>')|raw }}</td>
+                                {# corps HTML généré par l'application : quelques balises de mise en forme et leur style (AppExtension::mailHtml) #}
+                                <td>{{ mail.message|mail_html }}</td>
                             </tr>
                         {% endfor %}
                         </tbody>

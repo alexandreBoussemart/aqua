@@ -5,6 +5,9 @@ framework:
     mailer:
         enabled: false
     default_locale: fr
+    # asset() ajoute ?v=<date de modification> : /build/ peut être mis en cache longtemps par le navigateur (aqua.conf)
+    assets:
+        version_strategy: App\Asset\MtimeVersionStrategy
     # derrière « tailscale serve » (HTTPS https://reef-pi.<tailnet>.ts.net sur le Pi) : les requêtes arrivent du proxy
     # local via la passerelle Docker (172.16.0.0/12) avec X-Forwarded-Proto: https. Les clients du réseau local
     # (192.168.x.x) ne sont pas des proxys de confiance : ils ne peuvent pas usurper ces en-têtes.

@@ -9,6 +9,7 @@ RUN apt-get update \
     && docker-php-ext-install pdo_mysql zip pcntl \
     && apt-mark manual libzip5 \
     && a2enmod rewrite headers \
+    && sed -ri 's/^ServerTokens .*/ServerTokens Prod/; s/^ServerSignature .*/ServerSignature Off/' /etc/apache2/conf-available/security.conf \
     && echo "date.timezone=Europe/Paris" > /usr/local/etc/php/conf.d/tz.ini \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
