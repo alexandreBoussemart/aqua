@@ -3,7 +3,7 @@
 [![CI](https://github.com/alexandreBoussemart/aqua/actions/workflows/ci.yml/badge.svg)](https://github.com/alexandreBoussemart/aqua/actions/workflows/ci.yml)
 
 Un **Raspberry Pi 4** caché sous le meuble d'un récifal de 150 L, et une application web qui le pilote :
-températures, osmolateur, écumeur, pompes doseuses Balling, deux nourrisseurs, filtre à rouleau, 10 prises sur relais,
+températures, osmolateur, écumeur, pompes doseuses Balling, deux nourrisseurs, filtre à rouleau, 15 relais (7 prises 230 V et 8 sorties 12 V),
 alertes mail et iPhone, Home Assistant et « Ok Google ». Tout est fait maison : le logiciel, le câblage et les boîtiers
 imprimés en 3D.
 
@@ -16,9 +16,9 @@ imprimés en 3D.
 | | |
 |---|---|
 | 🌡️ **Surveille** | eau, air et CPU du Pi, niveaux (osmolateur, cuve, écumeur, refuge, 3 bidons Balling), fuite, évaporation, espace disque, alimentation du Pi |
-| ⚙️ **Pilote** | 10 prises 230 V et 6 circuits 12 V : brassage, remontée, chauffage, écumeur, osmolateur, éclairage du refuge, doseuses, nourrisseurs, moteur du filtre |
+| ⚙️ **Pilote** | 15 relais. **7 prises 230 V** : brassage 1 à 3, pompe du refuge, chauffage, écumeur, remontée. **8 sorties 12 V** : pompe de l'osmolateur, éclairage du refuge, moteur du filtre, 3 pompes doseuses, 2 nourrisseurs |
 | 🧪 **Suit** | analyses d'eau (Ca, KH, Mg, densité, NO₃, PO₄, K) avec cibles et tendances, entretien, réserves des bidons et du rouleau de papier |
-| 🔔 **Prévient** | LED d'urgence, To Do list, mails (rapport de 8 h, relances), notifications iPhone (heures calmes), Home Assistant, Google Home |
+| 🔔 **Prévient** | voyant d'urgence dans la barre du haut de l'appli, To Do list, mails (rapport de 8 h, relances), notifications iPhone (heures calmes), Home Assistant, Google Home |
 | 🛡️ **Protège** | sécurités matérielles : relais au repos si le Pi s'arrête, watchdogs de 3 à 15 s, coupure du chauffage, trop-plein du refuge |
 
 ## Visite guidée
@@ -84,7 +84,7 @@ L'appli s'installe sur l'écran d'accueil de l'iPhone et s'ouvre en plein écran
 ## Matériel
 
 - **Raspberry Pi 4** sous Raspberry Pi OS 64 bits, avec Docker.
-- **Modules relais** : 8 relais 230 V pour les prises et 8 relais 12 V.
+- **Relais** : 7 modules 1 relais (JQC3F) pour les prises 1 à 7, et un module 8 relais (HW-281) pour les 8 sorties 12 V. Les prises 8 à 10 sont sans relais, toujours alimentées.
 - **Sondes de température** DS18B20 (1-Wire), avec emplacement réservé pour des sondes pH / ORP (I²C).
 - **Capteurs** : flotteurs, détecteur de fuite, et capteurs de niveau en contact sec.
 - **Boîtier** imprimé en 3D, modélisé en OpenSCAD et paramétrique. Ses 17 connecteurs aviation GX-12 sont numérotés en façade, comme sur les câbles.
