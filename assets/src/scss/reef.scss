@@ -2661,9 +2661,31 @@ html[data-theme="dark"] {
   &.is-alert { background: rgba($coral, 0.14); > .fa { color: $coral; } span { color: $coral-dark; font-weight: 700; } }
   &.is-unknown { background: rgba($muted, 0.12); > .fa { color: $muted; } }
 }
+// alimentation en direct (relue chaque seconde)
+.power-live { border: 1px solid rgba($muted, 0.25); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.power-live-state {
+  display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 6px 16px; font-family: $font-title; font-size: 17px; font-weight: 700;
+  background: rgba($muted, 0.12); color: $muted;
+  &.is-ok { background: rgba($seaweed, 0.14); color: $seaweed; }
+  &.is-alert { background: $coral; color: #fff; animation: power-pulse 1s ease-in-out infinite alternate; }
+}
+@keyframes power-pulse { to { background: $coral-dark; } }
+@media (prefers-reduced-motion: reduce) { .power-live-state.is-alert { animation: none; } }
+.power-live-stats {
+  display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 8px; font-size: 13px; color: $muted;
+  strong { font-family: $font-title; font-size: 16px; color: $ink; margin-left: 4px; }
+}
+.power-live-strip {
+  display: flex; align-items: stretch; gap: 1px; height: 26px; border-radius: 6px; overflow: hidden; background: rgba($muted, 0.08);
+  i { flex: 1 1 0; min-width: 0; background: transparent; }
+  i.ok { background: rgba($seaweed, 0.55); }
+  i.uv { background: $coral; }
+  i.err { background: rgba($muted, 0.5); }
+}
+.power-live-legend { margin: 6px 0 0; font-size: 12px; color: $muted; }
 html[data-theme=dark] {
   .reserve { background: rgba(255, 255, 255, 0.05); &.is-low { background: rgba($coral, 0.16); } }
-  .reserve .reserve-head > strong, .reserve .reserve-head span strong, .pi-health-item strong, .roll-calib p strong, .roll-calib .roll-calib-timer { color: $d-text; }
+  .reserve .reserve-head > strong, .reserve .reserve-head span strong, .pi-health-item strong, .power-live-stats strong, .roll-calib p strong, .roll-calib .roll-calib-timer { color: $d-text; }
 }
 
 // --- Câblage › Connecteurs (GX-12 du boîtier) ------------------------------------------------------

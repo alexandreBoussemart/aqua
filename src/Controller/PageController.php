@@ -55,6 +55,25 @@ final class PageController extends AbstractController
         ]);
     }
 
+    /** Alimentation du Pi en direct (encart de la page Monitoring, relu chaque seconde) : alarme de sous-tension du moment + baisses comptées par le cron. */
+    #[Route('/monitoring/alimentation', name: 'monitoring_power', methods: ['GET'])]
+    public function monitoringPower(\App\Service\PiHealth $health): \Symfony\Component\HttpFoundation\JsonResponse
+    {
+        $h = $health->read();
+        $now = time();
+        $stats = \App\Service\PowerEvents::stats(\App\Service\PowerEvents::load($this->getParameter('kernel.project_dir') . '/var/state/sante-pi.json'), $now);
+
+        return $this->json([
+            'available' => $h['available'],
+            'now' => $h['undervoltage_now'],
+            'cpu' => $h['cpu'],
+            'hour' => $stats['hour'],
+            'boot' => $stats['boot'],
+            'last' => $stats['last'] === null ? null : ($now - $stats['last'] < 86400 ? date('H:i:s', $stats['last']) : date('d/m/Y H:i', $stats['last'])),
+            'ago' => $stats['last'] === null ? null : $now - $stats['last'],
+        ]);
+    }
+
     #[Route('/cablage-gpio', name: 'gpio_legacy', methods: ['GET'])]
     public function gpioLegacy(): Response
     {

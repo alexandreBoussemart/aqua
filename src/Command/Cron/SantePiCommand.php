@@ -4,6 +4,7 @@ namespace App\Command\Cron;
 
 use App\Domain\Equipment as E;
 use App\Service\PiHealth;
+use App\Service\PowerEvents;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -22,8 +23,8 @@ final class SantePiCommand extends Command
 
     /** @var \Closure(): int */
     private \Closure $clock;
-    /** dernière sous-tension (timestamp) quand aucun fichier n'est configuré (tests) */
-    private ?int $lastUndervoltage = null;
+    /** @var array<string, mixed> données de var/state/sante-pi.json quand aucun fichier n'est configuré (tests) */
+    private array $memory = [];
 
     public function __construct(
         private readonly CronTools $t,
@@ -57,10 +58,12 @@ final class SantePiCommand extends Command
     {
         $h = $this->health->read();
         $now = ($this->clock)();
-        if ($h['undervoltage']) {
-            $this->setLast($now);
+        $data = PowerEvents::record($this->load(), $h['undervoltage_now'], $now, PowerEvents::bootTime($now));
+        if ($h['undervoltage'] && !$h['undervoltage_now']) {
+            $data['last_undervoltage'] = $now;       // drapeau « depuis le démarrage » de get_throttled
         }
-        $last = $this->getLast();
+        $this->save($data);
+        $last = isset($data['last_undervoltage']) ? (int)$data['last_undervoltage'] : null;
         $recent = $last !== null && $now - $last < self::RECENT_HOURS * 3600;
         $cpu = $h['cpu'] === null ? '' : sprintf(', CPU %s °C', number_format($h['cpu'], 1, ',', ''));
         [$value, $error, $message] = match (true) {
@@ -76,32 +79,23 @@ final class SantePiCommand extends Command
         return $message;
     }
 
-    /** Dernière sous-tension vue (timestamp), pour la page Monitoring. */
-    public function lastUndervoltage(): ?int
+    /** @return array<string, mixed> */
+    private function load(): array
     {
-        return $this->getLast();
+        return $this->stateFile === '' ? $this->memory : PowerEvents::load($this->stateFile);
     }
 
-    private function getLast(): ?int
+    /** @param array<string, mixed> $data */
+    private function save(array $data): void
     {
         if ($this->stateFile === '') {
-            return $this->lastUndervoltage;
-        }
-        $data = is_file($this->stateFile) ? json_decode((string)@file_get_contents($this->stateFile), true) : null;
-
-        return is_array($data) && isset($data['last_undervoltage']) ? (int)$data['last_undervoltage'] : null;
-    }
-
-    private function setLast(int $timestamp): void
-    {
-        if ($this->stateFile === '') {
-            $this->lastUndervoltage = $timestamp;
+            $this->memory = $data;
 
             return;
         }
         if (!is_dir(dirname($this->stateFile))) {
             @mkdir(dirname($this->stateFile), 0775, true);
         }
-        file_put_contents($this->stateFile, json_encode(['last_undervoltage' => $timestamp]));
+        file_put_contents($this->stateFile, json_encode($data));
     }
 }

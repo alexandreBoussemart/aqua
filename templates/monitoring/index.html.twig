@@ -37,6 +37,17 @@
                                 <span>{{ health.cpu is null ? 'CPU illisible' : 'CPU ' ~ health.cpu|number_format(1, ',', '') ~ ' °C' }}{{ health.overheating ? (health.overheating_now ? ' · bridé en ce moment' : ' · bridé depuis le démarrage') : (health.cpu is not null ? ' · bridage à ' ~ hot|number_format(0) ~ ' °C' : '') }}</span></div>
                         </div>
                     </div>
+                    <div class="power-live" id="power-live" data-url="{{ path('monitoring_power') }}">
+                        <div class="power-live-state is-unknown"><i class="fa fa-bolt"></i> <span>Alimentation en direct…</span></div>
+                        <div class="power-live-stats">
+                            <span>Baisses de tension <small>dernière heure</small> <strong data-k="hour">–</strong></span>
+                            <span><small>depuis le démarrage du Pi</small> <strong data-k="boot">–</strong></span>
+                            <span><small>dernière</small> <strong data-k="last">–</strong></span>
+                            <span><small>CPU</small> <strong data-k="cpu">–</strong></span>
+                        </div>
+                        <div class="power-live-strip" title="Les 5 dernières minutes, une barre par seconde : rouge = sous-tension (moins de ~4,63 V à l'entrée du Pi)"></div>
+                        <p class="power-live-legend">5 dernières minutes, une barre par seconde (depuis l'ouverture de la page) · rouge = sous-tension. Le Pi 4 ne mesure pas sa tension en volts : seulement « sous ~4,63 V ou non ».</p>
+                    </div>
                     <p class="info"><i class="fa fa-info-circle"></i> Une alimentation trop faible (ou un câble USB trop fin) provoque plantages et cartes SD abîmées : utiliser l'alimentation officielle 5,1 V 3 A.
                         Surveillée toutes les 2 s ; une sous-tension reste signalée 24 h.{% if health_state %} État : {{ health_state.message|split(' - ')|slice(1)|join(' - ') }}.{% endif %}</p>
                 </div>
@@ -56,4 +67,39 @@
             </div>
         </div>
     </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+    // Alimentation en direct : relue chaque seconde (route monitoring_power), frise des 5 dernières minutes.
+    document.addEventListener('DOMContentLoaded', function () {
+        var box = document.getElementById('power-live');
+        if (!box) { return; }
+        var state = box.querySelector('.power-live-state'), label = state.querySelector('span'), strip = box.querySelector('.power-live-strip'), max = 300;
+        for (var i = 0; i < max; i++) { strip.appendChild(document.createElement('i')); }
+        function set(k, v) { box.querySelector('[data-k="' + k + '"]').textContent = v; }
+        function show(cls, text, bar) {
+            state.className = 'power-live-state ' + cls;
+            label.textContent = text;
+            strip.removeChild(strip.firstChild);
+            var b = document.createElement('i'); b.className = bar; strip.appendChild(b);
+        }
+        function tick() {
+            fetch(box.dataset.url, {headers: {'X-Requested-With': 'XMLHttpRequest'}, cache: 'no-store'})
+                .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+                .then(function (d) {
+                    if (!d.available) { show('is-unknown', 'Non disponible (pas un Raspberry Pi)', ''); }
+                    else { show(d.now ? 'is-alert' : 'is-ok', d.now ? 'SOUS-TENSION en ce moment' : 'Tension normale', d.now ? 'uv' : 'ok'); }
+                    set('hour', d.hour);
+                    set('boot', d.boot);
+                    set('last', d.last === null ? 'aucune' : d.last + (d.ago < 3600 ? ' (il y a ' + (d.ago < 60 ? d.ago + ' s' : Math.round(d.ago / 60) + ' min') + ')' : ''));
+                    set('cpu', d.cpu === null ? '–' : d.cpu.toFixed(1).replace('.', ',') + ' °C');
+                })
+                .catch(function () { show('is-unknown', 'Pi injoignable', 'err'); })
+                .finally(function () { if (!document.hidden) { setTimeout(tick, 1000); } else { setTimeout(tick, 5000); } });
+        }
+        tick();
+    });
+    </script>
 {% endblock %}

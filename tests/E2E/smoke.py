@@ -156,6 +156,8 @@ check("notification iPhone : sujet invalide refusé", st == 400 and "Sujet inval
 
 st, body, _ = fetch("/urgence")
 check("LED d'urgence : état JSON", st == 200 and '"level"' in body and '"tasks"' in body, body[:120])
+st, body, _ = fetch("/monitoring/alimentation")
+check("Monitoring : alimentation en direct (JSON)", st == 200 and '"now"' in body and '"boot"' in body, body[:120])
 
 # Home Assistant : état en lecture seule protégé par le jeton
 st, body, _ = fetch("/configuration")
