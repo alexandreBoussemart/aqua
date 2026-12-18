@@ -14,8 +14,8 @@ Toutes les pièces à imprimer de l'installation. Chaque dossier a la même orga
 
 | Dossier | Contenu |
 |---|---|
-| [`boitier-reef-pi/`](boitier-reef-pi/README.md) | boîtier des 16 connecteurs GX-12 avec le Raspberry Pi 4, le convertisseur 5 V et un ventilateur dedans |
-| [`boitier-reef-pi-v2/`](boitier-reef-pi-v2/README.md) | **version compacte** du boîtier (150 × 80 × 102, ≈ 1,2 L au lieu de 2,9) : 17 GX-12 dans le fond imprimé (numéros seuls), entrée 12 V sur le flanc, module relais puis platine du Pi en couches, ventilateur sur le couvercle arrière, sans carte en T |
+| [`boitier-myreefpi/`](boitier-myreefpi/README.md) | boîtier des 16 connecteurs GX-12 avec le Raspberry Pi 4, le convertisseur 5 V et un ventilateur dedans |
+| [`boitier-myreefpi-v2/`](boitier-myreefpi-v2/README.md) | **version compacte** du boîtier (150 × 80 × 102, ≈ 1,2 L au lieu de 2,9) : 17 GX-12 dans le fond imprimé (numéros seuls), entrée 12 V sur le flanc, module relais puis platine du Pi en couches, ventilateur sur le couvercle arrière, sans carte en T |
 | [`roller-filter-triangle/`](roller-filter-triangle/README.md) | filtre à rouleau 113 mm replié en triangle pour la décante 23 × 32 cm (noms de fichiers en anglais) |
 | [`feeder/`](feeder/README.md) | nourrisseur automatique à disque doseur, hors de l'aquarium |
 | [`osmolateur/`](osmolateur/README.md) | support réglable des 2 flotteurs de l'osmolateur, sur la vitre de la décante |

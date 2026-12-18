@@ -101,7 +101,7 @@ final class ConfigurationController extends AbstractController
             'encryptions' => MailSettings::ENCRYPTIONS,
             'push' => ['token' => ''] + $pushConfig->settings(),
             'push_has_token' => $pushConfig->settings()['token'] !== '',
-            'push_topic_suggestion' => 'aqua-' . bin2hex(random_bytes(8)),
+            'push_topic_suggestion' => 'myreefpi-' . bin2hex(random_bytes(8)),
             'alert_levels' => $pushConfig->levels(),
             'alert_sources' => AlertLevels::SOURCES,
             'level_labels' => array_map(fn(array $l) => $l['label'], AlertLevels::LEVELS),

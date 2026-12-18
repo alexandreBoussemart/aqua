@@ -18,7 +18,7 @@
 // vers la façade (z = D). p = profondeur comptée depuis la face avant (z = D − p). Chaque pièce est dessinée en
 // place et tournée pour l'impression à l'export (piece = …).
 //
-// Rendu des STL : make impression-3d → impression-3d/boitier-reef-pi-v2/stl/
+// Rendu des STL : make impression-3d → impression-3d/boitier-myreefpi-v2/stl/
 // piece = "boitier" | "couvercle" | "platine" | "gabarit_percage" | "tout" (ensemble posé, sans le couvercle) |
 //         "tout_couvercle" (avec le couvercle et son ventilateur) | "plan_facade" (2D)
 

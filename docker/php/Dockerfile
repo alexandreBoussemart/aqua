@@ -13,11 +13,11 @@ RUN apt-get update \
     && echo "date.timezone=Europe/Paris" > /usr/local/etc/php/conf.d/tz.ini \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-COPY docker/php/aqua.conf /etc/apache2/conf-enabled/aqua.conf
-COPY docker/php/entrypoint.sh /usr/local/bin/aqua-entrypoint
+COPY docker/php/myreefpi.conf /etc/apache2/conf-enabled/myreefpi.conf
+COPY docker/php/entrypoint.sh /usr/local/bin/myreefpi-entrypoint
 ENV TZ=Europe/Paris PYTHONUNBUFFERED=1
-WORKDIR /var/www/html/aqua
-ENTRYPOINT ["aqua-entrypoint"]
+WORKDIR /var/www/html/myreefpi
+ENTRYPOINT ["myreefpi-entrypoint"]
 CMD ["apache2-foreground"]
 
 # --- développement local -------------------------------------------------------

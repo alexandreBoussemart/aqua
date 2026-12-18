@@ -145,7 +145,7 @@ check("AJAX température eau", st == 200 and "°C" in body, body[:60])
 st, body, _ = fetch("/crons/run", {"file": "app:cron:timer"}, hdr)
 check("AJAX run cron", st == 200 and "Erreur" not in body, body[:120])
 # mail de test (Mailpit) : le formulaire des notifications n'est pas enregistré, pour ne pas modifier la config locale
-MAIL = {"mail_host": "mailpit", "mail_port": "1025", "mail_encryption": "none", "mail_from_email": "e2e@aqua.test", "mail_to_email": "local@aqua.test"}
+MAIL = {"mail_host": "mailpit", "mail_port": "1025", "mail_encryption": "none", "mail_from_email": "e2e@myreefpi.test", "mail_to_email": "local@myreefpi.test"}
 st, body, _ = fetch("/configuration/mail/test", MAIL, hdr)
 check("AJAX mail de test", st == 200 and '"ok":true' in body, body[:160])
 st, body, _ = fetch("/configuration/mail/test", dict(MAIL, mail_to_email="pas-une-adresse"), hdr)

@@ -1,50 +1,52 @@
+# nom du projet Docker fixe (volumes myreefpi_*), quel que soit le nom du dossier
+name: myreefpi
 services:
   web:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
       target: dev
-    container_name: aqua-web
+    container_name: myreefpi-web
     ports:
       - "8080:80"
     volumes:
-      - ./:/var/www/html/aqua
-      - ./docker/config.docker.json:/var/www/html/aqua/config.json:ro
+      - ./:/var/www/html/myreefpi
+      - ./docker/config.docker.json:/var/www/html/myreefpi/config.json:ro
       - ./docker/sensors:/opt/sensors
       - ./docker/gpio:/opt/gpio
-      # HTTPS local : https://reef-pi.app.local (certificat : make certs)
-      - ./docker/php/aqua-ssl.conf:/etc/apache2/conf-enabled/aqua-ssl.conf:ro
-      - ./docker/certs:/etc/aqua-certs:ro
+      # HTTPS local : https://myreefpi.app.local (certificat : make certs)
+      - ./docker/php/myreefpi-ssl.conf:/etc/apache2/conf-enabled/myreefpi-ssl.conf:ro
+      - ./docker/certs:/etc/myreefpi-certs:ro
     environment:
       TZ: Europe/Paris
     networks: [default, traefik]
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/aqua/login"]
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/login"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 20s
     labels:
-      # Traefik (projet OUTILS/TRAEFIKV2) relaie le TLS de reef-pi.app.local tel quel vers Apache:443
+      # Traefik (projet OUTILS/TRAEFIKV2) relaie le TLS de myreefpi.app.local tel quel vers Apache:443
       - traefik.enable=true
       - traefik.docker.network=traefik
-      - traefik.tcp.routers.aqua.rule=HostSNI(`reef-pi.app.local`)
-      - traefik.tcp.routers.aqua.entrypoints=https
-      - traefik.tcp.routers.aqua.tls.passthrough=true
-      - traefik.tcp.services.aqua.loadbalancer.server.port=443
+      - traefik.tcp.routers.myreefpi.rule=HostSNI(`myreefpi.app.local`)
+      - traefik.tcp.routers.myreefpi.entrypoints=https
+      - traefik.tcp.routers.myreefpi.tls.passthrough=true
+      - traefik.tcp.services.myreefpi.loadbalancer.server.port=443
     depends_on:
       db:
         condition: service_healthy
       mailpit:
         condition: service_started
 
-  # Planificateur unique : remplace la crontab (planification modifiable sur /aqua/crons)
+  # Planificateur unique : remplace la crontab (planification modifiable sur /crons)
   scheduler:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
       target: dev
-    container_name: aqua-scheduler
+    container_name: myreefpi-scheduler
     command: ["php", "bin/console", "app:scheduler:work"]
     # mini-init (tini) en PID 1 : sans lui, le noyau ignore le SIGALRM du chien de garde (PID 1 protégé)
     init: true
@@ -57,8 +59,8 @@ services:
       retries: 3
       start_period: 30s
     volumes:
-      - ./:/var/www/html/aqua
-      - ./docker/config.docker.json:/var/www/html/aqua/config.json:ro
+      - ./:/var/www/html/myreefpi
+      - ./docker/config.docker.json:/var/www/html/myreefpi/config.json:ro
       - ./docker/sensors:/opt/sensors
       - ./docker/gpio:/opt/gpio
     environment:
@@ -75,7 +77,7 @@ services:
       context: .
       dockerfile: docker/php/Dockerfile
       target: dev
-    container_name: aqua-mqtt
+    container_name: myreefpi-mqtt
     command: ["php", "bin/console", "app:mqtt:bridge"]
     init: true
     restart: unless-stopped
@@ -86,8 +88,8 @@ services:
       retries: 3
       start_period: 30s
     volumes:
-      - ./:/var/www/html/aqua
-      - ./docker/config.docker.json:/var/www/html/aqua/config.json:ro
+      - ./:/var/www/html/myreefpi
+      - ./docker/config.docker.json:/var/www/html/myreefpi/config.json:ro
       - ./docker/sensors:/opt/sensors
       - ./docker/gpio:/opt/gpio
     environment:
@@ -102,7 +104,7 @@ services:
   # du broker dans Configuration › Notifications pour essayer le pont en local
   mosquitto:
     image: eclipse-mosquitto:2
-    container_name: aqua-mosquitto
+    container_name: myreefpi-mosquitto
     command: ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
     ports:
       - "1883:1883"
@@ -114,7 +116,7 @@ services:
       context: .
       dockerfile: docker/php/Dockerfile
       target: dev
-    container_name: aqua-gpio
+    container_name: myreefpi-gpio
     command: ["python3", "scripts/gpio_service.py"]
     init: true
     restart: unless-stopped
@@ -128,7 +130,7 @@ services:
       retries: 3
       start_period: 10s
     volumes:
-      - ./:/var/www/html/aqua
+      - ./:/var/www/html/myreefpi
       - ./docker/gpio:/opt/gpio
       - ./docker/python:/opt/fake_python:ro
     environment:
@@ -136,10 +138,10 @@ services:
 
   db:
     image: mariadb:11.8
-    container_name: aqua-db
+    container_name: myreefpi-db
     environment:
       MARIADB_ROOT_PASSWORD: root
-      MARIADB_DATABASE: aqua
+      MARIADB_DATABASE: myreefpi
       TZ: Europe/Paris
     ports:
       - "3307:3306"
@@ -154,7 +156,7 @@ services:
 
   phpmyadmin:
     image: phpmyadmin:5.2
-    container_name: aqua-pma
+    container_name: myreefpi-pma
     ports:
       - "8081:80"
     environment:
@@ -166,7 +168,7 @@ services:
 
   mailpit:
     image: axllent/mailpit:latest
-    container_name: aqua-mailpit
+    container_name: myreefpi-mailpit
     ports:
       - "8025:8025"
     environment:

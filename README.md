@@ -1,6 +1,6 @@
 # MyReefPi — supervision d'aquarium récifal
 
-[![CI](https://github.com/alexandreBoussemart/aqua/actions/workflows/ci.yml/badge.svg)](https://github.com/alexandreBoussemart/aqua/actions/workflows/ci.yml)
+[![CI](https://github.com/alexandreBoussemart/myreefpi/actions/workflows/ci.yml/badge.svg)](https://github.com/alexandreBoussemart/myreefpi/actions/workflows/ci.yml)
 
 Un **Raspberry Pi 4** caché sous le meuble d'un récifal de 150 L, et une application web qui le pilote :
 températures, osmolateur, écumeur, pompes doseuses Balling, deux nourrisseurs, filtre à rouleau, 15 relais (7 prises 230 V et 8 sorties 12 V),
@@ -89,7 +89,7 @@ L'appli s'installe sur l'écran d'accueil de l'iPhone et s'ouvre en plein écran
 - **Capteurs** : flotteurs, détecteur de fuite, et capteurs de niveau en contact sec.
 - **Boîtier** imprimé en 3D, modélisé en OpenSCAD et paramétrique. Ses 17 connecteurs aviation GX-12 sont numérotés en façade, comme sur les câbles.
 
-![Boîtier MyReefPi v2](impression-3d/boitier-reef-pi-v2/apercu.png)
+![Boîtier MyReefPi v2](impression-3d/boitier-myreefpi-v2/apercu.png)
 
 Les pièces imprimées sont dans [`impression-3d/`](impression-3d/README.md) : boîtier, nourrisseur, filtre à rouleau, osmolateur et supports de sondes.
 

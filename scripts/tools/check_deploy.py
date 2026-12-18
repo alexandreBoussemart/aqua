@@ -8,7 +8,7 @@
    confirmation « oui » demandée (le câblage doit être refait AVANT : ex. le flotteur de la cuve passé de la broche 8
    à la broche 28, sinon la sortie du relais 15 serait court-circuitée).
 
-Usage : python3 scripts/tools/check_deploy.py pi@192.168.1.16 aqua
+Usage : python3 scripts/tools/check_deploy.py pi@192.168.1.16 myreefpi
 Passer outre (à vos risques) : SKIP_DEPLOY_CHECKS=1 make deploy
 """
 import json
@@ -17,7 +17,7 @@ import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-SEP = '---AQUA-SEP---'
+SEP = '---MYREEFPI-SEP---'
 
 
 def boot_lines(cfg):

@@ -1,6 +1,6 @@
 # Nourrisseur automatique (à imprimer)
 
-Nourrisseur à **disque doseur** pour l'appli AQUA (relais 14 « nourrisseur », moteur 12 V, page **Nourrissage**),
+Nourrisseur à **disque doseur** pour l'appli MyReefPi (relais 14 « nourrisseur », moteur 12 V, page **Nourrissage**),
 accroché par une pince sur une vitre de l'aquarium (vitre de côté, 8 mm, sans renfort). Fait pour distribuer de
 **très petites quantités** de granulés.
 
@@ -148,7 +148,7 @@ d'impression (haut sur le plateau), plafond des rainures à plat ; dôme du couv
 
 `nourrisseur.scad` (OpenSCAD) : `vitre` (épaisseur), `poche_d` / `poches_n` (alvéoles), forme d'œuf (`oeuf_r`, `oeuf_h`,
 `tremie_haut` = contenance, `oeuf_haut`, `socle_rb`, `conge`), bague (`anneau_h`, `cannelures`), décor (`scene_recif()`,
-`relief_ep`, modules de `../boitier-reef-pi/decor.scad`), verrou (`ergots_a`, `ergots_l`, `verrou_rot`, `verrou_*`),
+`relief_ep`, modules de `../boitier-myreefpi/decor.scad`), verrou (`ergots_a`, `ergots_l`, `verrou_rot`, `verrou_*`),
 `fenetre_a` (ouverture de la fenêtre), cotes du moteur, potence (`angle_chute`, `x_ext` / `z_vitre` : position de la
 vitre sous le socle, `jambe`, `serrage`), couvercle (`portee`, `siege`, `emboitement`, `detrompeur`, `ouverture_r`, `fente`), `poisson_l` / `relief` (poisson du capuchon,
 dessiné d'après `svg/`, copie des formes de `public/build/img/clownfish.svg`). `piece = "coupe"` : vue en coupe,

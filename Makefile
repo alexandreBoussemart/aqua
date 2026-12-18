@@ -1,11 +1,11 @@
-# Raccourcis Docker du projet Aqua — `make` ou `make help` pour la liste.
+# Raccourcis Docker du projet MyReefPi — `make` ou `make help` pour la liste.
 # Local : docker-compose.yml · Raspberry : make pi-<cible> (docker-compose.pi.yml)
 
 DC      := docker compose
 DC_PI   := docker compose -f docker-compose.pi.yml
 TTY     := $(shell [ -t 0 ] && echo -t)   # -t seulement dans un terminal interactif
-EXEC    := docker exec -i $(TTY) aqua-web
-EXEC_T  := docker exec aqua-web
+EXEC    := docker exec -i $(TTY) myreefpi-web
+EXEC_T  := docker exec myreefpi-web
 CONSOLE := $(EXEC) php bin/console
 URL     ?= http://localhost:8080
 
@@ -19,7 +19,7 @@ URL     ?= http://localhost:8080
 help: ## Affiche cette aide
 	@awk 'BEGIN {FS = ":.*## "} /^##@/ {printf "\n\033[1m%s\033[0m\n", substr($$0, 5)} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo ""
-	@echo "  App : https://reef-pi.app.local/ ou $(URL)/ (admin / admin) · phpMyAdmin : http://localhost:8081 · Mailpit : http://localhost:8025"
+	@echo "  App : https://myreefpi.app.local/ ou $(URL)/ (admin / admin) · phpMyAdmin : http://localhost:8081 · Mailpit : http://localhost:8025"
 
 ##@ Conteneurs
 up: ## Construit et démarre tout (web, scheduler, gpio, db, phpmyadmin, mailpit)
@@ -33,22 +33,22 @@ restart: ## Redémarre web + scheduler + pont MQTT
 reset: ## ⚠ Supprime la BDD locale et repart du dump (+ migrations)
 	$(DC) down -v
 	$(DC) up -d --build
-	@echo "Attente de la BDD…"; until docker exec aqua-db healthcheck.sh --connect --innodb_initialized >/dev/null 2>&1; do sleep 2; done
+	@echo "Attente de la BDD…"; until docker exec myreefpi-db healthcheck.sh --connect --innodb_initialized >/dev/null 2>&1; do sleep 2; done
 	$(EXEC_T) php bin/console app:db:migrate
-certs: ## Génère le certificat HTTPS local (mkcert) pour https://reef-pi.app.local
-	mkcert -cert-file docker/certs/reef-pi.app.local.pem -key-file docker/certs/reef-pi.app.local-key.pem reef-pi.app.local
+certs: ## Génère le certificat HTTPS local (mkcert) pour https://myreefpi.app.local
+	mkcert -cert-file docker/certs/myreefpi.app.local.pem -key-file docker/certs/myreefpi.app.local-key.pem myreefpi.app.local
 build: ## Reconstruit les images sans cache
 	$(DC) build --no-cache
 ps: ## État des conteneurs
 	$(DC) ps
 logs: ## Suit les logs du planificateur (crons)
-	docker logs -f aqua-scheduler
+	docker logs -f myreefpi-scheduler
 logs-web: ## Suit les logs Apache/PHP
-	docker logs -f aqua-web
+	docker logs -f myreefpi-web
 logs-gpio: ## Suit les logs du service GPIO (relais, coupures de sécurité)
-	docker logs -f aqua-gpio
+	docker logs -f myreefpi-gpio
 logs-mqtt: ## Suit les logs du pont MQTT vers Home Assistant (connexion, commandes reçues)
-	docker logs -f aqua-mqtt
+	docker logs -f myreefpi-mqtt
 shell: ## Shell dans le conteneur web
 	$(EXEC) bash
 
@@ -66,7 +66,7 @@ crons: ## Liste les crons disponibles
 gpio: ## Service GPIO : état (make gpio) ou pilotage (make gpio a="on refuge_eclairage")
 	$(CONSOLE) app:gpio $(a)
 composer: ## Composer : make composer c="require foo/bar"
-	docker exec -i $(TTY) -e COMPOSER_ALLOW_SUPERUSER=1 aqua-web composer $(c)
+	docker exec -i $(TTY) -e COMPOSER_ALLOW_SUPERUSER=1 myreefpi-web composer $(c)
 cc: ## Vide le cache Symfony
 	$(CONSOLE) cache:clear
 
@@ -84,9 +84,9 @@ lint: ## Vérifie Twig, YAML et le conteneur Symfony
 	$(EXEC_T) php bin/console lint:yaml config
 	$(EXEC_T) php bin/console lint:container
 e2e: ## Test de bout en bout (pages, formulaires, CSRF…) puis suppression des mesures qu'il a créées : make e2e [URL=…]
-	@since=$$(docker exec aqua-db date '+%F %T'); status=0; \
+	@since=$$(docker exec myreefpi-db date '+%F %T'); status=0; \
 	python3 tests/E2E/smoke.py $(URL) || status=$$?; \
-	for t in $(E2E_TABLES); do docker exec aqua-db mariadb -uroot -proot aqua -e "DELETE FROM $$t WHERE created_at >= '$$since'" 2>/dev/null; done; \
+	for t in $(E2E_TABLES); do docker exec myreefpi-db mariadb -uroot -proot myreefpi -e "DELETE FROM $$t WHERE created_at >= '$$since'" 2>/dev/null; done; \
 	echo "Données de test supprimées (créées depuis $$since)."; exit $$status
 
 CI_COMPOSE := docker compose -f docker-compose.ci.yml
@@ -96,8 +96,8 @@ e2e-ci: ## Test de bout en bout dans un environnement neuf, comme la CI GitHub (
 	$(CI_COMPOSE) up -d --build
 	$(CI_COMPOSE) exec -T web php bin/console app:db:migrate
 	$(CI_COMPOSE) exec -T web php bin/console app:status:sync
-	@for i in $$(seq 1 30); do curl -fsS -o /dev/null http://localhost:8090/aqua/login && break; sleep 2; done
-	@status=0; python3 tests/E2E/smoke.py http://localhost:8090/aqua || status=$$?; $(CI_COMPOSE) down -v; exit $$status
+	@for i in $$(seq 1 30); do curl -fsS -o /dev/null http://localhost:8090/myreefpi/login && break; sleep 2; done
+	@status=0; python3 tests/E2E/smoke.py http://localhost:8090/myreefpi || status=$$?; $(CI_COMPOSE) down -v; exit $$status
 
 ##@ Front
 css: ## Compile le SCSS (public/build/css)
@@ -106,23 +106,23 @@ css-watch: ## Recompile le SCSS à chaque modification
 	$(DC) run --rm assets --watch
 
 ##@ Impression 3D
-impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (impression-3d/boitier-reef-pi, boitier-reef-pi-v2, roller-filter-triangle, feeder, osmolateur, sondes-temperature, refuge) + ensemble monté (stl/assemblage.stl / .3mf)
-	@mkdir -p impression-3d/boitier-reef-pi/stl
-	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/boitier-reef-pi openscad/openscad:dev sh -c '\
+impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (impression-3d/boitier-myreefpi, boitier-myreefpi-v2, roller-filter-triangle, feeder, osmolateur, sondes-temperature, refuge) + ensemble monté (stl/assemblage.stl / .3mf)
+	@mkdir -p impression-3d/boitier-myreefpi/stl
+	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/boitier-myreefpi openscad/openscad:dev sh -c '\
 	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$2\"" -o "stl/$$3" $$1.scad || exit 1; }; \
 	  r boitier-connecteurs boitier "1. Boitier connecteurs noir.stl"; r boitier-connecteurs couvercle "2. Couvercle connecteurs rouge.stl"; \
 	  r boitier-connecteurs support_gpio "3. Support GPIO rouge.stl"; r boitier-connecteurs etagere_relais "4. Etagere relais et Pi rouge.stl"; r boitier-connecteurs gabarit_percage "5. Gabarit percage plaque rouge.stl"; \
 	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl ensemble.scad && \
 	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf ensemble.scad'
-	python3 -I scripts/tools/3mf_opaque.py impression-3d/boitier-reef-pi/stl/assemblage.3mf
-	@mkdir -p impression-3d/boitier-reef-pi-v2/stl
-	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/boitier-reef-pi-v2 openscad/openscad:dev sh -c '\
+	python3 -I scripts/tools/3mf_opaque.py impression-3d/boitier-myreefpi/stl/assemblage.3mf
+	@mkdir -p impression-3d/boitier-myreefpi-v2/stl
+	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/boitier-myreefpi-v2 openscad/openscad:dev sh -c '\
 	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" -o "stl/$$2" boitier-v2.scad || exit 1; }; \
 	  r boitier "1. Boitier v2 noir.stl"; r platine "2. Platine Pi rouge.stl"; r couvercle "3. Couvercle ventilateur rouge.stl"; \
 	  r gabarit_percage "4. Gabarit percage demi-plaque rouge.stl"; \
 	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl ensemble.scad && \
 	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf ensemble.scad'
-	python3 -I scripts/tools/3mf_opaque.py impression-3d/boitier-reef-pi-v2/stl/assemblage.3mf
+	python3 -I scripts/tools/3mf_opaque.py impression-3d/boitier-myreefpi-v2/stl/assemblage.3mf
 	@mkdir -p impression-3d/roller-filter-triangle/stl
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/roller-filter-triangle openscad/openscad:dev sh -c '\
 	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" $$3 -o "stl/$$2" filter-triangle.scad || exit 1; }; \
@@ -181,8 +181,8 @@ impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (i
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/refuge/stl/assemblage.3mf
 
 ##@ Base de données
-db: ## Client MariaDB dans le conteneur (base aqua)
-	docker exec -i $(TTY) aqua-db mariadb -uroot -proot aqua
+db: ## Client MariaDB dans le conteneur (base myreefpi)
+	docker exec -i $(TTY) myreefpi-db mariadb -uroot -proot myreefpi
 pma: ## Ouvre phpMyAdmin
 	open http://localhost:8081
 mail: ## Ouvre Mailpit
@@ -190,7 +190,7 @@ mail: ## Ouvre Mailpit
 
 ##@ Raspberry (docker-compose.pi.yml, à lancer sur le Pi)
 PI     ?= pi@192.168.1.16
-PI_DIR ?= aqua
+PI_DIR ?= myreefpi
 deploy: ## Depuis le Mac : vérifie config.txt et le brochage du Pi, puis make pi-deploy par SSH : make deploy [PI=pi@… PI_DIR=…]
 	@python3 scripts/tools/check_deploy.py '$(PI)' '$(PI_DIR)'
 	ssh -t $(PI) 'cd $(PI_DIR) && make pi-deploy'
@@ -198,7 +198,7 @@ pi-deploy: ## Sur le Pi : récupère le code, reconstruit, attend les healthchec
 	@test -z "$$(git status --porcelain --untracked-files=no)" || { echo "Modifications locales sur le Pi : déploiement annulé (git status)."; exit 1; }
 	git pull --ff-only
 	$(DC_PI) build
-	@# var/ est un volume (aqua_var) : il masque le cache Symfony de la nouvelle image, on le reconstruit avant de démarrer
+	@# var/ est un volume (var_data) : il masque le cache Symfony de la nouvelle image, on le reconstruit avant de démarrer
 	$(DC_PI) run --rm --no-deps -T web php bin/console cache:clear
 	$(DC_PI) up -d --wait
 	$(DC_PI) exec -T web php bin/console app:db:migrate

@@ -1,6 +1,6 @@
 # Test de bout en bout dans la CI GitHub (et en local : make e2e-ci) : appli complète sans Traefik ni certificat,
 # base de test docker/ci/initdb (structure + configuration, sans données ni secrets), faux GPIO, Mailpit.
-name: aqua-ci
+name: myreefpi-ci
 services:
   web:
     build:
@@ -10,9 +10,9 @@ services:
     ports:
       - "8090:80"
     volumes:
-      - ./:/var/www/html/aqua
-      - ./docker/config.docker.json:/var/www/html/aqua/config.json:ro
-      - ci_var:/var/www/html/aqua/var   # état et interrupteurs à part : n'interfère pas avec l'environnement local
+      - ./:/var/www/html/myreefpi
+      - ./docker/config.docker.json:/var/www/html/myreefpi/config.json:ro
+      - ci_var:/var/www/html/myreefpi/var   # état et interrupteurs à part : n'interfère pas avec l'environnement local
       - ./docker/sensors:/opt/sensors
       - ./docker/gpio:/opt/gpio
     environment:
@@ -29,8 +29,8 @@ services:
     command: ["python3", "scripts/gpio_service.py"]
     init: true
     volumes:
-      - ./:/var/www/html/aqua
-      - ci_var:/var/www/html/aqua/var
+      - ./:/var/www/html/myreefpi
+      - ci_var:/var/www/html/myreefpi/var
       - ./docker/gpio:/opt/gpio
       - ./docker/python:/opt/fake_python:ro
     environment:
@@ -40,7 +40,7 @@ services:
     image: mariadb:11.8
     environment:
       MARIADB_ROOT_PASSWORD: root
-      MARIADB_DATABASE: aqua
+      MARIADB_DATABASE: myreefpi
       TZ: Europe/Paris
     volumes:
       - ./docker/ci/initdb:/docker-entrypoint-initdb.d:ro

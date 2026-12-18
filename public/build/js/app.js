@@ -131,7 +131,7 @@
         e.preventDefault();
         var small = document.body.classList.toggle('nav-sm');
         document.body.classList.toggle('nav-md', !small);
-        try { localStorage.setItem('aqua-nav', small ? 'sm' : 'md'); } catch (err) { /* stockage indisponible */ }
+        try { localStorage.setItem('myreefpi-nav', small ? 'sm' : 'md'); } catch (err) { /* stockage indisponible */ }
         window.dispatchEvent(new Event('resize'));
     });
 
@@ -155,12 +155,12 @@
         }
     }
     function themeChoice() {
-        try { return localStorage.getItem('aqua-theme') || 'auto'; } catch (e) { return 'auto'; }
+        try { return localStorage.getItem('myreefpi-theme') || localStorage.getItem('aqua-theme') || 'auto'; } catch (e) { return 'auto'; }
     }
     on('click', '#reef-theme', function () {
         var order = ['auto', 'dark', 'light'];
         var next = order[(order.indexOf(themeChoice()) + 1) % order.length];
-        try { localStorage.setItem('aqua-theme', next); } catch (e) { /* stockage indisponible */ }
+        try { localStorage.setItem('myreefpi-theme', next); } catch (e) { /* stockage indisponible */ }
         applyTheme(next);
     });
     if (window.matchMedia) {

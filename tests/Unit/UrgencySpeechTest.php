@@ -38,8 +38,8 @@ final class UrgencySpeechTest extends TestCase
 
     public function testHomeAssistantYamlIsValid(): void
     {
-        $config = Yaml::parse(ConfigurationController::homeAssistantYaml('https://reef-pi.app.local/api/etat', 'abc123'));
-        self::assertSame('https://reef-pi.app.local/api/etat', $config['rest'][0]['resource']);
+        $config = Yaml::parse(ConfigurationController::homeAssistantYaml('https://myreefpi.app.local/api/etat', 'abc123'));
+        self::assertSame('https://myreefpi.app.local/api/etat', $config['rest'][0]['resource']);
         self::assertSame('Bearer abc123', $config['rest'][0]['headers']['Authorization']);
         self::assertFalse($config['rest'][0]['verify_ssl'], 'certificat local');
         self::assertSame(['speech', 'errors', 'tasks', 'temperature'], $config['rest'][0]['sensor'][0]['json_attributes']);

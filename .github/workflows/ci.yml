@@ -55,9 +55,9 @@ jobs:
           docker compose -f docker-compose.ci.yml up -d --build
           docker compose -f docker-compose.ci.yml exec -T web php bin/console app:db:migrate
           docker compose -f docker-compose.ci.yml exec -T web php bin/console app:status:sync
-          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:8090/aqua/login && break; sleep 2; done
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:8090/myreefpi/login && break; sleep 2; done
       - name: Test de bout en bout
-        run: python3 tests/E2E/smoke.py http://localhost:8090/aqua
+        run: python3 tests/E2E/smoke.py http://localhost:8090/myreefpi
       - name: Journaux en cas d'échec
         if: failure()
         run: docker compose -f docker-compose.ci.yml logs --tail=200

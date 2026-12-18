@@ -194,5 +194,5 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
 ## Régénérer
 
 ```bash
-make impression-3d     # tous les STL, dont boitier-reef-pi/stl/
+make impression-3d     # tous les STL, dont boitier-myreefpi/stl/
 ```

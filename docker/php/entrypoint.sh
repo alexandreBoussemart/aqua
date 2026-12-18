@@ -1,7 +1,7 @@
 #!/bin/sh
 # Prépare les dossiers d'état et les droits GPIO, puis lance la commande (Apache, planificateur ou service GPIO).
 set -e
-cd /var/www/html/aqua
+cd /var/www/html/myreefpi
 mkdir -p var/state var/status var/backup var/log var/cache
 chown -R www-data:www-data var/state var/status var/backup var/log var/cache 2>/dev/null || true
 

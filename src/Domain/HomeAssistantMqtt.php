@@ -9,7 +9,9 @@ namespace App\Domain;
  */
 final class HomeAssistantMqtt
 {
-    public const BASE = 'aqua';
+    public const BASE = 'myreefpi';
+    /** Préfixe d'avant le 2026-12-18 (projet « AQUA ») : ses annonces retenues sont effacées au démarrage du pont. */
+    public const LEGACY_BASE = 'aqua';
     public const DISCOVERY = 'homeassistant';
     /** disponibilité du pont (online / offline, retenu ; offline = dernière volonté si la connexion tombe) */
     public const AVAILABILITY = self::BASE . '/status';
@@ -61,6 +63,25 @@ final class HomeAssistantMqtt
     public const PROBLEM_TOPIC = self::BASE . '/binary_sensor/probleme/state';
     /** détail de l'état (erreurs, tâches, phrase) en attributs du capteur « État » */
     public const ATTRIBUTES_TOPIC = self::BASE . '/sensor/etat/attributes';
+
+    /**
+     * Messages vides retenus qui effacent les entités annoncées sous l'ancien préfixe : Home Assistant supprime une
+     * entité découverte dont la configuration retenue devient vide (sinon elles resteraient en double, indisponibles).
+     *
+     * @return array<string, string>
+     */
+    public static function legacyCleanup(): array
+    {
+        $messages = [];
+        foreach (array_keys(self::discovery('')) as $topic) {
+            $parts = explode('/', $topic);
+            $parts[2] = self::LEGACY_BASE;
+            $messages[implode('/', $parts)] = '';
+        }
+        $messages[self::LEGACY_BASE . '/status'] = '';
+
+        return $messages;
+    }
 
     /**
      * Messages de découverte (retenus) : topic => configuration JSON.

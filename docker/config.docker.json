@@ -1,21 +1,21 @@
 {
   "gmail": [
     {
-      "mail": "raspberrypi.local@aqua.test",
+      "mail": "raspberrypi.local@myreefpi.test",
       "password": "local",
       "port": 1025,
       "server": "mailpit",
       "port_php": 1025,
-      "name": "aqua-local"
+      "name": "myreefpi-local"
     }
   ],
-  "mail_to": "local@aqua.test",
+  "mail_to": "local@myreefpi.test",
   "database": [
     {
       "host": "db",
       "user": "root",
       "passwd": "root",
-      "database": "aqua"
+      "database": "myreefpi"
     }
   ],
   "file_temperature_eau": "/opt/sensors/w1_slave_eau",

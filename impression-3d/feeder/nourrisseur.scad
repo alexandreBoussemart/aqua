@@ -1,4 +1,4 @@
-// Nourrisseur automatique AQUA, à imprimer en 3D : distribution par DISQUE DOSEUR à alvéoles (très petites
+// Nourrisseur automatique MyReefPi, à imprimer en 3D : distribution par DISQUE DOSEUR à alvéoles (très petites
 // quantités, de l'ordre de 0,05 à 0,1 ml par alvéole), moteur 12 V à réducteur N20.
 //
 // Version EXTÉRIEURE : tout le nourrisseur est hors de l'aquarium, côté pièce, au-dessus du haut de la vitre ;
@@ -24,7 +24,7 @@
 //   corail en relief sur le capuchon et corail gravé sur le socle à côté des cadenas, pour ne pas confondre les deux socles)
 // Rendu : make impression-3d → impression-3d/feeder/stl/
 
-use <../boitier-reef-pi/decor.scad>   // acropora, cerveau, gorgone, algue, poisson_clown, bulles
+use <../boitier-myreefpi/decor.scad>   // acropora, cerveau, gorgone, algue, poisson_clown, bulles
 
 piece = "tout";
 vitre = 8;              // épaisseur de la vitre de l'aquarium (8 ou 10 mm)
@@ -255,7 +255,7 @@ module index_tremie() sur_cylindre(oeuf_r, repere_a, -jupe + 0.6) polygon([[0, 0
 module cannelures() for (i = [0 : cannelures - 1]) let (a = i * 360 / cannelures)
     if (abs(((a - repere_a + 540) % 360) - 180) > 8) rotate(a) translate([oeuf_r + 1.2, 0, -jupe - 1]) cylinder(r = 2, h = anneau_h + 1, $fn = 24);
 
-// décor récifal en relief sur l'avant de la trémie (modules de boitier-reef-pi/decor.scad)
+// décor récifal en relief sur l'avant de la trémie (modules de boitier-myreefpi/decor.scad)
 module scene_recif() {
     acropora(0.17); translate([13, 0]) cerveau(0.15, 0); translate([25, 0]) gorgone(0.16);
     translate([39, 0]) algue(0.17); translate([4, 26]) poisson_clown(26, 0);

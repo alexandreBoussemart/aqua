@@ -5,7 +5,7 @@ framework:
     mailer:
         enabled: false
     default_locale: fr
-    # asset() ajoute ?v=<date de modification> : /build/ peut être mis en cache longtemps par le navigateur (aqua.conf)
+    # asset() ajoute ?v=<date de modification> : /build/ peut être mis en cache longtemps par le navigateur (myreefpi.conf)
     assets:
         version_strategy: App\Asset\MtimeVersionStrategy
     # derrière « tailscale serve » (HTTPS https://reef-pi.<tailnet>.ts.net sur le Pi) : les requêtes arrivent du proxy

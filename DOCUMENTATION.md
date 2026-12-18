@@ -46,7 +46,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
   - **iPhone** (ntfy) : sujet, seuil, notification de test, **heures calmes** (22 h → 8 h : seules les alertes critiques sonnent, les autres arrivent sans son) ;
   - **criticité** de chaque source d'alerte ;
   - **Home Assistant / Google Home** : jeton, YAML prêt à copier pour « Ok Google, état aquarium » et pour la surveillance extérieure du Pi.
-  - **MQTT · Home Assistant** : AQUA se connecte au broker Mosquitto de Home Assistant (adresse, port, identifiant, mot de passe jamais réaffiché) et y crée tout seul l'appareil **« Aquarium »** (découverte MQTT) :
+  - **MQTT · Home Assistant** : MyReefPi se connecte au broker Mosquitto de Home Assistant (adresse, port, identifiant, mot de passe jamais réaffiché) et y crée tout seul l'appareil **« Aquarium »** (découverte MQTT) :
     - **interrupteurs** : prises 1 à 7 (brassage 1-3, pompe du refuge, chauffage, écumeur, pompe de remontée) et éclairage du refuge ; l'écumeur bascule « Écumeur en marche » comme le bouton de l'accueil ; les relais 12 V à coupure automatique (osmolateur, pompes doseuses, nourrisseurs, moteur du filtre) ne sont jamais exposés en interrupteurs ;
     - **boutons** : Nourrir les poissons / Nourrir les coraux (nombre de portions réglable, mode nourrissage compris), Changer le filtre (avance du papier), Amorcer les pompes (les 3 pompes doseuses) ;
     - **capteurs** : températures de l'eau et de l'air, état (OK / Tâches à faire / Erreur, avec la liste et la phrase en attributs), nombre d'erreurs et de tâches, « Problème » ;
@@ -114,7 +114,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - Connexion obligatoire, mémorisée 30 jours ; 5 essais ratés ⇒ blocage de 15 min ; jeton CSRF sur toutes les actions.
 - En-têtes de sécurité HTTP sur toutes les réponses (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`), version d'Apache masquée ; corps des mails des logs nettoyé (balises de mise en forme et `style` seulement).
 - Fichiers statiques versionnés (`?v=` = date de modification, `App\Asset\MtimeVersionStrategy`) et mis en cache un an par le navigateur.
-- **Web app iPhone** : Safari › Partager › Sur l'écran d'accueil (icône poisson-clown, plein écran). Accès de partout, en HTTPS, par **Tailscale** : **https://reef-pi.tailb43714.ts.net/** (appli Tailscale connectée sur l'iPhone ; installer la web app depuis cette adresse). Chez soi : http://192.168.1.16/ ou http://reef-pi.local/ (les anciennes adresses en `/aqua/` marchent toujours).
+- **Web app iPhone** : Safari › Partager › Sur l'écran d'accueil (icône poisson-clown, plein écran). Accès de partout, en HTTPS, par **Tailscale** : **https://myreefpi.tailb43714.ts.net/** (appli Tailscale connectée sur l'iPhone ; installer la web app depuis cette adresse). Chez soi : http://192.168.1.16/ ou http://reef-pi.local/ (les anciennes adresses en `/aqua/` marchent toujours).
 - **API Home Assistant** en lecture seule (`/api/etat`, jeton dans l'en-tête `Authorization: Bearer …` uniquement : un jeton passé dans l'adresse est refusé, il finirait dans les logs d'Apache) : phrase lue par Google Home.
 - **Pont MQTT** (conteneur `mqtt`, `bin/console app:mqtt:bridge`) : prises, actions et capteurs dans Home Assistant, commandes vocales Google ; `make logs-mqtt` / `make pi-logs-mqtt`. En local, un broker Mosquitto de test tourne dans le conteneur `mosquitto` (adresse du broker : `mosquitto`).
 
@@ -128,19 +128,19 @@ make up            # construit et démarre tous les conteneurs
 make migrate       # applique les migrations SQL
 ```
 
-**HTTPS local** (`https://reef-pi.app.local`) : passe par un Traefik local (réseau Docker externe `traefik`, ports 80/443) qui relaie le TLS jusqu'à Apache. Une fois pour toutes :
+**HTTPS local** (`https://myreefpi.app.local`) : passe par un Traefik local (réseau Docker externe `traefik`, ports 80/443) qui relaie le TLS jusqu'à Apache. Une fois pour toutes :
 
 ```bash
 make certs                                                     # certificat mkcert (docker/certs/, non versionné)
-sudo sh -c 'printf "127.0.0.1 reef-pi.app.local\n::1 reef-pi.app.local\n" >> /etc/hosts'
+sudo sh -c 'printf "127.0.0.1 myreefpi.app.local\n::1 myreefpi.app.local\n" >> /etc/hosts'
 ```
 
 | Service | URL |
 |---|---|
-| Application | **https://reef-pi.app.local/** (ou http://localhost:8080/) — identifiants **admin / admin** |
+| Application | **https://myreefpi.app.local/** (ou http://localhost:8080/) — identifiants **admin / admin** |
 | phpMyAdmin | http://localhost:8081 |
 | Mailpit (mails interceptés) | http://localhost:8025 |
-| MariaDB | `localhost:3307` (root / root, base `aqua`) |
+| MariaDB | `localhost:3307` (root / root, base `myreefpi`) |
 
 En local, le GPIO est simulé : un faux `RPi.GPIO` lit les entrées dans `docker/gpio/<pin>` (ex. `echo 0 > docker/gpio/24` = osmolateur en manque d'eau) et trace les sorties dans `var/log/gpio-fake.log`. `make gpio` affiche l'état des relais et des capteurs. Les sondes de température sont factices (`docker/sensors/`).
 
@@ -200,7 +200,7 @@ Sécurités :
 - auto-contrôle du service et du planificateur (relancés par Docker s'ils se figent).
 
 ### Impression 3D : boîtiers
-Tout s'imprime sur un plateau de 180 × 180 : **boîtier des connecteurs** avec tout dedans : façade aux 16 connecteurs GX-12 nommés, couvercle vissé gravé « MyReefPi » avec le poisson-clown, support de la carte d'extension GPIO en T qui porte aussi le **Raspberry Pi 4 nu** à plat au-dessus d'elle (nappe courte, USB-C alimenté par le convertisseur), **convertisseur 12 V → 5 V 5 A** vissé sur le flanc gauche sous des fentes d'entrée d'air, **ventilateur 40 mm 12 V** en extraction sur le flanc droit, une seule prise au dos (« IN 12 V »), fixé au meuble par 4 vis à bois dans le fond. Décor récifal repris du site : poissons (chirurgiens bleu et jaune, chelmon, poisson-clown), coraux et algues, gravés en creux sur les flancs du boîtier (sans support). Aussi : **support des capteurs de l'osmolateur** sur la vitre de la décante (hauteur réglable sans vis, règle en cm de niveau d'eau, boîte de soudure) et **supports des sondes de température** DS18B20 (eau dans la décante, air sur la vitre du fond, clipsées sans vis). **Boîtier v2 compact** (`impression-3d/boitier-reef-pi-v2/`) : 150 × 80 × 102 mm (≈ 1,2 L au lieu de 2,9), 17 GX-12 (le 17ᵉ pour les sondes I²C) dans le fond imprimé avec leur numéro seul, entrée 12 V en GX-16 sur le flanc droit, module 8 relais derrière les connecteurs puis platine amovible avec le Pi, le convertisseur et une demi-plaque à souder, ventilateur sur le couvercle arrière, sans carte en T, posé sur une étagère. STL prêts à imprimer, ensemble monté à visualiser (`assemblage.3mf`), visserie et montage : [`impression-3d/`](impression-3d/README.md).
+Tout s'imprime sur un plateau de 180 × 180 : **boîtier des connecteurs** avec tout dedans : façade aux 16 connecteurs GX-12 nommés, couvercle vissé gravé « MyReefPi » avec le poisson-clown, support de la carte d'extension GPIO en T qui porte aussi le **Raspberry Pi 4 nu** à plat au-dessus d'elle (nappe courte, USB-C alimenté par le convertisseur), **convertisseur 12 V → 5 V 5 A** vissé sur le flanc gauche sous des fentes d'entrée d'air, **ventilateur 40 mm 12 V** en extraction sur le flanc droit, une seule prise au dos (« IN 12 V »), fixé au meuble par 4 vis à bois dans le fond. Décor récifal repris du site : poissons (chirurgiens bleu et jaune, chelmon, poisson-clown), coraux et algues, gravés en creux sur les flancs du boîtier (sans support). Aussi : **support des capteurs de l'osmolateur** sur la vitre de la décante (hauteur réglable sans vis, règle en cm de niveau d'eau, boîte de soudure) et **supports des sondes de température** DS18B20 (eau dans la décante, air sur la vitre du fond, clipsées sans vis). **Boîtier v2 compact** (`impression-3d/boitier-myreefpi-v2/`) : 150 × 80 × 102 mm (≈ 1,2 L au lieu de 2,9), 17 GX-12 (le 17ᵉ pour les sondes I²C) dans le fond imprimé avec leur numéro seul, entrée 12 V en GX-16 sur le flanc droit, module 8 relais derrière les connecteurs puis platine amovible avec le Pi, le convertisseur et une demi-plaque à souder, ventilateur sur le couvercle arrière, sans carte en T, posé sur une étagère. STL prêts à imprimer, ensemble monté à visualiser (`assemblage.3mf`), visserie et montage : [`impression-3d/`](impression-3d/README.md).
 
 **Nourrisseur automatique** (`impression-3d/feeder/`) : **en forme d'œuf** (Ø 75, ≈ 10 cm de haut : socle arrondi dessous, trémie noire avec décor récifal en relief, couvercle en dôme rouge), trémie de ≈ 53 ml à fond en entonnoir, fixée sur le socle par un **verrou quart de tour** (3 ergots, rampe et clic, un seul sens de pose, index ▼ et cadenas 🔓 → 🔒 gravés, bague de prise rouge cannelée), disque doseur à 12 alvéoles (Ø 5 ou Ø 3,5 pour de très petites quantités) entraîné par un motoréducteur N20 12 V 10 tr/min (une alvéole toutes les 0,5 s), tout le nourrisseur hors de l'aquarium, côté pièce (seul le bout d'un tube de descente incliné passe au-dessus de l'eau, contre l'humidité), potence à pince pour vitre de 8 mm ou de 10 mm collée sous le socle, couvercle à chambre de dessiccant centré sur une portée conique avec détrompeur, capuchon au poisson-clown en relief, tout imprimable sans support ; moteur sans polarité à respecter, branché sur le connecteur « NOURRISSEUR ». **Version coraux** (`stl/coraux/`, 2e nourrisseur pour la nourriture en poudre, connecteur « CORAUX ») : mêmes pièces, avec un **corail en relief sur le capuchon** à la place du poisson-clown, un **corail gravé sur le socle** à côté des cadenas pour ne pas confondre les deux socles, et le disque fin (alvéoles Ø 3,5).
 
@@ -210,7 +210,7 @@ Un seul processus, le service `scheduler` (`app:scheduler:work`), exécute toute
 
 ## Production sur le Raspberry Pi
 
-En service sur **http://192.168.1.16/** (Raspberry Pi 4, Raspberry Pi OS 64 bits « trixie » + Docker, appli dans `~/aqua`). L'accès au GPIO passe par `rpi-lgpio` et `/dev/gpiochip0`. Paquets : `docker.io docker-compose docker-buildx make git` ; `/boot/firmware/config.txt` : watchdog, lignes `gpio=…=op,dl` (relais 1-7) et `gpio=…=op,dh` (relais 8-15, module 8 relais actif à l'état bas) (page Câblage), `enable_uart=0`, `dtparam=spi=off`, `dtoverlay=w1-gpio`, et `console=serial0` retiré de `cmdline.txt`.
+En service sur **http://192.168.1.16/** (Raspberry Pi 4, Raspberry Pi OS 64 bits « trixie » + Docker, appli dans `~/myreefpi`). L'accès au GPIO passe par `rpi-lgpio` et `/dev/gpiochip0`. Paquets : `docker.io docker-compose docker-buildx make git` ; `/boot/firmware/config.txt` : watchdog, lignes `gpio=…=op,dl` (relais 1-7) et `gpio=…=op,dh` (relais 8-15, module 8 relais actif à l'état bas) (page Câblage), `enable_uart=0`, `dtparam=spi=off`, `dtoverlay=w1-gpio`, et `console=serial0` retiré de `cmdline.txt`.
 
 ```bash
 cp config.json.sample config.json                  # BDD (host "db"), SMTP, utilisateur
@@ -219,7 +219,7 @@ make pi-up                                         # docker compose -f docker-co
 make pi-migrate
 ```
 
-Mises à jour suivantes : `make deploy` depuis le Mac (ou `make pi-deploy` sur le Pi). Le mot de passe de connexion se génère avec `bin/console security:hash-password`. Accès à distance : Tailscale installé sur le Pi (`tailscale serve --bg 80`, https://reef-pi.tailb43714.ts.net/). Restent à configurer : notifications iPhone, Home Assistant, calibrages (pompes doseuses, nourrisseur, sens des flotteurs).
+Mises à jour suivantes : `make deploy` depuis le Mac (ou `make pi-deploy` sur le Pi). Le mot de passe de connexion se génère avec `bin/console security:hash-password`. Accès à distance : Tailscale installé sur le Pi (`tailscale serve --bg 80`, https://myreefpi.tailb43714.ts.net/). Restent à configurer : notifications iPhone, Home Assistant, calibrages (pompes doseuses, nourrisseur, sens des flotteurs).
 
 > **phpMyAdmin** du Pi n'écoute que sur le Pi lui-même (`127.0.0.1:8081`) : depuis le Mac, `ssh -L 8081:localhost:8081 pi@192.168.1.16` puis http://localhost:8081.
 

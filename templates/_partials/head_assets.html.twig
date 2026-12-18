@@ -2,7 +2,7 @@
     // thème clair / sombre avant l'affichage (pas de flash) : choix mémorisé (auto = réglage de l'appareil), cf. app.js
     (function () {
         var choice = 'auto';
-        try { choice = localStorage.getItem('aqua-theme') || 'auto'; } catch (e) {}
+        try { choice = localStorage.getItem('myreefpi-theme') || localStorage.getItem('aqua-theme') || 'auto'; } catch (e) {} /* aqua-* : nom d'avant le 2026-12-18 */
         var dark = choice === 'dark' || (choice === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme-choice', choice);

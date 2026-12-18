@@ -71,7 +71,7 @@ final class MqttBridgeCommand extends Command
     /** @param array{enabled: bool, host: string, port: int, username: string, password: string, feed_portions: int, feed_portions_coraux: int} $settings */
     private function session(array $settings, OutputInterface $output): void
     {
-        $client = new MqttClient($settings['host'], $settings['port'], 'aqua-' . substr(md5((string)gethostname()), 0, 8), MqttClient::MQTT_3_1_1);
+        $client = new MqttClient($settings['host'], $settings['port'], 'myreefpi-' . substr(md5((string)gethostname()), 0, 8), MqttClient::MQTT_3_1_1);
         $connection = (new ConnectionSettings())
             ->setConnectTimeout(10)
             ->setSocketTimeout(5)
@@ -149,6 +149,9 @@ final class MqttBridgeCommand extends Command
 
     private function announce(MqttClient $client): void
     {
+        foreach (Ha::legacyCleanup() as $topic => $empty) {
+            $client->publish($topic, $empty, MqttClient::QOS_AT_LEAST_ONCE, true);
+        }
         foreach (Ha::discovery('MyReefPi') as $topic => $config) {
             $client->publish($topic, $config, MqttClient::QOS_AT_LEAST_ONCE, true);
         }

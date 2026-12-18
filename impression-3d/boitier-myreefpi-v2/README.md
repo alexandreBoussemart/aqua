@@ -1,7 +1,7 @@
 # Boîtier MyReefPi v2 : version compacte
 
 **150 × 80 × 102 mm** couvercle compris (**≈ 1,2 L**, contre 164 × 165 × 107 ≈ 2,9 L pour la
-[v1](../boitier-reef-pi/README.md)). Même contenu : 16 connecteurs GX-12 + le **17ᵉ pour les sondes I²C**
+[v1](../boitier-myreefpi/README.md)). Même contenu : 16 connecteurs GX-12 + le **17ᵉ pour les sondes I²C**
 (pH / ORP / salinité), Raspberry Pi 4 nu, module 8 relais HW-281, convertisseur 12 V → 5 V, ventilateur 40 mm et
 une demi-plaque à souder. **Plus de carte GPIO en T** : fils Dupont femelles directement sur le Pi.
 
@@ -88,5 +88,5 @@ et des `assert` vérifient l'implantation (GX-12, GX-16, relais, Pi, convertisse
 L'ensemble monté en couleurs est dans `ensemble.scad`. Après une modification : `make impression-3d`. Les
 collisions entre les pièces ont été vérifiées : seulement des contacts de volume nul.
 
-La notice de montage et la fiche de soudure de la v1 (`../boitier-reef-pi/notices/`) restent valables pour le
+La notice de montage et la fiche de soudure de la v1 (`../boitier-myreefpi/notices/`) restent valables pour le
 brochage des connecteurs 1 à 16.

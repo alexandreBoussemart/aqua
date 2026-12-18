@@ -27,16 +27,16 @@ final class HomeAssistantMqttTest extends TestCase
         self::assertCount(count(Ha::SWITCHES) + count(Ha::BUTTONS) + count(Ha::SENSORS) + 1, $discovery);
         $ids = [];
         foreach ($discovery as $topic => $json) {
-            self::assertMatchesRegularExpression('#^homeassistant/(switch|button|sensor|binary_sensor)/aqua/[a-z0-9_]+/config$#', $topic);
+            self::assertMatchesRegularExpression('#^homeassistant/(switch|button|sensor|binary_sensor)/myreefpi/[a-z0-9_]+/config$#', $topic);
             $config = json_decode($json, true);
             self::assertIsArray($config);
             self::assertSame(Ha::AVAILABILITY, $config['availability_topic']);
-            self::assertSame(['aqua'], $config['device']['identifiers']);
-            self::assertStringStartsWith(explode('/', $topic)[1] . '.aqua_', $config['default_entity_id']);
+            self::assertSame(['myreefpi'], $config['device']['identifiers']);
+            self::assertStringStartsWith(explode('/', $topic)[1] . '.myreefpi_', $config['default_entity_id']);
             $ids[] = $config['unique_id'];
         }
         self::assertSame($ids, array_unique($ids));
-        $remontee = json_decode($discovery['homeassistant/switch/aqua/pompe_remontee/config'], true);
+        $remontee = json_decode($discovery['homeassistant/switch/myreefpi/pompe_remontee/config'], true);
         self::assertSame('Pompe de remontée', $remontee['name']);
         self::assertSame(Ha::switchCommandTopic('pompe_remontee'), $remontee['command_topic']);
     }
@@ -64,5 +64,16 @@ final class HomeAssistantMqttTest extends TestCase
         self::assertContains("Allume l'écumeur / Éteins l'écumeur", array_column($phrases['Prises'], 'say'));
         self::assertContains('Allume le chauffage aquarium / Éteins le chauffage aquarium', array_column($phrases['Prises'], 'say'));
         self::assertContains('Nourris les poissons', array_column($phrases['Actions'], 'routine'));
+    }
+
+    public function testLegacyCleanupEmptiesEveryOldDiscoveryTopic(): void
+    {
+        $cleanup = Ha::legacyCleanup();
+        self::assertCount(count(Ha::discovery('')) + 1, $cleanup);
+        self::assertSame('', $cleanup['homeassistant/switch/aqua/pompe_remontee/config']);
+        self::assertSame('', $cleanup['aqua/status']);
+        foreach (array_keys($cleanup) as $topic) {
+            self::assertStringNotContainsString('myreefpi', $topic);
+        }
     }
 }

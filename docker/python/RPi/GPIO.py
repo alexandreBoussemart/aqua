@@ -23,7 +23,7 @@ BOTH = 33
 VERSION = "fake-docker"
 
 _PIN_DIR = os.environ.get("FAKE_GPIO_DIR", "/opt/gpio")
-_LOG = os.environ.get("FAKE_GPIO_LOG", "/var/www/html/aqua/var/log/gpio-fake.log")
+_LOG = os.environ.get("FAKE_GPIO_LOG", "/var/www/html/myreefpi/var/log/gpio-fake.log")
 outputs = {}
 
 

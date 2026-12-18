@@ -1,17 +1,19 @@
 # Production sur le Raspberry Pi 4 (Raspberry Pi OS 64 bits + Docker)
 #   docker compose -f docker-compose.pi.yml up -d --build
 # Prérequis : config.json (host "db") et docker/pi/pi.env (cf. docker/pi/pi.env.sample) à la racine du projet.
+# nom du projet Docker fixe (volumes myreefpi_*), quel que soit le nom du dossier
+name: myreefpi
 x-app: &app
   build:
     context: .
     dockerfile: docker/php/Dockerfile
     target: prod
-  image: aqua-app:prod
+  image: myreefpi-app:prod
   restart: unless-stopped
   env_file: docker/pi/pi.env
   volumes:
-    - ./config.json:/var/www/html/aqua/config.json:ro
-    - aqua_var:/var/www/html/aqua/var
+    - ./config.json:/var/www/html/myreefpi/config.json:ro
+    - var_data:/var/www/html/myreefpi/var
   # /sys (sondes 1-Wire, température CPU) est lisible par défaut ; les GPIO passent par le service « gpio »
   depends_on:
     db:
@@ -20,21 +22,21 @@ x-app: &app
 services:
   web:
     <<: *app
-    container_name: aqua-web
+    container_name: myreefpi-web
     ports:
       - "80:80"
     healthcheck:
       # pas de curl dans l'image prod : requête faite par PHP
-      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost/aqua/login') === false ? 1 : 0);"]
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost/login') === false ? 1 : 0);"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 20s
 
-  # Planificateur unique (remplace la crontab) : planification modifiable sur /aqua/crons
+  # Planificateur unique (remplace la crontab) : planification modifiable sur /crons
   scheduler:
     <<: *app
-    container_name: aqua-scheduler
+    container_name: myreefpi-scheduler
     command: ["php", "bin/console", "app:scheduler:work"]
     # mini-init (tini) en PID 1 : sans lui, le noyau ignore le SIGALRM du chien de garde (PID 1 protégé)
     init: true
@@ -49,7 +51,7 @@ services:
   # Pont MQTT vers Home Assistant (app:mqtt:bridge, réglages dans Configuration › Notifications)
   mqtt:
     <<: *app
-    container_name: aqua-mqtt
+    container_name: myreefpi-mqtt
     command: ["php", "bin/console", "app:mqtt:bridge"]
     init: true
     healthcheck:
@@ -62,7 +64,7 @@ services:
   # Service GPIO permanent (rpi-lgpio) : seul conteneur ayant accès aux broches ; garde les relais dans leur état
   gpio:
     <<: *app
-    container_name: aqua-gpio
+    container_name: myreefpi-gpio
     command: ["python3", "scripts/gpio_service.py"]
     init: true
     stop_grace_period: 5s
@@ -83,11 +85,11 @@ services:
 
   db:
     image: mariadb:11.8
-    container_name: aqua-db
+    container_name: myreefpi-db
     restart: unless-stopped
     env_file: docker/pi/pi.env
     environment:
-      MARIADB_DATABASE: aqua
+      MARIADB_DATABASE: myreefpi
       MARIADB_AUTO_UPGRADE: "1"
       # même fuseau que PHP : NOW() et les dates écrites par PHP doivent concorder (sinon tout paraît vieux d'une heure :
       # contrôles des crons en erreur, relances envoyées en boucle)
@@ -105,7 +107,7 @@ services:
   # depuis le Mac : ssh -L 8081:localhost:8081 pi@<pi>, puis http://localhost:8081
   phpmyadmin:
     image: phpmyadmin:5.2
-    container_name: aqua-pma
+    container_name: myreefpi-pma
     restart: unless-stopped
     ports:
       - "127.0.0.1:8081:80"
@@ -116,4 +118,4 @@ services:
 
 volumes:
   db_data:
-  aqua_var:
+  var_data:

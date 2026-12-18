@@ -1,4 +1,4 @@
-// Boîtier AQUA à imprimer en 3D : façade aux 16 connecteurs aviation GX-12 resserrés (nom au-dessus de chaque trou,
+// Boîtier MyReefPi à imprimer en 3D : façade aux 16 connecteurs aviation GX-12 resserrés (nom au-dessus de chaque trou,
 // numéro 1 à 16 à gauche, le même que sur le câble et sur la page ; nombre de broches sur la fiche de soudure et la
 // page Câblage › Connecteurs), couvercle vissé, support de
 // la carte d'extension GPIO en T dans le fond, convertisseur 12 V → 5 V vissé sur le flanc gauche (fentes d'entrée
@@ -9,7 +9,7 @@
 // fraisées dans le fond (posées avant les connecteurs et le convertisseur).
 // Même liste de connecteurs que la page Câblage › Connecteurs (src/Domain/Connectors.php).
 //
-// Rendu des STL : make impression-3d  (OpenSCAD dans Docker) → impression-3d/boitier-reef-pi/stl/
+// Rendu des STL : make impression-3d  (OpenSCAD dans Docker) → impression-3d/boitier-myreefpi/stl/
 // Une pièce à la fois : piece = "boitier" | "couvercle" | "support_gpio" | "etagere_relais" ; "tout" = vue d'ensemble (Pi, convertisseur
 // et ventilateur schématiques ; ensemble en couleurs : ensemble.scad) ;
 // "plan_facade" / "plan_arriere" / "plan_couvercle" = plans 2D (SVG, DXF).

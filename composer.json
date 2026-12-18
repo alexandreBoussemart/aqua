@@ -91,5 +91,5 @@
             "require": "7.4.*"
         }
     },
-    "description": "AQUA - supervision d'aquarium récifal (Raspberry Pi)"
+    "description": "MyReefPi - supervision d'aquarium récifal (Raspberry Pi)"
 }

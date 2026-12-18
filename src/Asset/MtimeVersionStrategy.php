@@ -6,7 +6,7 @@ use Symfony\Component\Asset\VersionStrategy\VersionStrategyInterface;
 
 /**
  * Version des fichiers de public/ = date de modification (asset('build/css/reef.min.css') → …?v=…) :
- * Apache peut les mettre en cache un an (aqua.conf), un fichier modifié change d'adresse au déploiement suivant.
+ * Apache peut les mettre en cache un an (myreefpi.conf), un fichier modifié change d'adresse au déploiement suivant.
  */
 final class MtimeVersionStrategy implements VersionStrategyInterface
 {
