@@ -29,6 +29,10 @@ Pi 4, convertisseur 5 V, ventilateur, module 8 relais), une seule prise au dos, 
   de capteur porte sa **masse directe** : broche GND du Pi et priorité 1 à 7 (`GpioWiring::SENSOR_GROUNDS` : 20 osmolateur,
   25 fuite, 9 trop-plein du refuge, 6 sondes, 30 filtre, 14 écumeur, 34 bailling + cuve ; 39 = modules relais).
 
+La fiche de soudure et le guide de perçage se régénèrent depuis le code par `make notices` (`scripts/tools/pdf/`) ;
+la notice de montage n'a plus de générateur (PDF seulement, elle parle encore d'un bornier de masse sur la plaque :
+les masses des capteurs vont maintenant en direct au Pi).
+
 À refaire si le boîtier ou les connecteurs changent.
 
 ## À imprimer

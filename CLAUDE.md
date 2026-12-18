@@ -31,7 +31,7 @@ src/
 templates/                   Twig (base + un dossier par page, _partials/)
 scripts/gpio_service.py      service GPIO permanent (seul processus qui touche aux broches ; pas de BDD ni de mail)
 src/Mqtt/MqttBridge.php      pont MQTT vers Home Assistant (logique testable) ; Command/MqttBridgeCommand = processus permanent (conteneur mqtt)
-scripts/tools/               outils : check_deploy.py (contrôles de make deploy), 3mf_opaque.py, 3mf_to_glb.py
+scripts/tools/               outils : check_deploy.py (contrôles de make deploy), 3mf_opaque.py, 3mf_to_glb.py ; pdf/ = générateurs des notices (make notices : build.sh, HTML en PHP dans myreefpi-web ou Python, vues OpenSCAD scenes-v2.scad, Chrome headless, assemblage pypdf dans python:3.13-slim ; brouillons dans var/pdf/)
 tests/                       Unit/ (PHPUnit ; Unit/Cron : crons sur SQLite en mémoire + FakeGpioClient), Python/ (service GPIO, faux RPi.GPIO), E2E/smoke.py
 .github/workflows/ci.yml     CI GitHub : PHPUnit, PHPStan (niveau 8), lints Symfony, tests Python, e2e dans Docker (docker-compose.ci.yml)
 assets/src/scss/             sources CSS (base.scss = sous-ensemble Bootstrap 3 / Gentelella utilisé, reef.scss = thème)
@@ -192,6 +192,16 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
 - **DOCUMENTATION.md à jour à chaque évolution** (demande de l'utilisateur ; c'était README.md avant le 2026-12-18) : la partie « Fonctionnalités » explique toutes les fonctionnalités, page par page, pour l'utilisateur ; toute fonctionnalité ajoutée, modifiée ou supprimée y est reportée dans le même changement (avec les commandes `make` nouvelles). **README.md** = vitrine pour présenter le projet (captures, en bref, matériel, architecture) : le compléter seulement pour une fonctionnalité majeure ; captures à refaire comme le 2026-12-18 si l'interface change beaucoup.
 
 ## Journal des échanges
+
+- **2026-12-18** — **Notice de montage du boîtier v2 + générateurs des PDF dans le dépôt** (demande de l'utilisateur,
+  points 2 et 3 de mes propositions) : `scripts/tools/pdf/` (`fiche_soudure.php`, `plan_broches.php`,
+  `notice_boitier_v2.php`, `guide_percage.py`, `scenes-v2.scad`, `merge.py`, `build.sh`) et **`make notices`** qui
+  régénère les 3 PDF en ≈ 10 s. Notice v2 (`boitier-myreefpi-v2/notices/notice-de-montage.pdf`, 4 pages) : pièces /
+  visserie / matériel à cocher, façade lue dans `rangees` du .scad (17 connecteurs, erreur si ce n'est plus 17),
+  5 étapes avec 4 vues OpenSCAD, relais 8-15 → IN, GPIO, broche, sortie (depuis `Connectors`), masses directes
+  (`SENSOR_GROUNDS`), signaux, rallonges, vérifications avant mise sous tension ; copie dans Téléchargements.
+  Les notices de montage v1 et du filtre restent sans générateur. Question de l'utilisateur sur l'export par mail :
+  toujours actif (`app:cron:dump` à minuit, zip de la base, 30 jours dans `var/backup` sur la carte SD).
 
 - **2026-12-18** — Fiche de soudure, page 1 : **GPIO (BCM) et broche du Pi** à côté de chaque entrée, commande de
   relais et DATA 1-Wire (demande de l'utilisateur) ; dessins des connecteurs réduits pour tenir sur la page ; copie

@@ -88,5 +88,11 @@ et des `assert` vérifient l'implantation (GX-12, GX-16, relais, Pi, convertisse
 L'ensemble monté en couleurs est dans `ensemble.scad`. Après une modification : `make impression-3d`. Les
 collisions entre les pièces ont été vérifiées : seulement des contacts de volume nul.
 
-La notice de montage et la fiche de soudure de la v1 (`../boitier-myreefpi/notices/`) restent valables pour le
-brochage des connecteurs 1 à 16.
+## Notice (PDF)
+
+[`notices/notice-de-montage.pdf`](notices/notice-de-montage.pdf) : 4 pages, pièces et visserie à cocher, façade
+numérotée, les 5 étapes avec vues 3D, relais 8 à 15 (IN, GPIO, broche, sortie), masses directes par priorité,
+signaux des capteurs et rallonges, vérifications avant la mise sous tension. Générée depuis le code
+(`Connectors`, `GpioWiring`, `config/gpio.json`, `rangees` de `boitier-v2.scad`) par `make notices`
+(`scripts/tools/pdf/`). La fiche de soudure de la v1 (`../boitier-myreefpi/notices/fiche-de-soudure-gx12.pdf`) reste
+valable fil par fil pour les connecteurs 1 à 16.

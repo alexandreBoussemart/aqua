@@ -13,7 +13,7 @@ URL     ?= http://localhost:8080
 
 .PHONY: certs
 .PHONY: help up start down stop restart reset build ps logs logs-web shell console migrate status-sync \
-        cron crons gpio logs-gpio logs-mqtt composer cc test test-php test-python stan lint e2e e2e-ci css css-watch impression-3d db pma mail \
+        cron crons gpio logs-gpio logs-mqtt composer cc test test-php test-python stan lint e2e e2e-ci css css-watch impression-3d notices db pma mail \
         deploy pi-deploy pi-up pi-down pi-logs pi-logs-mqtt pi-migrate pi-shell pi-gpio
 
 help: ## Affiche cette aide
@@ -106,6 +106,9 @@ css-watch: ## Recompile le SCSS à chaque modification
 	$(DC) run --rm assets --watch
 
 ##@ Impression 3D
+notices: ## PDF des notices depuis le code (fiche de soudure + plan des broches, guide de perçage, notice de montage v2) : scripts/tools/pdf/build.sh (conteneur web démarré, Chrome)
+	scripts/tools/pdf/build.sh
+
 impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (impression-3d/boitier-myreefpi, boitier-myreefpi-v2, roller-filter-triangle, feeder, osmolateur, sondes-temperature, refuge) + ensemble monté (stl/assemblage.stl / .3mf)
 	@mkdir -p impression-3d/boitier-myreefpi/stl
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/boitier-myreefpi openscad/openscad:dev sh -c '\
