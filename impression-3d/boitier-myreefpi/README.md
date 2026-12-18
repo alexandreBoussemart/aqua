@@ -22,10 +22,12 @@ Pi 4, convertisseur 5 V, ventilateur, module 8 relais), une seule prise au dos, 
   montage pas à pas en 7 étapes, câblage d'alimentation, vérifications finales.
 - [`notices/guide-percage-plaque.pdf`](notices/guide-percage-plaque.pdf) : gabarit de perçage **1:1** de la plaque à
   souder 4 × 6 cm (4 trous Ø 2,5 à 56 × 36 mm, règle de 100 mm pour vérifier l'impression à 100 %), sur papier.
-- [`notices/fiche-de-soudure-gx12.pdf`](notices/fiche-de-soudure-gx12.pdf) : 2 pages, générées depuis
+- [`notices/fiche-de-soudure-gx12.pdf`](notices/fiche-de-soudure-gx12.pdf) : 3 pages, générées depuis
   `App\Domain\Connectors` et `config/gpio.json` : les 16 connecteurs GX-12 disposés comme sur la façade (face,
   brochage), puis **les 15 relais** : module et canal (relais 8 à 15 sur le module 8 relais du boîtier : IN1 à IN8 =
-  relais 8 à 15, borniers K1 à K8 ; relais 1 à 7 dans les rallonges), GPIO et broche physique du Pi, bornes, connecteur et broche de sortie.
+  relais 8 à 15, borniers K1 à K8 ; relais 1 à 7 dans les rallonges), GPIO et broche physique du Pi, bornes, connecteur et broche de sortie. ; page 3 : **plan des 40 broches** du Pi (`GpioWiring`). Chaque connecteur
+  de capteur porte sa **masse directe** : broche GND du Pi et priorité 1 à 7 (`GpioWiring::SENSOR_GROUNDS` : 20 osmolateur,
+  25 fuite, 9 trop-plein du refuge, 6 sondes, 30 filtre, 14 écumeur, 34 bailling + cuve ; 39 = modules relais).
 
 À refaire si le boîtier ou les connecteurs changent.
 
@@ -134,7 +136,8 @@ Les GX-12 se montent dans un trou de 12,2 mm (`diametre_trou`) d'une façade de 
   - haut des relais à ≈ 100,5 mm (couvercle à 103), étagère au-dessus du convertisseur, du ventilateur et de la carte
     en T, derrière les GX-12 (vérifié par `assert`).
 - **Plaque à souder** (pastilles, **4 × 6 cm** standard, en travers) **devant la carte en T, au même niveau**
-  (dessous à 35,5 mm du bas du boîtier) : bornier de masse, résistance 4,7 kΩ du 1-Wire, répartition + 5 V / + 12 V…
+  (dessous à 35,5 mm du bas du boîtier) : résistance 4,7 kΩ du 1-Wire, répartition + 5 V / + 12 V… (pas de bornier de
+  masse : chaque capteur a sa broche GND du Pi, cf. fiche de soudure)
   Vissée par **4 vis de 2 mm autotaraudeuses** sur 4 colonnes Ø 8 moulées avec le fond (avant-trous, pied évasé),
   entraxe des trous des coins **56 × 36 mm** (`plaque`, `plaque_trous` : à mesurer sur la plaque achetée ; une 4 × 4
   ou une autre taille se règle là ; gabarit de perçage à imprimer `5. Gabarit percage plaque rouge.stl` ou sur papier dans `notices/`). 7 mm derrière les soudures des GX-12, 4,5 mm devant le support de la carte en T,

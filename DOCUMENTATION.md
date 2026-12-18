@@ -96,10 +96,10 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 ### Automatismes et sécurités
 - **Osmolateur** : remplissage, appoint après niveau atteint, sécurité de durée max. (pompe à vide), flotteur « trop haut », watchdog de 15 s sur la pompe.
 - **Écumeur** : coupé si le godet est plein ou si le niveau d'eau est trop haut.
-- **Cuve d'eau osmosée** vide : alerte et tâche (l'osmolateur continue normalement). Flotteur sur GPIO 1 (broche 28, masse broche 30).
+- **Cuve d'eau osmosée** vide : alerte et tâche (l'osmolateur continue normalement). Flotteur sur GPIO 1 (broche 28, masse broche 34).
 - **Bailling** : surveillance des 3 réservoirs.
 - **Détecteur de fuite** : alerte critique.
-- **Trop-plein du refuge** : flotteur anti-débordement (GPIO 0, broche 27, masse broche 25). S'il se déclenche, la pompe du refuge (prise n° 4) est coupée tout de suite, et recoupée tant que le niveau reste haut, même si on la rallume ; alerte critique (mail, iPhone) et tâche dans la To Do list. Elle n'est **pas rallumée automatiquement** (l'écoulement est sans doute bouché) : une fois le niveau redescendu, la tuile reste en erreur « pompe toujours coupée » jusqu'à ce qu'on rallume la prise n° 4 depuis l'accueil. Surveillance activable (Configuration › Interrupteurs), sens du flotteur réglable (page Capteurs). Sur le Pi : `force_eeprom_read=0` dans `/boot/firmware/config.txt` (GPIO 0 sert normalement à lire l'EEPROM d'une carte HAT).
+- **Trop-plein du refuge** : flotteur anti-débordement (GPIO 0, broche 27, masse broche 9). S'il se déclenche, la pompe du refuge (prise n° 4) est coupée tout de suite, et recoupée tant que le niveau reste haut, même si on la rallume ; alerte critique (mail, iPhone) et tâche dans la To Do list. Elle n'est **pas rallumée automatiquement** (l'écoulement est sans doute bouché) : une fois le niveau redescendu, la tuile reste en erreur « pompe toujours coupée » jusqu'à ce qu'on rallume la prise n° 4 depuis l'accueil. Surveillance activable (Configuration › Interrupteurs), sens du flotteur réglable (page Capteurs). Sur le Pi : `force_eeprom_read=0` dans `/boot/firmware/config.txt` (GPIO 0 sert normalement à lire l'EEPROM d'une carte HAT).
 - **Sécurité chauffage** : relais coupé au-dessus de la température max., rallumé 0,5 °C en dessous.
 - **Éclairage du refuge** en plage horaire.
 - **Suivi de l'évaporation** : durée de chaque remplissage de l'osmolateur. Alerte chaque matin si l'appoint de la veille est anormal (plus du double de l'habitude : fuite ? ; nul : osmolateur bloqué ?).

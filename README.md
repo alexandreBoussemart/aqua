@@ -1,5 +1,7 @@
 # MyReefPi — supervision d'aquarium récifal
 
+🇫🇷 Français · 🇬🇧 [English](README.en.md)
+
 [![CI](https://github.com/alexandreBoussemart/myreefpi/actions/workflows/ci.yml/badge.svg)](https://github.com/alexandreBoussemart/myreefpi/actions/workflows/ci.yml)
 
 Un **Raspberry Pi 4** caché sous le meuble d'un récifal de 150 L, et une application web qui le pilote :

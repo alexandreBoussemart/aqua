@@ -127,7 +127,7 @@ final class Connectors
             [self::NC, null, null, '—'],
             [self::NC, null, null, '—'],
             [self::INPUT, 'cuve_osmose', null, 'flotteur, fil 1'],
-            [self::GND, null, 30, 'flotteur, fil 2'],
+            [self::GND, null, 34, 'flotteur, fil 2'],
         ]],
         'bailling' => ['label' => 'Niveaux bailling', 'icon' => 'fa-flask', 'detail' => '3 flotteurs (un par bidon), masse commune', 'pins' => [
             [self::INPUT, 'bailling_1', null, 'flotteur bidon 1'],
@@ -145,7 +145,7 @@ final class Connectors
             [self::NC, null, null, '—'],
             [self::NC, null, null, '—'],
             [self::INPUT, 'refuge_trop_plein', null, 'flotteur, fil 1'],
-            [self::GND, null, 25, 'flotteur, fil 2'],
+            [self::GND, null, 9, 'flotteur, fil 2'],
         ]],
     ];
 

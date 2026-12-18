@@ -2,6 +2,7 @@
 
 namespace App\Tests\Unit;
 
+use App\Domain\Connectors;
 use App\Domain\Equipment;
 use App\Domain\GpioWiring;
 use App\Domain\Levels;
@@ -158,13 +159,39 @@ final class GpioWiringTest extends TestCase
         self::assertEqualsCanonicalizing(array_keys($inputs), array_keys($sensors), 'tous les capteurs de config/gpio.json');
         foreach ($sensors as $s) {
             self::assertSame('GND', GpioWiring::HEADER[$s['ground']][0], "{$s['name']} : la masse conseillée est une broche GND");
-            self::assertLessThanOrEqual(6, abs($s['ground'] - $s['pin']), "{$s['name']} : masse proche");
         }
         self::assertSame(['Niveau bas', 'Niveau OK'], [$sensors['bailling_2']['closed_means'], $sensors['bailling_2']['open_means']], 'sens par défaut');
         self::assertSame(['Niveau OK', 'Niveau bas'], [$sensors['bailling_1']['closed_means'], $sensors['bailling_1']['open_means']], 'sens inversé');
-        self::assertSame(25, GpioWiring::nearestGround(26), 'détecteur de fuite : masse broche 25');
-        self::assertSame(25, GpioWiring::nearestGround(27), 'trop-plein du refuge (GPIO 0) : masse broche 25');
-        self::assertSame(30, GpioWiring::nearestGround(28), 'cuve d\'eau osmosée (GPIO 1) : masse broche 30');
+        self::assertSame(25, $sensors['fuite']['ground'], 'détecteur de fuite : masse broche 25');
+        self::assertSame(9, $sensors['refuge_trop_plein']['ground'], 'trop-plein du refuge : masse broche 9');
+        self::assertSame(34, $sensors['cuve_osmose']['ground'], 'cuve d\'eau osmosée : masse broche 34 (partagée avec les bailling)');
+        self::assertSame(20, $sensors['osmolateur_niveau_ok']['ground'], 'osmolateur : masse directe n° 1');
+        self::assertSame(1, GpioWiring::groundPriority(20));
+        self::assertNull(GpioWiring::groundPriority(GpioWiring::POWER_GROUND));
+    }
+
+    public function testEachSensorConnectorHasItsGroundAndAllGroundsAreUsed(): void
+    {
+        $grounds = array_keys(array_filter(GpioWiring::HEADER, fn(array $h) => $h[0] === 'GND'));
+        sort($grounds);
+        $used = [...array_keys(GpioWiring::SENSOR_GROUNDS), GpioWiring::POWER_GROUND];
+        sort($used);
+        self::assertSame($grounds, $used, '7 GND pour les capteurs + 1 pour les modules relais');
+        $byConnector = [];
+        foreach (GpioWiring::SENSOR_GROUNDS as $pin => $g) {
+            foreach ($g['connectors'] as $key) {
+                $byConnector[$key] = $pin;
+            }
+        }
+        $inputs = array_keys(self::gpioConfig()['inputs']);
+        self::assertEqualsCanonicalizing($inputs, array_merge(...array_column(GpioWiring::SENSOR_GROUNDS, 'inputs')), 'chaque entrée a sa masse');
+        foreach (Connectors::all(self::gpioConfig()) as $c) {
+            foreach ($c['pins'] as $p) {
+                if ($p['kind'] === Connectors::GND) {
+                    self::assertSame($byConnector[$c['key']] ?? GpioWiring::POWER_GROUND, $p['pin'], "connecteur {$c['key']} : broche GND");
+                }
+            }
+        }
     }
 
     public function testProbeConnectorIsReservedAndFree(): void
@@ -174,6 +201,10 @@ final class GpioWiringTest extends TestCase
         self::assertNotContains(2, $used, 'GPIO 2 (SDA) réservé aux sondes');
         self::assertNotContains(3, $used, 'GPIO 3 (SCL) réservé aux sondes');
         foreach (array_keys(GpioWiring::PROBE_CONNECTOR) as $pin) {
+            if ($pin === 9) {
+                self::assertStringContainsString('sondes I²C', GpioWiring::CONNECTIONS[$pin]['detail'], 'GND 9 partagée avec le trop-plein du refuge');
+                continue;
+            }
             self::assertStringStartsWith('Sondes I²C (réservé)', GpioWiring::CONNECTIONS[$pin]['label'], "broche $pin sur le schéma");
         }
     }

@@ -35,7 +35,7 @@
                     </svg>
                 </div>
                 <ol class="relay-steps">
-                    <li><strong>Deux fils</strong> : l'un sur la broche du capteur (tableau ci-dessous), l'autre sur une broche de masse (GND), la plus proche conseillée.</li>
+                    <li><strong>Deux fils</strong> : l'un sur la broche du capteur (tableau ci-dessous), l'autre sur la broche de masse (GND) dédiée à ce capteur (tableau), par un fil direct jusqu'au Pi.</li>
                     <li><strong>Pas de résistance à ajouter</strong> : le service GPIO active la résistance de tirage interne ; contact ouvert = 1, fermé = 0.</li>
                     <li><strong>Jamais de tension sur ces fils</strong> : un contact sec seulement. Un module qui sort du 5 V abîmerait le GPIO (3,3 V maximum).</li>
                     <li><strong>Sens</strong> : si un flotteur est monté à l'envers, pas besoin de le recâbler : inverser son sens sur la page <a href="{{ path('capteurs') }}">Capteurs</a>.</li>
@@ -206,7 +206,7 @@
                     </tr>
                     </tbody>
                 </table>
-                <p class="info"><i class="fa fa-info-circle"></i> Toutes les broches de masse (GND) sont reliées entre elles : la masse conseillée est seulement la plus proche du signal. Voir aussi <a href="#cablage-gpio">Câblage GPIO</a>.</p>
+                <p class="info"><i class="fa fa-info-circle"></i> Les 8 broches GND du Pi sont reliées entre elles, mais chaque capteur a la sienne, câblée en direct (pas de bornier de masse commun : moins de parasites sur les entrées) ; 7 servent aux capteurs, par ordre de priorité (osmolateur, fuite, trop-plein du refuge, sondes, filtre, écumeur, puis bailling et cuve qui se partagent la broche 34), la 39 aux modules relais. Voir aussi <a href="#cablage-gpio">Câblage GPIO</a>.</p>
             </div>
         </div>
     </div>

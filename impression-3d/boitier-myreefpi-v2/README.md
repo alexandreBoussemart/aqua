@@ -27,8 +27,8 @@ une demi-plaque à souder. **Plus de carte GPIO en T** : fils Dupont femelles di
      - le **Pi** : prises USB contre le flanc gauche, microSD vers le convertisseur, USB-C en bas (fiche coudée),
        connecteur GPIO en haut ;
      - le **convertisseur**, debout ;
-     - la **demi-plaque à souder** de 2 × 6 cm (une plaque 4 × 6 coupée en long), qui sert de bornier de masse
-       et de répartition 5 V / 12 V.
+     - la **demi-plaque à souder** de 2 × 6 cm (une plaque 4 × 6 coupée en long), qui sert à la répartition 5 V / 12 V
+       (pas de bornier de masse : chaque capteur a sa broche GND du Pi, cf. fiche de soudure).
 - Les fils passent par les **2 bandes libres** au-dessus et au-dessous du module relais et de la platine.
 - **Ventilateur 40 mm 12 V** vissé sur le couvercle, en extraction par l'arrière. L'air entre par les fentes du
   dessus et des deux flancs, au niveau des relais. **Laisser 2 à 3 cm derrière le boîtier.**
