@@ -65,7 +65,7 @@ final class Notifier
      */
     public function sendTest(MailSettings $settings): void
     {
-        $subject = 'AQUA - Test d\'envoi de mail';
+        $subject = 'MyReefPi - Test d\'envoi de mail';
         $html = sprintf(
             '<p>Ce mail de test a été envoyé le %s depuis la page Configuration de l\'aquarium.</p><p>Serveur : %s:%d (%s).</p>',
             date('d/m/Y à H:i:s'),

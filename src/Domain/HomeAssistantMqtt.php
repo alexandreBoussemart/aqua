@@ -68,7 +68,7 @@ final class HomeAssistantMqtt
      */
     public static function discovery(string $version): array
     {
-        $device = ['identifiers' => [self::BASE], 'name' => self::DEVICE_NAME, 'manufacturer' => 'AQUA', 'model' => 'Raspberry Pi 4', 'sw_version' => $version];
+        $device = ['identifiers' => [self::BASE], 'name' => self::DEVICE_NAME, 'manufacturer' => 'MyReefPi', 'model' => 'Raspberry Pi 4', 'sw_version' => $version];
         $common = fn(string $component, string $key, string $name) => [
             'name' => $name,
             'unique_id' => self::BASE . '_' . $key,

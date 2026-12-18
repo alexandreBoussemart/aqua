@@ -1,4 +1,4 @@
-# Reef Pi — supervision d'aquarium récifal
+# MyReefPi — supervision d'aquarium récifal
 
 [![CI](https://github.com/alexandreBoussemart/aqua/actions/workflows/ci.yml/badge.svg)](https://github.com/alexandreBoussemart/aqua/actions/workflows/ci.yml)
 
@@ -89,7 +89,7 @@ L'appli s'installe sur l'écran d'accueil de l'iPhone et s'ouvre en plein écran
 - **Capteurs** : flotteurs, détecteur de fuite, et capteurs de niveau en contact sec.
 - **Boîtier** imprimé en 3D, modélisé en OpenSCAD et paramétrique. Ses 17 connecteurs aviation GX-12 sont numérotés en façade, comme sur les câbles.
 
-![Boîtier Reef Pi v2](impression-3d/boitier-reef-pi-v2/apercu.png)
+![Boîtier MyReefPi v2](impression-3d/boitier-reef-pi-v2/apercu.png)
 
 Les pièces imprimées sont dans [`impression-3d/`](impression-3d/README.md) : boîtier, nourrisseur, filtre à rouleau, osmolateur et supports de sondes.
 

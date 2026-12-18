@@ -62,7 +62,7 @@ class PushNotifier
      */
     public function test(array $settings, string $level): void
     {
-        $this->publish($settings, 'AQUA - Test de notification', sprintf(
+        $this->publish($settings, 'MyReefPi - Test de notification', sprintf(
             'Notification de test envoyée le %s (criticité : %s).',
             date('d/m/Y à H:i:s'),
             AlertLevels::LEVELS[$level]['label'] ?? $level,

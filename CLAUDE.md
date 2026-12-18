@@ -4,6 +4,7 @@ Application **Symfony 7.4 / PHP 8.5** qui pilote et supervise un aquarium récif
 température (eau, air, CPU), osmolateur, écumeur, bailling, éclairage du refuge, analyses d'eau, logs, alertes mail.
 Les entrées/sorties matérielles (GPIO) passent par un **service Python 3 permanent** (`scripts/gpio_service.py`, conteneur `gpio`) que PHP interroge en TCP ; toute la logique métier est en PHP.
 Langue du projet et des échanges : **français**.
+Nom affiché de l'appli : **MyReefPi** (depuis le 2026-12-18 ; « Reef Pi » avant, nom d'un projet open source existant, et « AQUA » dans les mails de test).
 
 ## Architecture
 
@@ -191,6 +192,14 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
 - **DOCUMENTATION.md à jour à chaque évolution** (demande de l'utilisateur ; c'était README.md avant le 2026-12-18) : la partie « Fonctionnalités » explique toutes les fonctionnalités, page par page, pour l'utilisateur ; toute fonctionnalité ajoutée, modifiée ou supprimée y est reportée dans le même changement (avec les commandes `make` nouvelles). **README.md** = vitrine pour présenter le projet (captures, en bref, matériel, architecture) : le compléter seulement pour une fonctionnalité majeure ; captures à refaire comme le 2026-12-18 si l'interface change beaucoup.
 
 ## Journal des échanges
+
+- **2026-12-18** — **Nom affiché : MyReefPi** (demande de l'utilisateur : « un plus beau nom que aqua » avec
+  reef et pi ; ReefPilot écarté : appli « Reef Pilot » d'ATI Aquaristik ; MyReefPi libre sur le web et GitHub) :
+  titres, menu, barre du haut, connexion, manifeste iPhone (`name` / `short_name`), sujets des tests mail / iPhone,
+  fabricant et logiciel de l'appareil Home Assistant (identifiants inchangés : entités intactes), gravure des boîtiers
+  v1 (couvercle) et v2 (dessus : texte de 50 mm, poisson décalé en x −28, texte en x 24), STL / aperçu v2, README,
+  DOCUMENTATION, READMEs d'impression, captures refaites (même procédure). Pas encore renommés : dépôt GitHub,
+  dossiers, conteneurs, base, URLs (`aqua`, `/aqua`, `reef-pi.*`).
 
 - **2026-12-18** — **Sécurité / perfs** (demande de l'utilisateur : « corrige 1 2 3 4 pour sécurité et 1 2 pour perf ») :
   phpMyAdmin du Pi sur `127.0.0.1:8081` ; `/api/etat` n'accepte plus le jeton dans l'URL (le YAML HA envoie déjà

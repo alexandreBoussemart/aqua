@@ -1,4 +1,4 @@
-# Boîtier Reef Pi v2 : version compacte
+# Boîtier MyReefPi v2 : version compacte
 
 **150 × 80 × 102 mm** couvercle compris (**≈ 1,2 L**, contre 164 × 165 × 107 ≈ 2,9 L pour la
 [v1](../boitier-reef-pi/README.md)). Même contenu : 16 connecteurs GX-12 + le **17ᵉ pour les sondes I²C**
@@ -32,7 +32,7 @@ une demi-plaque à souder. **Plus de carte GPIO en T** : fils Dupont femelles di
 - Les fils passent par les **2 bandes libres** au-dessus et au-dessous du module relais et de la platine.
 - **Ventilateur 40 mm 12 V** vissé sur le couvercle, en extraction par l'arrière. L'air entre par les fentes du
   dessus et des deux flancs, au niveau des relais. **Laisser 2 à 3 cm derrière le boîtier.**
-- **Décor** : seulement le poisson-clown et « Reef-pi » gravés sur le dessus.
+- **Décor** : seulement le poisson-clown et « MyReefPi » gravés sur le dessus.
 
 ## À imprimer
 

@@ -1,4 +1,4 @@
-// Boîtier Reef Pi v2 : version compacte (≈ 150 × 80 × 102 mm couvercle compris, ≈ 1,2 L au lieu de 2,9).
+// Boîtier MyReefPi v2 : version compacte (≈ 150 × 80 × 102 mm couvercle compris, ≈ 1,2 L au lieu de 2,9).
 //
 // Les connecteurs sont dans le FOND imprimé : la façade aux 17 GX-12 est imprimée à plat contre le plateau (numéros
 // gravés nets, aucun support), le boîtier s'ouvre par l'arrière et le couvercle devient le dos. Posé sur une étagère,
@@ -121,7 +121,7 @@ ventilo_vis_d = 3.4;
 fentes_p = [41, 58];           // couche des relais, sous la platine
 
 /* [Gravure du dessus] */
-titre = "Reef-pi";
+titre = "MyReefPi";
 poisson_l = 38;
 
 $fn = 48;
@@ -194,8 +194,9 @@ module boitier() {
         for (x = [-42 : 6 : 42]) fente_z(x, H / 2 - paroi / 2, "y");
         // dessus : poisson-clown et titre gravés (seul décor)
         sur_dessus(0.6) {
-            translate([-22, 80]) poisson();
-            translate([22, 80]) texte(titre, 8);
+            // « MyReefPi » : 50 mm de large ; poisson de 38 mm à gauche, 8 mm d'écart
+            translate([-28, 80]) poisson();
+            translate([24, 80]) texte(titre, 8);
         }
     }
 }

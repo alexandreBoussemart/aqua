@@ -101,8 +101,8 @@ final class PageController extends AbstractController
         $icon = fn(string $file, string $size, string $purpose = 'any') => ['src' => $assets->getUrl('build/img/app/' . $file), 'sizes' => $size, 'type' => 'image/png', 'purpose' => $purpose];
 
         return new JsonResponse([
-            'name' => 'Reef Pi · Aquarium',
-            'short_name' => 'Reef Pi',
+            'name' => 'MyReefPi · Aquarium',
+            'short_name' => 'MyReefPi',
             'description' => "Supervision et pilotage de l'aquarium récifal",
             'lang' => 'fr',
             'start_url' => $this->generateUrl('dashboard'),

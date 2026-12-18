@@ -18,7 +18,7 @@ paramétrable : `couvercle-refuge.scad`.
     (une par branche) dans la colonne d'angle du corps. Il descend de 11 mm autour du coin du rebord du refuge et s'y
     pose par un **bloc d'angle**.
 - **Vis partout au lieu des clips** (demande de l'utilisateur) : vis de **2 mm autotaraudeuses à tête fraisée**,
-  comme sur le boîtier Reef Pi (avant-trous Ø 1,7, passages Ø 2,4 fraisés). Liste au § Visserie.
+  comme sur le boîtier MyReefPi (avant-trous Ø 1,7, passages Ø 2,4 fraisés). Liste au § Visserie.
 - Comme sur le modèle d'origine, le dessus est à **34 mm au-dessus du rebord** et le bas du corps à **11 mm** : de
   l'air et le passage des tuyaux tout autour, sauf aux angles.
 - Le corps est monté **à l'envers de l'impression** : le fond est le dessus, et le **ruban LED** se colle sous le

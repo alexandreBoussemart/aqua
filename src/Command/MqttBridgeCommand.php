@@ -149,7 +149,7 @@ final class MqttBridgeCommand extends Command
 
     private function announce(MqttClient $client): void
     {
-        foreach (Ha::discovery('AQUA') as $topic => $config) {
+        foreach (Ha::discovery('MyReefPi') as $topic => $config) {
             $client->publish($topic, $config, MqttClient::QOS_AT_LEAST_ONCE, true);
         }
         $client->publish(Ha::AVAILABILITY, 'online', MqttClient::QOS_AT_LEAST_ONCE, true);

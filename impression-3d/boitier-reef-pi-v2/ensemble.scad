@@ -1,4 +1,4 @@
-// Ensemble monté du boîtier Reef Pi v2, posé (façade vers l'avant), **sans le couvercle** pour voir l'intérieur :
+// Ensemble monté du boîtier MyReefPi v2, posé (façade vers l'avant), **sans le couvercle** pour voir l'intérieur :
 // boîtier noir, platine rouge, module relais, Pi, convertisseur, demi-plaque et embases schématiques.
 // Positions et vérifications : boitier-v2.scad.
 //

@@ -1,4 +1,4 @@
-// Ensemble monté du boîtier Reef Pi : boîtier des connecteurs (fixé au meuble par 4 vis à bois dans le fond) avec
+// Ensemble monté du boîtier MyReefPi : boîtier des connecteurs (fixé au meuble par 4 vis à bois dans le fond) avec
 // tout dedans : carte GPIO en T dans le fond, convertisseur 12 V → 5 V sur le flanc gauche, ventilateur 40 mm en
 // extraction sur le flanc droit ; étagère amovible au-dessus avec les 2 modules 4 relais et le Raspberry Pi 4 nu.
 // **Sans le couvercle** (demande de l'utilisateur : voir l'intérieur).

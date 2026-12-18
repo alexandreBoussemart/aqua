@@ -55,7 +55,7 @@ decor_gravure = 1;      // profondeur en mm (paroi de 3,5 ; détails laissés en
 decor_echelle = 1.05;   // scènes de 120 × 89,5, centrées sur les flancs
 
 /* [Couvercle : gravure] */
-titre = "Reef-pi";
+titre = "MyReefPi";
 nom = "Alex";
 taille_titre = 13;
 taille_nom_couvercle = 7;
