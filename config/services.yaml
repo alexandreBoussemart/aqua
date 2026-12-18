@@ -19,6 +19,10 @@ services:
         arguments:
             $configFile: '%app.config_file%'
 
+    App\Service\Backup:
+        arguments:
+            $configFile: '%app.config_file%'
+
     # Connexion DBAL construite depuis config.json, à la première requête seulement (lazy : le préchauffage du
     # cache, à la construction de l'image prod, n'a pas besoin de config.json)
     Doctrine\DBAL\Connection:

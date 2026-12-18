@@ -107,7 +107,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - **Espace disque** : alerte à partir de 85 % de la carte SD.
 - **Santé du Pi** (surveillée toutes les 2 s, sous-tension signalée 24 h) : alerte en cas de sous-tension (alimentation trop faible, cause de plantages et de cartes SD abîmées) ou de surchauffe (bridage, CPU à 80 °C).
 - **Réserves** (chaque heure) : alerte quand un bidon des pompes doseuses ou le rouleau du filtre est bientôt vide.
-- **Purge** chaque nuit (températures et journaux de plus de 30 jours) ; **sauvegarde** de la base chaque nuit, envoyée par mail (30 jours conservés).
+- **Purge** chaque nuit (températures et journaux de plus de 30 jours) ; **sauvegarde** chaque nuit à minuit : zip de la base + fichiers de configuration (`config.json`, `pi.env` du Pi, `gpio.json`, dans `config/` du zip), envoyé par mail (30 jours conservés dans `var/backup`). ⚠ Le mail contient donc les mots de passe de l'appli : boîte mail à protéger.
 - **Mails** : alertes, relances, rappel de 19 h, rapport de 8 h, anti-spam (plus de 10 mails en 2 min ⇒ envoi coupé).
 
 ### Accès

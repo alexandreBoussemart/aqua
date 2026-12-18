@@ -25,4 +25,20 @@ final class BackupPruneTest extends TestCase
         self::assertFileExists("$dir/autre.zip", 'seuls les dump_*.zip sont concernés');
         exec('rm -rf ' . escapeshellarg($dir));
     }
+
+    public function testConfigFilesPresentAreAddedUnderConfig(): void
+    {
+        $dir = sys_get_temp_dir() . '/aqua-backup-' . bin2hex(random_bytes(4));
+        mkdir("$dir/config", 0777, true);
+        file_put_contents("$dir/config.json", '{}');
+        file_put_contents("$dir/config/gpio.json", '{}');
+
+        $backup = new Backup(new AppConfig("$dir/config.json"), "$dir/var", $dir, "$dir/config.json");
+        self::assertSame(
+            ['config/config.json' => "$dir/config.json", 'config/gpio.json' => "$dir/config/gpio.json"],
+            $backup->configFiles(),
+            'pi.env absent : ignoré'
+        );
+        exec('rm -rf ' . escapeshellarg($dir));
+    }
 }

@@ -13,6 +13,8 @@ x-app: &app
   env_file: docker/pi/pi.env
   volumes:
     - ./config.json:/var/www/html/myreefpi/config.json:ro
+    # pour la sauvegarde de la nuit (app:cron:dump), qui le met dans le zip envoyé par mail
+    - ./docker/pi/pi.env:/var/www/html/myreefpi/docker/pi/pi.env:ro
     - var_data:/var/www/html/myreefpi/var
   # /sys (sondes 1-Wire, température CPU) est lisible par défaut ; les GPIO passent par le service « gpio »
   depends_on:
