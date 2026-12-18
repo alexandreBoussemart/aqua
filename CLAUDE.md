@@ -193,6 +193,10 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
 
 ## Journal des échanges
 
+- **2026-12-18** — Fiche de soudure, page 1 : **GPIO (BCM) et broche du Pi** à côté de chaque entrée, commande de
+  relais et DATA 1-Wire (demande de l'utilisateur) ; dessins des connecteurs réduits pour tenir sur la page ; copie
+  dans Téléchargements.
+
 - **2026-12-18** — **Historique git réduit à 2026** (demande de l'utilisateur : « supprimer tous les commits d'avant
   2026 ») : sauvegarde complète `~/Workspaces/AQUA/backup-git-myreefpi-avant-reecriture-2026-12-18.bundle` (tout
   l'historique), branches locales `symfony` / `upgrade-php85` supprimées (déjà dans master), `git replace --graft` sur le
