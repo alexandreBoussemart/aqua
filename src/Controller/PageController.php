@@ -57,13 +57,16 @@ final class PageController extends AbstractController
 
     /** Alimentation du Pi en direct (encart de la page Monitoring, relu chaque seconde) : alarme de sous-tension du moment + baisses comptées par le cron. */
     #[Route('/monitoring/alimentation', name: 'monitoring_power', methods: ['GET'])]
-    public function monitoringPower(\App\Service\PiHealth $health): \Symfony\Component\HttpFoundation\JsonResponse
+    public function monitoringPower(\App\Service\PiHealth $health, Request $request): \Symfony\Component\HttpFoundation\JsonResponse
     {
         $h = $health->read();
         $now = time();
-        $stats = \App\Service\PowerEvents::stats(\App\Service\PowerEvents::load($this->getParameter('kernel.project_dir') . '/var/state/sante-pi.json'), $now);
+        $data = \App\Service\PowerEvents::load($this->getParameter('kernel.project_dir') . '/var/state/sante-pi.json');
+        $stats = \App\Service\PowerEvents::stats($data, $now);
 
         return $this->json([
+            // ?history=1 (ouverture de la page, puis chaque minute) : frises des 5 dernières minutes et de la dernière heure
+            'history' => $request->query->getBoolean('history') ? \App\Service\PowerEvents::history($data, $now) : null,
             'available' => $h['available'],
             'now' => $h['undervoltage_now'],
             'cpu' => $h['cpu'],

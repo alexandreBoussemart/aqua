@@ -46,7 +46,9 @@
                             <span><small>CPU</small> <strong data-k="cpu">–</strong></span>
                         </div>
                         <div class="power-live-strip" title="Les 5 dernières minutes, une barre par seconde : rouge = sous-tension (moins de ~4,63 V à l'entrée du Pi)"></div>
-                        <p class="power-live-legend">5 dernières minutes, une barre par seconde (depuis l'ouverture de la page) · rouge = sous-tension. Le Pi 4 ne mesure pas sa tension en volts : seulement « sous ~4,63 V ou non ».</p>
+                        <p class="power-live-legend">5 dernières minutes, une barre par seconde · rouge = sous-tension, vide = pas de lecture</p>
+                        <div class="power-live-strip is-hour" title="La dernière heure, une barre par minute : rouge = au moins une sous-tension dans la minute"></div>
+                        <p class="power-live-legend">Dernière heure, une barre par minute · rouge = au moins une sous-tension dans la minute. Le Pi 4 ne mesure pas sa tension en volts : seulement « sous ~4,63 V ou non ».</p>
                     </div>
                     <p class="info"><i class="fa fa-info-circle"></i> Une alimentation trop faible (ou un câble USB trop fin) provoque plantages et cartes SD abîmées : utiliser l'alimentation officielle 5,1 V 3 A.
                         Surveillée toutes les 2 s ; une sous-tension reste signalée 24 h.{% if health_state %} État : {{ health_state.message|split(' - ')|slice(1)|join(' - ') }}.{% endif %}</p>
@@ -76,8 +78,12 @@
     document.addEventListener('DOMContentLoaded', function () {
         var box = document.getElementById('power-live');
         if (!box) { return; }
-        var state = box.querySelector('.power-live-state'), label = state.querySelector('span'), strip = box.querySelector('.power-live-strip'), max = 300;
-        for (var i = 0; i < max; i++) { strip.appendChild(document.createElement('i')); }
+        var state = box.querySelector('.power-live-state'), label = state.querySelector('span'),
+            strips = box.querySelectorAll('.power-live-strip'), strip = strips[0], hourStrip = strips[1], lastHistory = 0;
+        function bar(v) { var b = document.createElement('i'); b.className = v === null || v === undefined ? '' : (v ? 'uv' : 'ok'); return b; }
+        function fill(el, values) { el.textContent = ''; values.forEach(function (v) { el.appendChild(bar(v)); }); }
+        fill(strip, new Array(300).fill(null));
+        fill(hourStrip, new Array(60).fill(null));
         function set(k, v) { box.querySelector('[data-k="' + k + '"]').textContent = v; }
         function show(cls, text, bar) {
             state.className = 'power-live-state ' + cls;
@@ -86,9 +92,16 @@
             var b = document.createElement('i'); b.className = bar; strip.appendChild(b);
         }
         function tick() {
-            fetch(box.dataset.url, {headers: {'X-Requested-With': 'XMLHttpRequest'}, cache: 'no-store'})
+            var withHistory = Date.now() - lastHistory > 60000;
+            fetch(box.dataset.url + (withHistory ? '?history=1' : ''), {headers: {'X-Requested-With': 'XMLHttpRequest'}, cache: 'no-store'})
                 .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
                 .then(function (d) {
+                    if (d.history) {
+                        lastHistory = Date.now();
+                        fill(hourStrip, d.history.hour);
+                        fill(strip, d.history.recent.slice(1));   // la case de la seconde en cours est ajoutée juste après
+                    }
+                    if (d.now && hourStrip.lastChild) { hourStrip.lastChild.className = 'uv'; }
                     if (!d.available) { show('is-unknown', 'Non disponible (pas un Raspberry Pi)', ''); }
                     else { show(d.now ? 'is-alert' : 'is-ok', d.now ? 'SOUS-TENSION en ce moment' : 'Tension normale', d.now ? 'uv' : 'ok'); }
                     set('hour', d.hour);

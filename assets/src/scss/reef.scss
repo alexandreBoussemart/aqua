@@ -2683,6 +2683,7 @@ html[data-theme="dark"] {
   i.err { background: rgba($muted, 0.5); }
 }
 .power-live-legend { margin: 6px 0 0; font-size: 12px; color: $muted; }
+.power-live-strip.is-hour { margin-top: 10px; gap: 2px; }
 html[data-theme=dark] {
   .reserve { background: rgba(255, 255, 255, 0.05); &.is-low { background: rgba($coral, 0.16); } }
   .reserve .reserve-head > strong, .reserve .reserve-head span strong, .pi-health-item strong, .power-live-stats strong, .roll-calib p strong, .roll-calib .roll-calib-timer { color: $d-text; }
