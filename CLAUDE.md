@@ -193,6 +193,15 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
 
 ## Journal des échanges
 
+- **2026-12-18** — **Historique git réduit à 2026** (demande de l'utilisateur : « supprimer tous les commits d'avant
+  2026 ») : sauvegarde complète `~/Workspaces/AQUA/backup-git-myreefpi-avant-reecriture-2026-12-18.bundle` (686
+  commits), branches locales `symfony` / `upgrade-php85` supprimées (déjà dans master), `git replace --graft` sur le
+  premier commit de 2026 (2 novembre, « Montée de version PHP 8.5… ») puis `git filter-branch` : **92 commits**, arbre
+  du dernier commit identique, force-push (`--force-with-lease`), branche Dependabot fermée disparue, `.git` 177 →
+  158 Mo (le poids vient des STL / 3MF de 2026). Tous les hash ont changé (ceux cités plus bas dans ce journal sont
+  les anciens). **Sur le Pi** : `git fetch && git reset --hard origin/master` au lieu de `git pull` (une fois). Les
+  refs `refs/pull/*` de GitHub (lecture seule) gardent l'ancien historique accessible par les PR fermées.
+
 - **2026-12-18** — **Masses des capteurs en direct sur le Pi + PDF renommés** (demande de l'utilisateur : « sur le pdf
   schéma branchement, ceux à brancher en prio direct sur le Pi, pour pas avoir de parasite, et pour utiliser les 7 GND
   dispo (8e pour l'alim), et rajoute à côté le numéro du pin ») : `GpioWiring::SENSOR_GROUNDS` (broche GND => libellé,
